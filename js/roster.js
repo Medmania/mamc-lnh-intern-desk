@@ -82,6 +82,33 @@ function isNonWardWeek(sno, dateStr) {
 function isDvlWeek(sno, dateStr) { return isNonWardWeek(sno, dateStr); }
 
 // Every posting row covering this person on this date.
+// Which department a weekly posting code belongs to.
+const WEEKLY_DEPT = {
+  MED: 'Medicine', SURGERY: 'Surgery', OBSGYNAE: 'ObsGynae', ANAESTHESIA: 'Anaesthesia',
+  PEDIATRICS: 'Paediatrics', ENT: 'ENT', OPHTHA: 'Ophtha', ORTHO: 'Ortho',
+  PSYCHIATRY: 'Psychiatry', CASUALTY: 'Casualty', RADIOLOGY: 'Radiology',
+  'PULM MED': 'Pulm Med'
+};
+
+// Two sheets can cover the same day — the Medicine orders and the Surgery Block
+// III greyed week overlap for seven days, for instance. Rather than let array
+// order decide, prefer the posting that matches the batch's weekly department
+// in subdivisionRoster; fall back to the later start, as before.
+function pickPosting(rows, sno, dateStr) {
+  if (!rows.length) return null;
+  if (rows.length === 1) return rows[0];
+  const wk = weekForDate(dateStr);
+  const code = wk ? String(getPostingForSubdivision(batchOf(sno), wk.wk)).toUpperCase() : '';
+  const want = WEEKLY_DEPT[code] || null;
+  return rows.reduce((best, r) => {
+    const rMatch = want && r.dept === want;
+    const bMatch = want && best.dept === want;
+    if (rMatch && !bMatch) return r;
+    if (rMatch === bMatch && r.start > best.start) return r;
+    return best;
+  });
+}
+
 function postingsFor(sno, dateStr) {
   if (!dateStr || !sno) return [];
   return unitPostingIndex().filter(r => Number(r.sno) === Number(sno) && dateStr >= r.start && dateStr <= r.end);
@@ -95,7 +122,7 @@ function getSpecialUnitInfo(sno, dateStr) {
   const rows = postingsFor(sno, dateStr);
   if (!rows.length) return null;
   if (isNonWardWeek(sno, dateStr)) return null;
-  return rows.reduce((best, r) => (!best || r.start > best.start) ? r : best);
+  return pickPosting(rows, sno, dateStr);
 }
 
 // ============================================================
@@ -219,13 +246,15 @@ function resolveRosterDept(deptId, deptName) {
 // the unit they have actually moved to.
 function getUnitInterns(deptKey, unitLabel, dateStr) {
   if (!deptKey || !unitLabel || !dateStr) return [];
-  const winners = new Map();
+  const bySno = new Map();
   unitPostingIndex().forEach(r => {
     if (!(dateStr >= r.start && dateStr <= r.end)) return;
     const sno = Number(r.sno);
-    const current = winners.get(sno);
-    if (!current || r.start > current.start) winners.set(sno, r);
+    if (!bySno.has(sno)) bySno.set(sno, []);
+    bySno.get(sno).push(r);
   });
+  const winners = new Map();
+  bySno.forEach((rows, sno) => winners.set(sno, pickPosting(rows, sno, dateStr)));
   const out = [];
   winners.forEach((r, sno) => {
     if (r.dept !== deptKey || r.unit !== unitLabel) return;

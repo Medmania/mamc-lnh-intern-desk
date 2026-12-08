@@ -693,5 +693,94 @@ const unitPostings = [
   { sno: 31, start: "2026-10-24", end: "2026-11-06", dept: "Anaesthesia", unit: "Unit 6" },
   { sno: 32, start: "2026-10-24", end: "2026-11-06", dept: "Anaesthesia", unit: "Unit 6" },
 
+  // ==========================================================
+  // MEDICINE — D batch
+  //
+  // Office of the Head of Medicine, both orders dated 06/11/26:
+  //   No. 1230/med  D1-D6   21/11/2026 to 08/01/2027
+  //   No. 1231/med  D7-D12  02/01/2027 to 19/02/2027
+  //
+  // The two periods overlap for one week (02/01 - 08/01), and that same week
+  // is the greyed column of the Surgery Block III sheet, which lists 25 of
+  // these interns. The master rotation says Surgery for exactly those 25 that
+  // week, so pickPosting() prefers the row matching the weekly posting and
+  // they stay on the surgical side. See the note there.
+  // ==========================================================
+
+  // ---- D1-D6 — 21/11/2026 to 08/01/2027 ----
+  // Unit 1
+  { sno: 149, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 1" },
+  { sno: 155, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 1" },
+  { sno: 161, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 1" },
+  { sno: 167, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 1" },
+  { sno: 173, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 1" },
+  // Unit 2
+  { sno: 150, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 2" },
+  { sno: 156, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 2" },
+  { sno: 162, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 2" },
+  { sno: 168, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 2" },
+  { sno: 205, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 2" },
+  // Unit 3
+  { sno: 151, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 3" },
+  { sno: 157, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 3" },
+  { sno: 163, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 3" },
+  { sno: 169, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 3" },
+  { sno: 206, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 3" },
+  // Unit 4
+  { sno: 152, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 4" },
+  { sno: 158, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 4" },
+  { sno: 164, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 4" },
+  { sno: 170, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 4" },
+  { sno: 208, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 4" },
+  // Unit 5
+  { sno: 153, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 5" },
+  { sno: 159, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 5" },
+  { sno: 165, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 5" },
+  { sno: 171, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 5" },
+  { sno: 233, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 5" },
+  // Unit 6
+  { sno: 154, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 6" },
+  { sno: 160, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 6" },
+  { sno: 166, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 6" },
+  { sno: 172, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 6" },
+  { sno: 234, start: "2026-11-21", end: "2027-01-08", dept: "Medicine", unit: "Unit 6" },
+
+  // ---- D7-D12 — 02/01/2027 to 19/02/2027 ----
+  // Unit 1
+  { sno: 179, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 1" },
+  { sno: 185, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 1" },
+  { sno: 191, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 1" },
+  { sno: 197, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 1" },
+  { sno: 240, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 1" },
+  // Unit 2
+  { sno: 178, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 2" },
+  { sno: 184, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 2" },
+  { sno: 190, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 2" },
+  { sno: 196, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 2" },
+  { sno: 239, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 2" },
+  // Unit 3
+  { sno: 177, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 3" },
+  { sno: 183, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 3" },
+  { sno: 189, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 3" },
+  { sno: 195, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 3" },
+  { sno: 238, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 3" },
+  // Unit 4
+  { sno: 176, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 4" },
+  { sno: 182, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 4" },
+  { sno: 188, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 4" },
+  { sno: 194, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 4" },
+  { sno: 237, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 4" },
+  // Unit 5
+  { sno: 175, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 5" },
+  { sno: 181, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 5" },
+  { sno: 187, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 5" },
+  { sno: 193, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 5" },
+  { sno: 236, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 5" },
+  // Unit 6
+  { sno: 174, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 6" },
+  { sno: 180, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 6" },
+  { sno: 186, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 6" },
+  { sno: 192, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 6" },
+  { sno: 235, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 6" },
 
 ];

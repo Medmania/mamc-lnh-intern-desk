@@ -1712,4 +1712,222 @@ const unitPostings = [
   { sno: 45, start: "2027-04-03", end: "2027-05-22", dept: "Medicine", unit: "Unit 6" },
   { sno: 211, start: "2027-04-03", end: "2027-05-22", dept: "Medicine", unit: "Unit 6" },
 
+  // ==========================================================
+  // CASUALTY — 07/11/2026 to 20/11/2026
+  //
+  // No units here: the department rosters SHIFTS. So the shift is the unit —
+  // Morning (9am-3pm), Evening (3pm-9pm), Night (9pm-9am) — and each intern
+  // gets one row per shift. Some days a person holds two shifts, which is why
+  // one intern can appear under two shifts on the same date.
+  //
+  // Order No. 1 F-1 (4)/Intern’s Roster/A&E/LNH/2026/947, dated 06/11/2026.
+  // ==========================================================
+  // 2026-11-07
+  { sno: 28, start: "2026-11-07", end: "2026-11-07", dept: "Casualty", unit: "Morning" },
+  { sno: 31, start: "2026-11-07", end: "2026-11-07", dept: "Casualty", unit: "Morning" },
+  { sno: 29, start: "2026-11-07", end: "2026-11-07", dept: "Casualty", unit: "Evening" },
+  { sno: 30, start: "2026-11-07", end: "2026-11-07", dept: "Casualty", unit: "Evening" },
+  { sno: 32, start: "2026-11-07", end: "2026-11-07", dept: "Casualty", unit: "Night" },
+  { sno: 33, start: "2026-11-07", end: "2026-11-07", dept: "Casualty", unit: "Night" },
+  { sno: 34, start: "2026-11-07", end: "2026-11-07", dept: "Casualty", unit: "Night" },
+  // 2026-11-08
+  { sno: 27, start: "2026-11-08", end: "2026-11-08", dept: "Casualty", unit: "Morning" },
+  { sno: 31, start: "2026-11-08", end: "2026-11-08", dept: "Casualty", unit: "Morning" },
+  { sno: 211, start: "2026-11-08", end: "2026-11-08", dept: "Casualty", unit: "Morning" },
+  { sno: 28, start: "2026-11-08", end: "2026-11-08", dept: "Casualty", unit: "Evening" },
+  { sno: 212, start: "2026-11-08", end: "2026-11-08", dept: "Casualty", unit: "Evening" },
+  { sno: 29, start: "2026-11-08", end: "2026-11-08", dept: "Casualty", unit: "Night" },
+  { sno: 30, start: "2026-11-08", end: "2026-11-08", dept: "Casualty", unit: "Night" },
+  // 2026-11-09
+  { sno: 27, start: "2026-11-09", end: "2026-11-09", dept: "Casualty", unit: "Morning" },
+  { sno: 32, start: "2026-11-09", end: "2026-11-09", dept: "Casualty", unit: "Morning" },
+  { sno: 33, start: "2026-11-09", end: "2026-11-09", dept: "Casualty", unit: "Morning" },
+  { sno: 27, start: "2026-11-09", end: "2026-11-09", dept: "Casualty", unit: "Evening" },
+  { sno: 211, start: "2026-11-09", end: "2026-11-09", dept: "Casualty", unit: "Evening" },
+  { sno: 212, start: "2026-11-09", end: "2026-11-09", dept: "Casualty", unit: "Evening" },
+  { sno: 28, start: "2026-11-09", end: "2026-11-09", dept: "Casualty", unit: "Night" },
+  { sno: 31, start: "2026-11-09", end: "2026-11-09", dept: "Casualty", unit: "Night" },
+  // 2026-11-10
+  { sno: 29, start: "2026-11-10", end: "2026-11-10", dept: "Casualty", unit: "Morning" },
+  { sno: 30, start: "2026-11-10", end: "2026-11-10", dept: "Casualty", unit: "Morning" },
+  { sno: 27, start: "2026-11-10", end: "2026-11-10", dept: "Casualty", unit: "Evening" },
+  { sno: 32, start: "2026-11-10", end: "2026-11-10", dept: "Casualty", unit: "Evening" },
+  { sno: 33, start: "2026-11-10", end: "2026-11-10", dept: "Casualty", unit: "Evening" },
+  { sno: 34, start: "2026-11-10", end: "2026-11-10", dept: "Casualty", unit: "Night" },
+  { sno: 211, start: "2026-11-10", end: "2026-11-10", dept: "Casualty", unit: "Night" },
+  { sno: 212, start: "2026-11-10", end: "2026-11-10", dept: "Casualty", unit: "Night" },
+  // 2026-11-11
+  { sno: 28, start: "2026-11-11", end: "2026-11-11", dept: "Casualty", unit: "Morning" },
+  { sno: 31, start: "2026-11-11", end: "2026-11-11", dept: "Casualty", unit: "Morning" },
+  { sno: 29, start: "2026-11-11", end: "2026-11-11", dept: "Casualty", unit: "Evening" },
+  { sno: 30, start: "2026-11-11", end: "2026-11-11", dept: "Casualty", unit: "Evening" },
+  { sno: 27, start: "2026-11-11", end: "2026-11-11", dept: "Casualty", unit: "Night" },
+  { sno: 32, start: "2026-11-11", end: "2026-11-11", dept: "Casualty", unit: "Night" },
+  { sno: 33, start: "2026-11-11", end: "2026-11-11", dept: "Casualty", unit: "Night" },
+  // 2026-11-12
+  { sno: 34, start: "2026-11-12", end: "2026-11-12", dept: "Casualty", unit: "Morning" },
+  { sno: 211, start: "2026-11-12", end: "2026-11-12", dept: "Casualty", unit: "Morning" },
+  { sno: 212, start: "2026-11-12", end: "2026-11-12", dept: "Casualty", unit: "Morning" },
+  { sno: 28, start: "2026-11-12", end: "2026-11-12", dept: "Casualty", unit: "Evening" },
+  { sno: 31, start: "2026-11-12", end: "2026-11-12", dept: "Casualty", unit: "Evening" },
+  { sno: 29, start: "2026-11-12", end: "2026-11-12", dept: "Casualty", unit: "Night" },
+  { sno: 30, start: "2026-11-12", end: "2026-11-12", dept: "Casualty", unit: "Night" },
+  // 2026-11-13
+  { sno: 27, start: "2026-11-13", end: "2026-11-13", dept: "Casualty", unit: "Morning" },
+  { sno: 32, start: "2026-11-13", end: "2026-11-13", dept: "Casualty", unit: "Morning" },
+  { sno: 33, start: "2026-11-13", end: "2026-11-13", dept: "Casualty", unit: "Morning" },
+  { sno: 34, start: "2026-11-13", end: "2026-11-13", dept: "Casualty", unit: "Evening" },
+  { sno: 211, start: "2026-11-13", end: "2026-11-13", dept: "Casualty", unit: "Evening" },
+  { sno: 212, start: "2026-11-13", end: "2026-11-13", dept: "Casualty", unit: "Evening" },
+  { sno: 28, start: "2026-11-13", end: "2026-11-13", dept: "Casualty", unit: "Night" },
+  { sno: 31, start: "2026-11-13", end: "2026-11-13", dept: "Casualty", unit: "Night" },
+  // 2026-11-14
+  { sno: 29, start: "2026-11-14", end: "2026-11-14", dept: "Casualty", unit: "Morning" },
+  { sno: 30, start: "2026-11-14", end: "2026-11-14", dept: "Casualty", unit: "Morning" },
+  { sno: 27, start: "2026-11-14", end: "2026-11-14", dept: "Casualty", unit: "Evening" },
+  { sno: 32, start: "2026-11-14", end: "2026-11-14", dept: "Casualty", unit: "Evening" },
+  { sno: 33, start: "2026-11-14", end: "2026-11-14", dept: "Casualty", unit: "Evening" },
+  { sno: 34, start: "2026-11-14", end: "2026-11-14", dept: "Casualty", unit: "Night" },
+  { sno: 211, start: "2026-11-14", end: "2026-11-14", dept: "Casualty", unit: "Night" },
+  { sno: 212, start: "2026-11-14", end: "2026-11-14", dept: "Casualty", unit: "Night" },
+  // 2026-11-15
+  { sno: 27, start: "2026-11-15", end: "2026-11-15", dept: "Casualty", unit: "Morning" },
+  { sno: 28, start: "2026-11-15", end: "2026-11-15", dept: "Casualty", unit: "Morning" },
+  { sno: 31, start: "2026-11-15", end: "2026-11-15", dept: "Casualty", unit: "Morning" },
+  { sno: 27, start: "2026-11-15", end: "2026-11-15", dept: "Casualty", unit: "Evening" },
+  { sno: 28, start: "2026-11-15", end: "2026-11-15", dept: "Casualty", unit: "Evening" },
+  { sno: 31, start: "2026-11-15", end: "2026-11-15", dept: "Casualty", unit: "Evening" },
+  { sno: 32, start: "2026-11-15", end: "2026-11-15", dept: "Casualty", unit: "Night" },
+  { sno: 33, start: "2026-11-15", end: "2026-11-15", dept: "Casualty", unit: "Night" },
+  // 2026-11-16
+  { sno: 34, start: "2026-11-16", end: "2026-11-16", dept: "Casualty", unit: "Morning" },
+  { sno: 211, start: "2026-11-16", end: "2026-11-16", dept: "Casualty", unit: "Morning" },
+  { sno: 212, start: "2026-11-16", end: "2026-11-16", dept: "Casualty", unit: "Morning" },
+  { sno: 34, start: "2026-11-16", end: "2026-11-16", dept: "Casualty", unit: "Evening" },
+  { sno: 211, start: "2026-11-16", end: "2026-11-16", dept: "Casualty", unit: "Evening" },
+  { sno: 212, start: "2026-11-16", end: "2026-11-16", dept: "Casualty", unit: "Evening" },
+  { sno: 29, start: "2026-11-16", end: "2026-11-16", dept: "Casualty", unit: "Night" },
+  { sno: 30, start: "2026-11-16", end: "2026-11-16", dept: "Casualty", unit: "Night" },
+  // 2026-11-17
+  { sno: 27, start: "2026-11-17", end: "2026-11-17", dept: "Casualty", unit: "Morning" },
+  { sno: 32, start: "2026-11-17", end: "2026-11-17", dept: "Casualty", unit: "Morning" },
+  { sno: 33, start: "2026-11-17", end: "2026-11-17", dept: "Casualty", unit: "Morning" },
+  { sno: 34, start: "2026-11-17", end: "2026-11-17", dept: "Casualty", unit: "Evening" },
+  { sno: 211, start: "2026-11-17", end: "2026-11-17", dept: "Casualty", unit: "Evening" },
+  { sno: 212, start: "2026-11-17", end: "2026-11-17", dept: "Casualty", unit: "Evening" },
+  { sno: 28, start: "2026-11-17", end: "2026-11-17", dept: "Casualty", unit: "Night" },
+  { sno: 31, start: "2026-11-17", end: "2026-11-17", dept: "Casualty", unit: "Night" },
+  // 2026-11-18
+  { sno: 29, start: "2026-11-18", end: "2026-11-18", dept: "Casualty", unit: "Morning" },
+  { sno: 30, start: "2026-11-18", end: "2026-11-18", dept: "Casualty", unit: "Morning" },
+  { sno: 27, start: "2026-11-18", end: "2026-11-18", dept: "Casualty", unit: "Evening" },
+  { sno: 32, start: "2026-11-18", end: "2026-11-18", dept: "Casualty", unit: "Evening" },
+  { sno: 33, start: "2026-11-18", end: "2026-11-18", dept: "Casualty", unit: "Evening" },
+  { sno: 34, start: "2026-11-18", end: "2026-11-18", dept: "Casualty", unit: "Night" },
+  { sno: 211, start: "2026-11-18", end: "2026-11-18", dept: "Casualty", unit: "Night" },
+  { sno: 212, start: "2026-11-18", end: "2026-11-18", dept: "Casualty", unit: "Night" },
+  // 2026-11-19
+  { sno: 28, start: "2026-11-19", end: "2026-11-19", dept: "Casualty", unit: "Morning" },
+  { sno: 31, start: "2026-11-19", end: "2026-11-19", dept: "Casualty", unit: "Morning" },
+  { sno: 29, start: "2026-11-19", end: "2026-11-19", dept: "Casualty", unit: "Evening" },
+  { sno: 30, start: "2026-11-19", end: "2026-11-19", dept: "Casualty", unit: "Evening" },
+  { sno: 27, start: "2026-11-19", end: "2026-11-19", dept: "Casualty", unit: "Night" },
+  { sno: 32, start: "2026-11-19", end: "2026-11-19", dept: "Casualty", unit: "Night" },
+  { sno: 33, start: "2026-11-19", end: "2026-11-19", dept: "Casualty", unit: "Night" },
+  // 2026-11-20
+  { sno: 34, start: "2026-11-20", end: "2026-11-20", dept: "Casualty", unit: "Morning" },
+  { sno: 211, start: "2026-11-20", end: "2026-11-20", dept: "Casualty", unit: "Morning" },
+  { sno: 212, start: "2026-11-20", end: "2026-11-20", dept: "Casualty", unit: "Morning" },
+  { sno: 28, start: "2026-11-20", end: "2026-11-20", dept: "Casualty", unit: "Evening" },
+  { sno: 31, start: "2026-11-20", end: "2026-11-20", dept: "Casualty", unit: "Evening" },
+  { sno: 29, start: "2026-11-20", end: "2026-11-20", dept: "Casualty", unit: "Night" },
+  { sno: 30, start: "2026-11-20", end: "2026-11-20", dept: "Casualty", unit: "Night" },
+
+  // ==========================================================
+  // PULMONARY MEDICINE — 05/12/2026 to 18/12/2026
+  //
+  // Same idea: OPD (9am-1pm), Ward (8am-8pm), Night (8pm-8am) are the
+  // units. A person can hold OPD and Night on the same date.
+  // ==========================================================
+  // 2026-12-05
+  { sno: 32, start: "2026-12-05", end: "2026-12-05", dept: "Pulm Med", unit: "OPD" },
+  { sno: 35, start: "2026-12-05", end: "2026-12-05", dept: "Pulm Med", unit: "OPD" },
+  { sno: 36, start: "2026-12-05", end: "2026-12-05", dept: "Pulm Med", unit: "OPD" },
+  { sno: 42, start: "2026-12-05", end: "2026-12-05", dept: "Pulm Med", unit: "OPD" },
+  { sno: 18, start: "2026-12-05", end: "2026-12-05", dept: "Pulm Med", unit: "Ward" },
+  { sno: 34, start: "2026-12-05", end: "2026-12-05", dept: "Pulm Med", unit: "Ward" },
+  { sno: 32, start: "2026-12-05", end: "2026-12-05", dept: "Pulm Med", unit: "Night" },
+  // 2026-12-06
+  { sno: 18, start: "2026-12-06", end: "2026-12-06", dept: "Pulm Med", unit: "Ward" },
+  { sno: 36, start: "2026-12-06", end: "2026-12-06", dept: "Pulm Med", unit: "Ward" },
+  { sno: 34, start: "2026-12-06", end: "2026-12-06", dept: "Pulm Med", unit: "Night" },
+  // 2026-12-07
+  { sno: 18, start: "2026-12-07", end: "2026-12-07", dept: "Pulm Med", unit: "Ward" },
+  { sno: 36, start: "2026-12-07", end: "2026-12-07", dept: "Pulm Med", unit: "Ward" },
+  { sno: 32, start: "2026-12-07", end: "2026-12-07", dept: "Pulm Med", unit: "Night" },
+  // 2026-12-08
+  { sno: 32, start: "2026-12-08", end: "2026-12-08", dept: "Pulm Med", unit: "OPD" },
+  { sno: 34, start: "2026-12-08", end: "2026-12-08", dept: "Pulm Med", unit: "OPD" },
+  { sno: 35, start: "2026-12-08", end: "2026-12-08", dept: "Pulm Med", unit: "OPD" },
+  { sno: 38, start: "2026-12-08", end: "2026-12-08", dept: "Pulm Med", unit: "OPD" },
+  { sno: 18, start: "2026-12-08", end: "2026-12-08", dept: "Pulm Med", unit: "Ward" },
+  { sno: 36, start: "2026-12-08", end: "2026-12-08", dept: "Pulm Med", unit: "Ward" },
+  { sno: 38, start: "2026-12-08", end: "2026-12-08", dept: "Pulm Med", unit: "Night" },
+  // 2026-12-09
+  { sno: 32, start: "2026-12-09", end: "2026-12-09", dept: "Pulm Med", unit: "Ward" },
+  { sno: 33, start: "2026-12-09", end: "2026-12-09", dept: "Pulm Med", unit: "Ward" },
+  { sno: 38, start: "2026-12-09", end: "2026-12-09", dept: "Pulm Med", unit: "Night" },
+  // 2026-12-10
+  { sno: 32, start: "2026-12-10", end: "2026-12-10", dept: "Pulm Med", unit: "OPD" },
+  { sno: 34, start: "2026-12-10", end: "2026-12-10", dept: "Pulm Med", unit: "OPD" },
+  { sno: 35, start: "2026-12-10", end: "2026-12-10", dept: "Pulm Med", unit: "OPD" },
+  { sno: 38, start: "2026-12-10", end: "2026-12-10", dept: "Pulm Med", unit: "OPD" },
+  { sno: 18, start: "2026-12-10", end: "2026-12-10", dept: "Pulm Med", unit: "Ward" },
+  { sno: 36, start: "2026-12-10", end: "2026-12-10", dept: "Pulm Med", unit: "Ward" },
+  { sno: 38, start: "2026-12-10", end: "2026-12-10", dept: "Pulm Med", unit: "Night" },
+  // 2026-12-11
+  { sno: 32, start: "2026-12-11", end: "2026-12-11", dept: "Pulm Med", unit: "Ward" },
+  { sno: 35, start: "2026-12-11", end: "2026-12-11", dept: "Pulm Med", unit: "Ward" },
+  { sno: 38, start: "2026-12-11", end: "2026-12-11", dept: "Pulm Med", unit: "Night" },
+  // 2026-12-12
+  { sno: 31, start: "2026-12-12", end: "2026-12-12", dept: "Pulm Med", unit: "OPD" },
+  { sno: 36, start: "2026-12-12", end: "2026-12-12", dept: "Pulm Med", unit: "OPD" },
+  { sno: 37, start: "2026-12-12", end: "2026-12-12", dept: "Pulm Med", unit: "OPD" },
+  { sno: 42, start: "2026-12-12", end: "2026-12-12", dept: "Pulm Med", unit: "OPD" },
+  { sno: 34, start: "2026-12-12", end: "2026-12-12", dept: "Pulm Med", unit: "Ward" },
+  { sno: 35, start: "2026-12-12", end: "2026-12-12", dept: "Pulm Med", unit: "Ward" },
+  { sno: 37, start: "2026-12-12", end: "2026-12-12", dept: "Pulm Med", unit: "Night" },
+  // 2026-12-13
+  { sno: 31, start: "2026-12-13", end: "2026-12-13", dept: "Pulm Med", unit: "Ward" },
+  { sno: 33, start: "2026-12-13", end: "2026-12-13", dept: "Pulm Med", unit: "Ward" },
+  { sno: 42, start: "2026-12-13", end: "2026-12-13", dept: "Pulm Med", unit: "Night" },
+  // 2026-12-14
+  { sno: 33, start: "2026-12-14", end: "2026-12-14", dept: "Pulm Med", unit: "Ward" },
+  { sno: 37, start: "2026-12-14", end: "2026-12-14", dept: "Pulm Med", unit: "Ward" },
+  { sno: 31, start: "2026-12-14", end: "2026-12-14", dept: "Pulm Med", unit: "Night" },
+  // 2026-12-15
+  { sno: 31, start: "2026-12-15", end: "2026-12-15", dept: "Pulm Med", unit: "OPD" },
+  { sno: 33, start: "2026-12-15", end: "2026-12-15", dept: "Pulm Med", unit: "OPD" },
+  { sno: 37, start: "2026-12-15", end: "2026-12-15", dept: "Pulm Med", unit: "OPD" },
+  { sno: 42, start: "2026-12-15", end: "2026-12-15", dept: "Pulm Med", unit: "OPD" },
+  { sno: 34, start: "2026-12-15", end: "2026-12-15", dept: "Pulm Med", unit: "Ward" },
+  { sno: 35, start: "2026-12-15", end: "2026-12-15", dept: "Pulm Med", unit: "Ward" },
+  { sno: 42, start: "2026-12-15", end: "2026-12-15", dept: "Pulm Med", unit: "Night" },
+  // 2026-12-16
+  { sno: 31, start: "2026-12-16", end: "2026-12-16", dept: "Pulm Med", unit: "Ward" },
+  { sno: 37, start: "2026-12-16", end: "2026-12-16", dept: "Pulm Med", unit: "Ward" },
+  { sno: 33, start: "2026-12-16", end: "2026-12-16", dept: "Pulm Med", unit: "Night" },
+  // 2026-12-17
+  { sno: 31, start: "2026-12-17", end: "2026-12-17", dept: "Pulm Med", unit: "OPD" },
+  { sno: 34, start: "2026-12-17", end: "2026-12-17", dept: "Pulm Med", unit: "OPD" },
+  { sno: 36, start: "2026-12-17", end: "2026-12-17", dept: "Pulm Med", unit: "OPD" },
+  { sno: 37, start: "2026-12-17", end: "2026-12-17", dept: "Pulm Med", unit: "OPD" },
+  { sno: 35, start: "2026-12-17", end: "2026-12-17", dept: "Pulm Med", unit: "Ward" },
+  { sno: 42, start: "2026-12-17", end: "2026-12-17", dept: "Pulm Med", unit: "Ward" },
+  { sno: 31, start: "2026-12-17", end: "2026-12-17", dept: "Pulm Med", unit: "Night" },
+  // 2026-12-18
+  { sno: 33, start: "2026-12-18", end: "2026-12-18", dept: "Pulm Med", unit: "Ward" },
+  { sno: 42, start: "2026-12-18", end: "2026-12-18", dept: "Pulm Med", unit: "Ward" },
+  { sno: 37, start: "2026-12-18", end: "2026-12-18", dept: "Pulm Med", unit: "Night" },
+
 ];

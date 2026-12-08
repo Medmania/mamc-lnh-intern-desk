@@ -518,35 +518,37 @@ function shiftDeptViewHtml(dept, dateStr) {
   // OPD/Ward/Night) rather than forcing one list onto both
 
   if (!isLoggedIn()) {
-    return `<div class="result-card" style="padding:16px">
-      <div style="font-weight:800;font-size:15px">🏥 ${rosterEscapeHtml(dept)} — ${formatDateShort(dateStr)}</div>
-      <div style="margin-top:8px;font-size:13px;color:var(--primary);font-weight:700">
-        🔒 Log in to see which interns are on each shift.
-      </div></div>`;
+    return `<div class="result-card duty-card">
+      <div class="duty-card-head">
+        <div class="duty-card-title">🏥 ${rosterEscapeHtml(dept)}</div>
+        <div class="duty-card-sub">${formatDateShort(dateStr)}</div>
+      </div>
+      <div class="duty-locked">🔒 Log in to see which interns are on each shift.</div>
+    </div>`;
   }
 
+  const shiftNote = { Morning: '9am–3pm', Evening: '3pm–9pm', Night: '9pm–9am', OPD: '9am–1pm', Ward: '8am–8pm' };
   let html = `
-    <div class="result-card" style="margin-bottom:12px">
-      <div class="schedule-header">🏥 ${rosterEscapeHtml(dept)} — Duty Roster</div>
-      <div style="padding:12px 16px">
-        <div style="font-size:13.5px;color:var(--text-muted)">
-          <strong>${formatDateShort(dateStr)}</strong> • ${shifts.length} shifts
-        </div>
-      </div>
-    </div>`;
+    <div class="result-card duty-card">
+      <div class="duty-card-head">
+        <div class="duty-card-title">🏥 ${rosterEscapeHtml(dept)} — Duty Roster</div>
+        <div class="duty-card-sub">${formatDateShort(dateStr)}</div>
+      </div>`;
 
   shifts.forEach(sh => {
     const posted = getUnitInterns(dept, sh, dateStr);
-    const names = posted.length
-      ? posted.map(p => `<span class="partner-chip">${rosterEscapeHtml(p.name)}</span>`).join('')
-      : '<span style="color:var(--text-muted);font-size:12.5px">Nobody on this shift</span>';
     html += `
-      <details class="co-intern-toggle" ${posted.length ? 'open' : ''}>
-        <summary>${rosterEscapeHtml(sh)} — ${posted.length}</summary>
-        <div class="partner-pills" style="margin-top:8px">${names}</div>
-      </details>`;
+      <div class="duty-row${posted.length ? '' : ' duty-row-empty'}">
+        <div class="duty-row-head">
+          <span class="duty-row-name">${rosterEscapeHtml(sh)}${shiftNote[sh] ? ` <span style="font-weight:600;color:var(--text-muted)">${shiftNote[sh]}</span>` : ''}</span>
+          <span class="duty-row-count">${posted.length}</span>
+        </div>
+        ${posted.length
+          ? `<div class="duty-names">${posted.map(p => `<span class="duty-name">${rosterEscapeHtml(p.name)}</span>`).join('')}</div>`
+          : '<div class="duty-none">Nobody on this shift</div>'}
+      </div>`;
   });
-  return html;
+  return html + '</div>';
 }
 
 // The Burari tab: one collapsible block per duty, with who is posted there.
@@ -563,38 +565,38 @@ function burariDeptViewHtml(dateStr) {
       No duties on ${formatDateShort(dateStr)} — Sunday or holiday.</p>`;
   }
   if (!isLoggedIn()) {
-    return `<div class="result-card" style="padding:16px">
-      <div style="font-weight:800;font-size:15px">🏥 Burari Hospital — ${formatDateShort(dateStr)}</div>
-      <div style="margin-top:8px;font-size:13px;color:var(--primary);font-weight:700">
-        🔒 Log in to see which interns are posted on each duty.
-      </div></div>`;
+    return `<div class="result-card duty-card">
+      <div class="duty-card-head">
+        <div class="duty-card-title">🏥 Burari Hospital</div>
+        <div class="duty-card-sub">${formatDateShort(dateStr)}</div>
+      </div>
+      <div class="duty-locked">🔒 Log in to see which interns are posted on each duty.</div>
+    </div>`;
   }
 
   const b = burariBlockMeta();
   const total = Object.keys(dayMap).length;
   let html = `
-    <div class="result-card" style="margin-bottom:12px">
-      <div class="schedule-header">🏥 Burari Hospital — Duty Roster</div>
-      <div style="padding:12px 16px">
-        <div style="font-size:13.5px;color:var(--text-muted)">
-          <strong>${formatDateShort(dateStr)}</strong> • ${total} interns on duty
-          ${b ? `• PSM block ${formatDateShort(b.start)} – ${formatDateShort(b.end)}` : ''}
-        </div>
-      </div>
-    </div>`;
+    <div class="result-card duty-card">
+      <div class="duty-card-head">
+        <div class="duty-card-title">🏥 Burari Hospital — Duty Roster</div>
+        <div class="duty-card-sub">${formatDateShort(dateStr)} · ${total} on duty</div>
+      </div>`;
 
   BURARI_DEPTS.forEach(dept => {
     const posted = burariDeptInterns(dept, dateStr);
-    const names = posted.length
-      ? posted.map(p => `<span class="partner-chip">${rosterEscapeHtml(p.name)}</span>`).join('')
-      : '<span style="color:var(--text-muted);font-size:12.5px">Nobody posted today</span>';
     html += `
-      <details class="co-intern-toggle" ${posted.length ? 'open' : ''}>
-        <summary>${rosterEscapeHtml(dept)} — ${posted.length}</summary>
-        <div class="partner-pills" style="margin-top:8px">${names}</div>
-      </details>`;
+      <div class="duty-row${posted.length ? '' : ' duty-row-empty'}">
+        <div class="duty-row-head">
+          <span class="duty-row-name">${rosterEscapeHtml(dept)}</span>
+          <span class="duty-row-count">${posted.length}</span>
+        </div>
+        ${posted.length
+          ? `<div class="duty-names">${posted.map(p => `<span class="duty-name">${rosterEscapeHtml(p.name)}</span>`).join('')}</div>`
+          : '<div class="duty-none">Nobody posted</div>'}
+      </div>`;
   });
-  return html;
+  return html + '</div>';
 }
 
 function formatDateShort(dateStr) {

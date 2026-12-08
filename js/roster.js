@@ -42,10 +42,19 @@ function getPostingForSubdivision(subdiv, weekNum) {
   return subdivisionRoster[subdiv]?.[weekKey] || 'General Duty';
 }
 
-// A DVL week replaces the unit posting entirely: the intern is in Dermatology
-// that week, not on the ward, so no unit applies and they should not appear in
-// any unit list. subdivisionRoster already carries this per batch per week —
-// the DVL week is staggered, e.g. C1 in Week14, C4 in Week20, C8 in Week25.
+// Some weeks are not ward postings at all: Dermatology, PSM (Burari, periphery
+// or FMT) and Forensic. During those the intern holds no unit, so no badge
+// should show and they must not appear in any unit list.
+// subdivisionRoster carries this per batch per week, and the weeks are
+// staggered — the DVL week alone runs C1 in Week14 through C9 in Week26.
+const NON_WARD_WEEKS = new Set(['DVL', 'PSM', 'FORENSIC']);
+
+// Readable labels for the weekly posting codes shown on the card.
+const WEEKLY_LABELS = {
+  DVL: 'Dermatology (DVL)',
+  PSM: 'Community Medicine (PSM)',
+  FORENSIC: 'Forensic Medicine (FMT)'
+};
 let _snoBatchMap = null;
 function batchOf(sno) {
   if (!_snoBatchMap) {
@@ -61,13 +70,16 @@ function weekForDate(dateStr) {
   return weeksData.find(w => dateStr >= w.start && dateStr <= w.end) || null;
 }
 
-function isDvlWeek(sno, dateStr) {
+function isNonWardWeek(sno, dateStr) {
   const batch = batchOf(sno);
   if (!batch) return false;
   const wk = weekForDate(dateStr);
   if (!wk) return false;
-  return String(getPostingForSubdivision(batch, wk.wk)).toUpperCase() === 'DVL';
+  return NON_WARD_WEEKS.has(String(getPostingForSubdivision(batch, wk.wk)).toUpperCase());
 }
+
+// kept as the older name used elsewhere
+function isDvlWeek(sno, dateStr) { return isNonWardWeek(sno, dateStr); }
 
 // Every posting row covering this person on this date.
 function postingsFor(sno, dateStr) {
@@ -82,7 +94,7 @@ function postingsFor(sno, dateStr) {
 function getSpecialUnitInfo(sno, dateStr) {
   const rows = postingsFor(sno, dateStr);
   if (!rows.length) return null;
-  if (isDvlWeek(sno, dateStr)) return null;
+  if (isNonWardWeek(sno, dateStr)) return null;
   return rows.reduce((best, r) => (!best || r.start > best.start) ? r : best);
 }
 
@@ -217,7 +229,7 @@ function getUnitInterns(deptKey, unitLabel, dateStr) {
   const out = [];
   winners.forEach((r, sno) => {
     if (r.dept !== deptKey || r.unit !== unitLabel) return;
-    if (isDvlWeek(sno, dateStr)) return;   // on Dermatology that week
+    if (isNonWardWeek(sno, dateStr)) return;   // not a ward week (DVL / PSM / Forensic)
     out.push({ sno, name: internNameFor(sno), incharge: r.incharge || '' });
   });
   return out.sort((a, b) => a.sno - b.sno);
@@ -724,7 +736,8 @@ function executeSmartSearch() {
       else if (isPDO) displayDuty = `PSM - PDO (Post Duty Off)`;
       else if (peripheryInfo) displayDuty = `PSM (${peripheryInfo.toUpperCase()})`;
       else if (bPost && bPost.kind === 'fmt') displayDuty = 'PSM - FMT (Forensic Medicine)';
-      if (String(displayDuty).toUpperCase() === 'DVL') displayDuty = 'Dermatology (DVL)';
+      const wkLabel = WEEKLY_LABELS[String(displayDuty).toUpperCase()];
+      if (wkLabel) displayDuty = wkLabel;
 
       const unitInfo = unitsVisible ? getSpecialUnitInfo(student.sno, selectedDate) : null;
       const coInfo = unitsVisible ? getCoInternsFor(student.sno, selectedDate)

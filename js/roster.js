@@ -435,7 +435,7 @@ function burariBlockDuties(sno) {
   Object.keys(burariDailyRoster).sort().forEach(dateStr => {
     if (dateStr < b.start || dateStr > b.end) return;
     const info = burariDailyRoster[dateStr][String(sno)];
-    if (info && info.dept) out.push({ date: dateStr, dept: info.dept });
+    if (info && info.dept) out.push({ date: dateStr, dept: info.dept, co_snos: info.co_snos || [] });
   });
   return out;
 }
@@ -505,10 +505,24 @@ function burariBlockSectionHtml(sno, selectedDate) {
     </div>`;
   }
 
-  const chips = duties.map(d => {
+  // One row per duty, the current one marked so the box can open on it. Each
+  // row carries the co-interns for that day, which is the thing you actually
+  // want to know — who else is on with you.
+  const rows = duties.map(d => {
     const isCur = d.date === selectedDate;
-    const style = isCur ? ' style="outline:2px solid var(--primary);font-weight:800;background:rgba(2,132,199,0.12)"' : '';
-    return `<span class="timeline-day-chip"${style}><span class="dlabel">${formatDateShort(d.date)}</span> ${rosterEscapeHtml(d.dept)}</span>`;
+    const co = (d.co_snos || []).filter(x => Number(x) !== Number(sno)).map(internNameFor);
+    const shown = co.slice(0, 3);
+    const extra = co.length - shown.length;
+    const coLine = co.length
+      ? `with ${shown.map(n => rosterEscapeHtml(n)).join(', ')}${extra > 0 ? ` +${extra}` : ''}`
+      : 'alone';
+    return `<div class="duty-line${isCur ? ' is-current' : ''}" data-date="${d.date}"${isCur ? ' data-cur="1"' : ''}>
+      <div class="duty-line-top">
+        <span class="duty-line-date">${formatDateShort(d.date)}</span>
+        <span class="duty-line-dept">${rosterEscapeHtml(d.dept)}</span>
+      </div>
+      <div class="duty-line-co">${coLine}</div>
+    </div>`;
   }).join('');
 
   const per = spans.periphery.map(x =>
@@ -523,8 +537,8 @@ function burariBlockSectionHtml(sno, selectedDate) {
         <div style="font-size:12.5px;font-weight:800;color:var(--text)">📅 All ${duties.length} duties this block</div>
         <div style="font-size:11px;color:var(--text-muted)">${formatDateShort(b.start)} – ${formatDateShort(b.end)}</div>
       </div>
-      <div class="timeline-burari-days" style="max-height:230px;overflow-y:auto;overscroll-behavior:contain;padding:8px;margin-top:8px;border:1px solid var(--border);border-radius:12px;background:var(--box-bg)">
-        ${chips || '<span style="color:var(--text-muted);font-size:12.5px">No Burari duties in this block</span>'}
+      <div class="timeline-burari-days" style="display:block;position:relative;max-height:230px;overflow-y:auto;overscroll-behavior:contain;padding:8px;margin-top:8px;border:1px solid var(--border);border-radius:12px;background:var(--box-bg)">
+        ${rows || '<div style="color:var(--text-muted);font-size:12px;padding:4px">No Burari duties in this block</div>'}
       </div>
       ${per ? `<div style="font-size:12px;font-weight:800;margin-top:12px;color:var(--text)">🚌 Periphery</div><div class="timeline-burari-days" style="margin-top:6px">${per}</div>` : ''}
       ${fmt ? `<div style="font-size:12px;font-weight:800;margin-top:12px;color:var(--text)">🔬 FMT (Forensic Medicine)</div><div class="timeline-burari-days" style="margin-top:6px">${fmt}</div>` : ''}
@@ -976,6 +990,22 @@ function executeSmartSearch() {
     });
 
     resDiv.innerHTML = html;
+
+    // Open the duty list on the current duty rather than at the top of the
+    // block — otherwise the row you care about is scrolled out of sight.
+    resDiv.querySelectorAll('.timeline-burari-days').forEach(box => {
+      // the duty for the chosen date; failing that, the next one coming up —
+      // an intern on periphery or a holiday still wants to land near "now"
+      const cur = box.querySelector('.duty-line[data-cur="1"]')
+        || [...box.querySelectorAll('.duty-line')].find(el => el.dataset.date > selectedDate);
+      if (!cur) return;
+      // measured, not offsetTop: offsetTop is relative to the nearest
+      // positioned ancestor, which is not necessarily the scroll box
+      const boxRect = box.getBoundingClientRect();
+      const curRect = cur.getBoundingClientRect();
+      const delta = (curRect.top - boxRect.top) - (box.clientHeight - curRect.height) / 2;
+      box.scrollTop = Math.max(0, box.scrollTop + delta);
+    });
 
     resDiv.querySelectorAll('details.roster-timeline-details').forEach(det => {
       det.addEventListener('toggle', function() {

@@ -732,7 +732,9 @@ function executeSmartSearch() {
             
             ${coHtml}
 
-            ${burariDutyInfo ? getCoInternsNames(burariDutyInfo.co_snos, burariDutyInfo.dept, selectedDate, studentSno) : ''}
+            ${burariDutyInfo && !isBurariBlockDate(selectedDate)
+              ? getCoInternsNames(burariDutyInfo.co_snos, burariDutyInfo.dept, selectedDate, studentSno)
+              : ''}
 
             ${burariBlockSectionHtml(student.sno, selectedDate)}
             

@@ -115,6 +115,9 @@
     { sno: 114, roll: "44696", name: "Nikhil Kumar", batch: "C4" },
     { sno: 115, roll: "44697", name: "Nikhil Singh", batch: "C4" },
     { sno: 116, roll: "44698", name: "Nishtha Chandwani", batch: "C4" },
+    // Listed in the PSM roster (v5) with no name against it. Placeholder until
+    // the department supplies one.
+    { sno: 5001, roll: "", name: "Intern 5001", batch: "C4" },
     { sno: 117, roll: "44699", name: "Nitesh", batch: "C5" },
     { sno: 118, roll: "44701", name: "Nitin Kushwaha", batch: "C5" },
     { sno: 119, roll: "44702", name: "Nitin Yadav", batch: "C5" },

@@ -42,6 +42,33 @@ function getPostingForSubdivision(subdiv, weekNum) {
   return subdivisionRoster[subdiv]?.[weekKey] || 'General Duty';
 }
 
+// A DVL week replaces the unit posting entirely: the intern is in Dermatology
+// that week, not on the ward, so no unit applies and they should not appear in
+// any unit list. subdivisionRoster already carries this per batch per week —
+// the DVL week is staggered, e.g. C1 in Week14, C4 in Week20, C8 in Week25.
+let _snoBatchMap = null;
+function batchOf(sno) {
+  if (!_snoBatchMap) {
+    _snoBatchMap = new Map();
+    (typeof interns !== 'undefined' && Array.isArray(interns) ? interns : [])
+      .forEach(i => _snoBatchMap.set(Number(i.sno), i.batch));
+  }
+  return _snoBatchMap.get(Number(sno)) || null;
+}
+
+function weekForDate(dateStr) {
+  if (typeof weeksData === 'undefined' || !Array.isArray(weeksData) || !dateStr) return null;
+  return weeksData.find(w => dateStr >= w.start && dateStr <= w.end) || null;
+}
+
+function isDvlWeek(sno, dateStr) {
+  const batch = batchOf(sno);
+  if (!batch) return false;
+  const wk = weekForDate(dateStr);
+  if (!wk) return false;
+  return String(getPostingForSubdivision(batch, wk.wk)).toUpperCase() === 'DVL';
+}
+
 // Every posting row covering this person on this date.
 function postingsFor(sno, dateStr) {
   if (!dateStr || !sno) return [];
@@ -55,6 +82,7 @@ function postingsFor(sno, dateStr) {
 function getSpecialUnitInfo(sno, dateStr) {
   const rows = postingsFor(sno, dateStr);
   if (!rows.length) return null;
+  if (isDvlWeek(sno, dateStr)) return null;
   return rows.reduce((best, r) => (!best || r.start > best.start) ? r : best);
 }
 
@@ -188,9 +216,9 @@ function getUnitInterns(deptKey, unitLabel, dateStr) {
   });
   const out = [];
   winners.forEach((r, sno) => {
-    if (r.dept === deptKey && r.unit === unitLabel) {
-      out.push({ sno, name: internNameFor(sno), incharge: r.incharge || '' });
-    }
+    if (r.dept !== deptKey || r.unit !== unitLabel) return;
+    if (isDvlWeek(sno, dateStr)) return;   // on Dermatology that week
+    out.push({ sno, name: internNameFor(sno), incharge: r.incharge || '' });
   });
   return out.sort((a, b) => a.sno - b.sno);
 }
@@ -696,6 +724,7 @@ function executeSmartSearch() {
       else if (isPDO) displayDuty = `PSM - PDO (Post Duty Off)`;
       else if (peripheryInfo) displayDuty = `PSM (${peripheryInfo.toUpperCase()})`;
       else if (bPost && bPost.kind === 'fmt') displayDuty = 'PSM - FMT (Forensic Medicine)';
+      if (String(displayDuty).toUpperCase() === 'DVL') displayDuty = 'Dermatology (DVL)';
 
       const unitInfo = unitsVisible ? getSpecialUnitInfo(student.sno, selectedDate) : null;
       const coInfo = unitsVisible ? getCoInternsFor(student.sno, selectedDate)

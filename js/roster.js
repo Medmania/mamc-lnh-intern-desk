@@ -42,9 +42,20 @@ function getPostingForSubdivision(subdiv, weekNum) {
   return subdivisionRoster[subdiv]?.[weekKey] || 'General Duty';
 }
 
+// Every posting row covering this person on this date.
+function postingsFor(sno, dateStr) {
+  if (!dateStr || !sno) return [];
+  return unitPostingIndex().filter(r => Number(r.sno) === Number(sno) && dateStr >= r.start && dateStr <= r.end);
+}
+
+// The posting that counts when two overlap: the one that started most
+// recently. This is what makes the Surgery transition week work — six interns
+// join Surgery on 03/10 while their Medicine posting nominally runs to 09/10,
+// and the later posting is the real one for that week.
 function getSpecialUnitInfo(sno, dateStr) {
-  if (!dateStr || !sno) return null;
-  return unitPostingIndex().find(r => Number(r.sno) === Number(sno) && dateStr >= r.start && dateStr <= r.end) || null;
+  const rows = postingsFor(sno, dateStr);
+  if (!rows.length) return null;
+  return rows.reduce((best, r) => (!best || r.start > best.start) ? r : best);
 }
 
 // ============================================================
@@ -132,20 +143,23 @@ function resolveRosterDept(deptId, deptName) {
 }
 
 // Everyone the data places in this unit on this date, sorted by S.No.
-// Two source arrays can both cover a date for the same person (the Obs & Gynae
-// corrigendum overlaps the main list), so rows are de-duplicated by S.No and
-// the earlier source in unitPostingSources() wins.
+// Each person counts once: their winning posting for the date is resolved
+// first, so someone mid-transition between two departments appears only in
+// the unit they have actually moved to.
 function getUnitInterns(deptKey, unitLabel, dateStr) {
   if (!deptKey || !unitLabel || !dateStr) return [];
-  const seen = new Set();
-  const out = [];
+  const winners = new Map();
   unitPostingIndex().forEach(r => {
-    if (r.dept !== deptKey || r.unit !== unitLabel) return;
     if (!(dateStr >= r.start && dateStr <= r.end)) return;
     const sno = Number(r.sno);
-    if (seen.has(sno)) return;
-    seen.add(sno);
-    out.push({ sno, name: internNameFor(sno), incharge: r.incharge || '' });
+    const current = winners.get(sno);
+    if (!current || r.start > current.start) winners.set(sno, r);
+  });
+  const out = [];
+  winners.forEach((r, sno) => {
+    if (r.dept === deptKey && r.unit === unitLabel) {
+      out.push({ sno, name: internNameFor(sno), incharge: r.incharge || '' });
+    }
   });
   return out.sort((a, b) => a.sno - b.sno);
 }

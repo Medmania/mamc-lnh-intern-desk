@@ -111,11 +111,32 @@ function unitPostingIndex() {
   return rows;
 }
 
-// "Unit 3 <span...>(Dr. X)</span>" -> "Unit 3"
+// Reads the unit out of a Schedule tab title, in any of the shapes the data
+// actually uses:
+//   "Unit 1 <span>(Dr. Anurag Rohatgi)</span>"      (Medicine)
+//   "Surgery Unit 1 <span>(Dr. C.B. Singh)</span>"  (Surgery)
+//   "Unit I <span>(Dr. Latika Sahu)</span>"         (Obs & Gynae, roman)
+// Returns "Unit 1" in every case, which is the form used in the posting data.
+// Clinic rows with no unit number return null and simply get no intern list.
 function unitKeyFromTitle(title) {
-  const m = String(title || '').match(/^\s*(unit\s*\d+)/i);
+  const text = String(title || '').replace(/<[^>]*>/g, ' ');
+  const m = text.match(/\bUnit\s*([0-9]{1,2}|[IVX]{1,4})\b/i);
   if (!m) return null;
-  return m[1].replace(/\s+/g, ' ').replace(/^unit/i, 'Unit');
+  const token = m[1];
+  let n;
+  if (/^[0-9]+$/.test(token)) {
+    n = parseInt(token, 10);
+  } else {
+    const value = { I: 1, V: 5, X: 10 };
+    const up = token.toUpperCase();
+    n = 0;
+    for (let i = 0; i < up.length; i++) {
+      const cur = value[up[i]] || 0;
+      const next = value[up[i + 1]] || 0;
+      n += cur < next ? -cur : cur;
+    }
+  }
+  return n > 0 ? `Unit ${n}` : null;
 }
 
 // Unit postings are for signed-in users only; the Schedule tab is public.

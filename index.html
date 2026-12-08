@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=66">
+  <link rel="stylesheet" href="css/styles.css?v=67">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -793,19 +793,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=66"></script>
-<script src="data/data_burari.js?v=66"></script>
-<script src="data/data_burari_c.js?v=66"></script>
-<script src="data/data_periphery.js?v=66"></script>
-<script src="data/data_labs.js?v=66"></script>
-<script src="data/data_schedules.js?v=66"></script>
-<script src="data/data_units.js?v=66"></script>
-<script src="data/data_postings.js?v=66"></script>
+<script src="data/data_interns.js?v=67"></script>
+<script src="data/data_burari.js?v=67"></script>
+<script src="data/data_burari_c.js?v=67"></script>
+<script src="data/data_periphery.js?v=67"></script>
+<script src="data/data_labs.js?v=67"></script>
+<script src="data/data_schedules.js?v=67"></script>
+<script src="data/data_units.js?v=67"></script>
+<script src="data/data_postings.js?v=67"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=66"></script>
-<script src="js/guides.js?v=66"></script>
-<script src="js/pond.js?v=66"></script>
+<script src="js/roster.js?v=67"></script>
+<script src="js/guides.js?v=67"></script>
+<script src="js/pond.js?v=67"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -815,7 +815,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v70";
+  const APP_BUILD = "2026-12-08-v71";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -2460,15 +2460,7 @@ function closeLightbox() {
         ${sundayBannerHtml}
         <div class="result-card" style="overflow:hidden;margin-bottom:0">
           <div class="schedule-header">${category.name}</div>
-          <table style="margin-top:0;border:none">
-            <thead>
-              <tr>
-                <th>Unit / Special Clinic</th>
-                <th>OPD Days</th>
-                <th>Location (Room No.)</th>
-              </tr>
-            </thead>
-            <tbody>
+          <div class="unit-list">
               ${category.units.map(u => {
                 const isSundayUnit = emInfo && emInfo.isSunday && isSundayEmergencyUnit(u.title, u.location, emInfo.unit);
                 const rowStyle = isSundayUnit ? 'background-color: rgba(2, 132, 199, 0.08); font-weight: bold;' : '';
@@ -2479,21 +2471,27 @@ function closeLightbox() {
                 const unitKey = unitKeyFromTitle(u.title) || wardKey;
                 const posted = (rosterDept && unitKey) ? getUnitInterns(rosterDept, unitKey, selectedDateStr) : null;
 
+                // The OPD line, pulled out for the collapsed row so the days are
+                // scannable without opening every unit
+                const opdMatch = String(u.days).match(/OPD:<\/b>\s*([^<]*)/);
+                const opdBrief = opdMatch ? opdMatch[1].trim() : '';
+
                 return `
-                  <tr style="${rowStyle}">
-                    <td>
-                      <div class="unit-head">
+                  <details class="unit-item${isSundayUnit ? ' is-sunday' : ''}"${isSundayUnit ? ' open' : ''}>
+                    <summary>
+                      <span class="unit-head">
                         <b class="unit-title">${u.title}</b>${wardKey ? `<span class="unit-ward">Ward ${wardKey}</span>` : ''}${dutyBadge}
-                      </div>
+                      </span>
+                      ${opdBrief ? `<span class="unit-brief">OPD: ${rosterEscapeHtml(opdBrief)}</span>` : ''}
+                    </summary>
+                    <div class="unit-body">
                       ${unitNamesHtml(posted)}
-                    </td>
-                    <td>${u.days}</td>
-                    <td style="font-size:13px">${u.location}</td>
-                  </tr>
-                `;
+                      <div class="unit-days">${u.days}</div>
+                      <div class="unit-loc">${u.location}</div>
+                    </div>
+                  </details>`;
               }).join('')}
-            </tbody>
-          </table>
+          </div>
         </div>`;
       return;
     }

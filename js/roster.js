@@ -43,8 +43,136 @@ function getPostingForSubdivision(subdiv, weekNum) {
 }
 
 function getSpecialUnitInfo(sno, dateStr) {
-  if (typeof specialUnitRoster === 'undefined' || !specialUnitRoster || !dateStr || !sno) return null;
-  return specialUnitRoster.find(r => Number(r.sno) === Number(sno) && dateStr >= r.start && dateStr <= r.end) || null;
+  if (!dateStr || !sno) return null;
+  return unitPostingIndex().find(r => Number(r.sno) === Number(sno) && dateStr >= r.start && dateStr <= r.end) || null;
+}
+
+// ============================================================
+// UNIT POSTINGS — who is posted in which unit, on a given date.
+//
+// The unit data lives in several arrays in data/data_units.js, each entry:
+//   { sno: 149, start: "2026-08-22", end: "2026-10-09",
+//     dept: "ObsGynae", unit: "Unit 1", incharge: "Dr. Latika Sahu",
+//     co_snos: [150, 151] }        <- co_snos is optional
+//
+// Every array below is read, in this order, and the first entry that covers
+// a date wins. To add a new array, add one line to unitPostingSources().
+// New data can also simply go into data/data_postings.js as `unitPostings`.
+// ============================================================
+const DEPT_ROSTER_KEYS = {
+  medicine: 'Medicine',
+  surgery: 'Surgery',
+  gynae: 'ObsGynae'
+};
+
+function unitPostingSources() {
+  const srcs = [];
+  const add = (name, value) => {
+    if (typeof value !== 'undefined' && Array.isArray(value)) srcs.push({ name, rows: value });
+  };
+  // `const` at the top level of a <script> is not a property of window, so
+  // each source has to be named explicitly here rather than discovered.
+  try { add('unitPostings', typeof unitPostings !== 'undefined' ? unitPostings : undefined); } catch (e) {}
+  try { add('obsGynaeCorrigendum_22Aug_03Oct', typeof obsGynaeCorrigendum_22Aug_03Oct !== 'undefined' ? obsGynaeCorrigendum_22Aug_03Oct : undefined); } catch (e) {}
+  try { add('surgeryBlockI', typeof surgeryBlockI !== 'undefined' ? surgeryBlockI : undefined); } catch (e) {}
+  try { add('medicine_C7_C12_03Oct_20Nov', typeof medicine_C7_C12_03Oct_20Nov !== 'undefined' ? medicine_C7_C12_03Oct_20Nov : undefined); } catch (e) {}
+  try { add('specialUnitRoster', typeof specialUnitRoster !== 'undefined' ? specialUnitRoster : undefined); } catch (e) {}
+  return srcs;
+}
+
+// Flattened, de-duplicated view of every posting row. Cached; the data files
+// are static, so there is nothing to invalidate.
+let _unitPostingIndex = null;
+function unitPostingIndex() {
+  if (_unitPostingIndex) return _unitPostingIndex;
+  const seen = new Set();
+  const rows = [];
+  unitPostingSources().forEach(src => {
+    src.rows.forEach(r => {
+      if (!r || r.sno == null || !r.unit || !r.start || !r.end) return;
+      const key = [r.sno, r.start, r.end, r.dept, r.unit].join('|');
+      if (seen.has(key)) return;
+      seen.add(key);
+      rows.push(r);
+    });
+  });
+  _unitPostingIndex = rows;
+  return rows;
+}
+
+// "Unit 3 <span...>(Dr. X)</span>" -> "Unit 3"
+function unitKeyFromTitle(title) {
+  const m = String(title || '').match(/^\s*(unit\s*\d+)/i);
+  if (!m) return null;
+  return m[1].replace(/\s+/g, ' ').replace(/^unit/i, 'Unit');
+}
+
+function rosterEscapeHtml(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function internNameFor(sno) {
+  const list = (typeof interns !== 'undefined' && Array.isArray(interns)) ? interns : [];
+  const hit = list.find(x => Number(x.sno) === Number(sno));
+  return hit ? hit.name : `S.No ${sno}`;
+}
+
+// Resolves a deptSchedules id to the `dept` value used in the roster data.
+function resolveRosterDept(deptId, deptName) {
+  if (!deptId && !deptName) return null;
+  if (DEPT_ROSTER_KEYS[deptId]) return DEPT_ROSTER_KEYS[deptId];
+  const known = [...new Set(unitPostingIndex().map(r => r.dept).filter(Boolean))];
+  const id = String(deptId || '').toLowerCase();
+  const nm = String(deptName || '').toLowerCase();
+  return known.find(d => d.toLowerCase() === id)
+      || known.find(d => d.toLowerCase() === nm)
+      || null;
+}
+
+// Everyone the data places in this unit on this date, sorted by S.No.
+// Two source arrays can both cover a date for the same person (the Obs & Gynae
+// corrigendum overlaps the main list), so rows are de-duplicated by S.No and
+// the earlier source in unitPostingSources() wins.
+function getUnitInterns(deptKey, unitLabel, dateStr) {
+  if (!deptKey || !unitLabel || !dateStr) return [];
+  const seen = new Set();
+  const out = [];
+  unitPostingIndex().forEach(r => {
+    if (r.dept !== deptKey || r.unit !== unitLabel) return;
+    if (!(dateStr >= r.start && dateStr <= r.end)) return;
+    const sno = Number(r.sno);
+    if (seen.has(sno)) return;
+    seen.add(sno);
+    out.push({ sno, name: internNameFor(sno), incharge: r.incharge || '' });
+  });
+  return out.sort((a, b) => a.sno - b.sno);
+}
+
+// Co-interns for one person on a date. An explicit co_snos list on their
+// posting entry wins; otherwise fall back to whoever else the data places in
+// the same unit that day. Returns names: [] when the data has nothing.
+function getCoInternsFor(sno, dateStr) {
+  const me = getSpecialUnitInfo(sno, dateStr);
+  if (!me) return { unit: null, incharge: null, names: [], source: null };
+
+  if (Array.isArray(me.co_snos) && me.co_snos.length) {
+    return {
+      unit: me.unit || null,
+      incharge: me.incharge || null,
+      names: me.co_snos.filter(x => Number(x) !== Number(sno)).map(internNameFor),
+      source: 'data'
+    };
+  }
+
+  const others = getUnitInterns(me.dept, me.unit, dateStr).filter(p => p.sno !== Number(sno));
+  return {
+    unit: me.unit || null,
+    incharge: me.incharge || null,
+    names: others.map(p => p.name),
+    source: others.length ? 'unit' : null
+  };
 }
 
 function formatDateShort(dateStr) {
@@ -241,7 +369,9 @@ function executeSmartSearch() {
             </div>
             <div class="intern-right">
               <span class="badge badge-sub">${i.batch}</span>
-              ${unitInfo ? `<span class="badge badge-unit" title="${unitInfo.incharge}">${unitInfo.unit}</span>` : ''}
+              ${unitInfo
+                ? `<span class="badge badge-unit" title="${rosterEscapeHtml(unitInfo.incharge || '')}">${rosterEscapeHtml(unitInfo.unit)}${unitInfo.incharge ? ' • ' + rosterEscapeHtml(unitInfo.incharge) : ''}</span>`
+                : `<span class="badge badge-sub" style="opacity:0.7" title="No unit data for this date yet">Unit not entered yet</span>`}
             </div>
           </div>
         `;
@@ -292,6 +422,16 @@ function executeSmartSearch() {
       else if (peripheryInfo) displayDuty = `PSM (${peripheryInfo.toUpperCase()})`;
 
       const unitInfo = getSpecialUnitInfo(student.sno, selectedDate);
+      const coInfo = getCoInternsFor(student.sno, selectedDate);
+      const coHtml = (!burariDutyInfo && coInfo.names.length) ? `
+            <div class="unit-partner-section" style="margin-top:12px">
+              <div style="font-size:12px;font-weight:700;color:#16a34a">
+                🤝 In ${rosterEscapeHtml(coInfo.unit)}${coInfo.incharge ? ' (' + rosterEscapeHtml(coInfo.incharge) + ')' : ''} with you (${coInfo.names.length}):
+              </div>
+              <div class="partner-pills">
+                ${coInfo.names.map(n => `<span class="partner-chip">${rosterEscapeHtml(n)}</span>`).join('')}
+              </div>
+            </div>` : '';
       const unitBadgeHtml = unitInfo ? `<span class="badge badge-unit" style="margin-left:8px">${unitInfo.unit}</span><span style="font-size:11.5px;color:var(--text-muted);margin-left:6px">(${unitInfo.incharge})</span>` : '';
 
       html += `
@@ -313,6 +453,8 @@ function executeSmartSearch() {
               </div>
             </div>
             
+            ${coHtml}
+
             ${burariDutyInfo ? getCoInternsNames(burariDutyInfo.co_snos, burariDutyInfo.dept, selectedDate, studentSno) : ''}
             
             <details class="roster-timeline-details" style="margin-top:14px" data-focus-week="${weekInfo.wk}">

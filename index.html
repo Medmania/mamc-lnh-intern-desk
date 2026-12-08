@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=62">
+  <link rel="stylesheet" href="css/styles.css?v=63">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -420,7 +420,7 @@
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px">
       <div>
         <label for="universalPersonInput">👤 Search Person (Name, Roll, S.No, Batch):</label>
-        <input type="text" id="universalPersonInput" placeholder="e.g. Ankit, S.No 33, A7..." oninput="executeSmartSearch();saveSearchHistory('roster',this.value)">
+        <input type="text" id="universalPersonInput" placeholder="e.g. Ankit, S.No 33, A7..." oninput="onPersonInput()">
       </div>
       <div>
         <label for="universalDeptSelect">🏥 Filter by Department:</label>
@@ -793,19 +793,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=62"></script>
-<script src="data/data_burari.js?v=62"></script>
-<script src="data/data_burari_c.js?v=62"></script>
-<script src="data/data_periphery.js?v=62"></script>
-<script src="data/data_labs.js?v=62"></script>
-<script src="data/data_schedules.js?v=62"></script>
-<script src="data/data_units.js?v=62"></script>
-<script src="data/data_postings.js?v=62"></script>
+<script src="data/data_interns.js?v=63"></script>
+<script src="data/data_burari.js?v=63"></script>
+<script src="data/data_burari_c.js?v=63"></script>
+<script src="data/data_periphery.js?v=63"></script>
+<script src="data/data_labs.js?v=63"></script>
+<script src="data/data_schedules.js?v=63"></script>
+<script src="data/data_units.js?v=63"></script>
+<script src="data/data_postings.js?v=63"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=62"></script>
-<script src="js/guides.js?v=62"></script>
-<script src="js/pond.js?v=62"></script>
+<script src="js/roster.js?v=63"></script>
+<script src="js/guides.js?v=63"></script>
+<script src="js/pond.js?v=63"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -815,7 +815,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v66";
+  const APP_BUILD = "2026-12-08-v67";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -2044,13 +2044,45 @@ function closeLightbox() {
     } catch (e) { el.innerHTML = '<p style="color:var(--urgent)">Failed to load</p>'; }
   }
 
+  // Typing re-runs the search; the history entry is written only once the
+  // typing stops, so one name leaves one chip instead of every prefix of it.
+  let personHistoryTimer = null;
+  function onPersonInput() {
+    executeSmartSearch();
+    const q = (document.getElementById('universalPersonInput')?.value || '').trim();
+    clearTimeout(personHistoryTimer);
+    if (q.length < 2) return;
+    personHistoryTimer = setTimeout(() => saveSearchHistory('roster', q), 900);
+  }
+
   // SEARCH HISTORY
+  // An earlier build saved on every keystroke, so the history filled with the
+  // prefixes of one name — "An", "Ans", "Ansh", "Ansh" — and those entries are
+  // still sitting in people's browsers. Drop any entry that is a strict prefix
+  // of another: it is the same search, half-typed.
+  function pruneHistoryPrefixes(list) {
+    const uniq = [...new Set(list.map(q => String(q).trim()).filter(Boolean))];
+    return uniq.filter(q => {
+      const lq = q.toLowerCase();
+      return !uniq.some(other => {
+        const lo = other.toLowerCase();
+        if (lo === lq || !lo.startsWith(lq)) return false;
+        // Drop the stub of a half-typed name: either it is only a few
+        // characters long, or the longer entry is barely longer than it.
+        // "An"/"Ash"/"Ashi" go; "Ankit" survives even though "Ankit Raj" does,
+        // because it is a search worth keeping in its own right.
+        return lq.length <= 3 || lo.length - lq.length <= 3;
+      });
+    });
+  }
+
   function saveSearchHistory(type, query) {
     if (!query || query.trim().length < 2) return;
     const key = `mamc_history_${type}`;
     let hist = JSON.parse(localStorage.getItem(key) || '[]');
-    hist = hist.filter(h => h.toLowerCase() !== query.toLowerCase());
+    hist = hist.filter(h => h.toLowerCase() !== query.trim().toLowerCase());
     hist.unshift(query.trim());
+    hist = pruneHistoryPrefixes(hist);
     if (hist.length > 8) hist = hist.slice(0, 8);
     localStorage.setItem(key, JSON.stringify(hist));
     renderUserHistory();
@@ -2059,8 +2091,15 @@ function closeLightbox() {
     const box = document.getElementById('userHistoryBox');
     const chips = document.getElementById('historyChips');
     if (!box || !chips) return;
-    const roster = JSON.parse(localStorage.getItem('mamc_history_roster') || '[]');
-    const lab = JSON.parse(localStorage.getItem('mamc_history_lab') || '[]');
+    let roster = JSON.parse(localStorage.getItem('mamc_history_roster') || '[]');
+    let lab = JSON.parse(localStorage.getItem('mamc_history_lab') || '[]');
+    // scrub the prefixes an older build left behind, and write the cleaned
+    // lists back so it does not have to be done again on every render
+    const cleanRoster = pruneHistoryPrefixes(roster);
+    const cleanLab = pruneHistoryPrefixes(lab);
+    if (cleanRoster.length !== roster.length) localStorage.setItem('mamc_history_roster', JSON.stringify(cleanRoster));
+    if (cleanLab.length !== lab.length) localStorage.setItem('mamc_history_lab', JSON.stringify(cleanLab));
+    roster = cleanRoster; lab = cleanLab;
     const all = [...new Set([...roster, ...lab])].slice(0, 10);
     if (all.length === 0) { chips.innerHTML = '<span style="color:var(--text-muted);font-size:12px">No recent searches yet</span>'; return; }
     chips.innerHTML = all.map(q => `<span class="history-chip" onclick="applyHistory('${jsAttrEscape(q)}')">${labEscapeHtml(q)}</span>`).join('');

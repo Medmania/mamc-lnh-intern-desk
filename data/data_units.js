@@ -204,6 +204,7 @@
   { sno: 222, start: "2027-04-03", end: "2027-05-22", dept: "ObsGynae", unit: "Unit 4", incharge: "Dr. Deepti Goswami" },
   { sno: 223, start: "2027-04-03", end: "2027-05-22", dept: "ObsGynae", unit: "Unit 5", incharge: "Dr. Madhavi M. Gupta" },
   { sno: 224, start: "2027-04-03", end: "2027-05-22", dept: "ObsGynae", unit: "Unit 6", incharge: "Dr. Krishna Agarwal" },
+];
 // ============================================================================
 // PHOTO 1 – OBS & GYNAE (MAMC) – 22.08.2026 to 03.10.2026
 // Corrigendum – Unit-wise posting (Batch-2021)
@@ -368,6 +369,7 @@ const surgeryBlockI = [
 
   // Unit VI – Dr. Deepak Ghuliani
   { sno: 120, start: "2026-10-10", end: "2026-11-20", dept: "Surgery", unit: "Unit 6", incharge: "Dr. Deepak Ghuliani", ward: "2B" }, // Parshant
+];
 // ============================================================================
 // MEDICINE DEPARTMENT – C7 to C12 Batch
 // Period: 03.10.2026 to 20.11.2026

@@ -42,9 +42,160 @@ function getPostingForSubdivision(subdiv, weekNum) {
   return subdivisionRoster[subdiv]?.[weekKey] || 'General Duty';
 }
 
+// Every posting row covering this person on this date.
+function postingsFor(sno, dateStr) {
+  if (!dateStr || !sno) return [];
+  return unitPostingIndex().filter(r => Number(r.sno) === Number(sno) && dateStr >= r.start && dateStr <= r.end);
+}
+
+// The posting that counts when two overlap: the one that started most
+// recently. This is what makes the Surgery transition week work — six interns
+// join Surgery on 03/10 while their Medicine posting nominally runs to 09/10,
+// and the later posting is the real one for that week.
 function getSpecialUnitInfo(sno, dateStr) {
-  if (typeof specialUnitRoster === 'undefined' || !specialUnitRoster || !dateStr || !sno) return null;
-  return specialUnitRoster.find(r => Number(r.sno) === Number(sno) && dateStr >= r.start && dateStr <= r.end) || null;
+  const rows = postingsFor(sno, dateStr);
+  if (!rows.length) return null;
+  return rows.reduce((best, r) => (!best || r.start > best.start) ? r : best);
+}
+
+// ============================================================
+// UNIT POSTINGS — who is posted in which unit, on a given date.
+//
+// The unit data lives in several arrays in data/data_units.js, each entry:
+//   { sno: 149, start: "2026-08-22", end: "2026-10-09",
+//     dept: "ObsGynae", unit: "Unit 1", incharge: "Dr. Latika Sahu",
+//     co_snos: [150, 151] }        <- co_snos is optional
+//
+// Every array below is read, in this order, and the first entry that covers
+// a date wins. To add a new array, add one line to unitPostingSources().
+// New data can also simply go into data/data_postings.js as `unitPostings`.
+// ============================================================
+const DEPT_ROSTER_KEYS = {
+  medicine: 'Medicine',
+  surgery: 'Surgery',
+  gynae: 'ObsGynae'
+};
+
+function unitPostingSources() {
+  const srcs = [];
+  const add = (name, value) => {
+    if (typeof value !== 'undefined' && Array.isArray(value)) srcs.push({ name, rows: value });
+  };
+  // `const` at the top level of a <script> is not a property of window, so
+  // each source has to be named explicitly here rather than discovered.
+  try { add('unitPostings', typeof unitPostings !== 'undefined' ? unitPostings : undefined); } catch (e) {}
+  try { add('obsGynaeCorrigendum_22Aug_03Oct', typeof obsGynaeCorrigendum_22Aug_03Oct !== 'undefined' ? obsGynaeCorrigendum_22Aug_03Oct : undefined); } catch (e) {}
+  try { add('surgeryBlockI', typeof surgeryBlockI !== 'undefined' ? surgeryBlockI : undefined); } catch (e) {}
+  try { add('medicine_C7_C12_03Oct_20Nov', typeof medicine_C7_C12_03Oct_20Nov !== 'undefined' ? medicine_C7_C12_03Oct_20Nov : undefined); } catch (e) {}
+  try { add('specialUnitRoster', typeof specialUnitRoster !== 'undefined' ? specialUnitRoster : undefined); } catch (e) {}
+  return srcs;
+}
+
+// Flattened, de-duplicated view of every posting row. Cached; the data files
+// are static, so there is nothing to invalidate.
+let _unitPostingIndex = null;
+function unitPostingIndex() {
+  if (_unitPostingIndex) return _unitPostingIndex;
+  const seen = new Set();
+  const rows = [];
+  unitPostingSources().forEach(src => {
+    src.rows.forEach(r => {
+      if (!r || r.sno == null || !r.unit || !r.start || !r.end) return;
+      const key = [r.sno, r.start, r.end, r.dept, r.unit].join('|');
+      if (seen.has(key)) return;
+      seen.add(key);
+      rows.push(r);
+    });
+  });
+  _unitPostingIndex = rows;
+  return rows;
+}
+
+// "Unit 3 <span...>(Dr. X)</span>" -> "Unit 3"
+function unitKeyFromTitle(title) {
+  const m = String(title || '').match(/^\s*(unit\s*\d+)/i);
+  if (!m) return null;
+  return m[1].replace(/\s+/g, ' ').replace(/^unit/i, 'Unit');
+}
+
+// Unit postings are for signed-in users only; the Schedule tab is public.
+function isLoggedIn() {
+  try {
+    return typeof currentUser !== 'undefined' && !!currentUser;
+  } catch (e) {
+    return false;
+  }
+}
+
+function rosterEscapeHtml(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function internNameFor(sno) {
+  const list = (typeof interns !== 'undefined' && Array.isArray(interns)) ? interns : [];
+  const hit = list.find(x => Number(x.sno) === Number(sno));
+  return hit ? hit.name : `S.No ${sno}`;
+}
+
+// Resolves a deptSchedules id to the `dept` value used in the roster data.
+function resolveRosterDept(deptId, deptName) {
+  if (!deptId && !deptName) return null;
+  if (DEPT_ROSTER_KEYS[deptId]) return DEPT_ROSTER_KEYS[deptId];
+  const known = [...new Set(unitPostingIndex().map(r => r.dept).filter(Boolean))];
+  const id = String(deptId || '').toLowerCase();
+  const nm = String(deptName || '').toLowerCase();
+  return known.find(d => d.toLowerCase() === id)
+      || known.find(d => d.toLowerCase() === nm)
+      || null;
+}
+
+// Everyone the data places in this unit on this date, sorted by S.No.
+// Each person counts once: their winning posting for the date is resolved
+// first, so someone mid-transition between two departments appears only in
+// the unit they have actually moved to.
+function getUnitInterns(deptKey, unitLabel, dateStr) {
+  if (!deptKey || !unitLabel || !dateStr) return [];
+  const winners = new Map();
+  unitPostingIndex().forEach(r => {
+    if (!(dateStr >= r.start && dateStr <= r.end)) return;
+    const sno = Number(r.sno);
+    const current = winners.get(sno);
+    if (!current || r.start > current.start) winners.set(sno, r);
+  });
+  const out = [];
+  winners.forEach((r, sno) => {
+    if (r.dept === deptKey && r.unit === unitLabel) {
+      out.push({ sno, name: internNameFor(sno), incharge: r.incharge || '' });
+    }
+  });
+  return out.sort((a, b) => a.sno - b.sno);
+}
+
+// Co-interns for one person on a date. An explicit co_snos list on their
+// posting entry wins; otherwise fall back to whoever else the data places in
+// the same unit that day. Returns names: [] when the data has nothing.
+function getCoInternsFor(sno, dateStr) {
+  const me = getSpecialUnitInfo(sno, dateStr);
+  if (!me) return { unit: null, incharge: null, names: [], source: null };
+
+  if (Array.isArray(me.co_snos) && me.co_snos.length) {
+    return {
+      unit: me.unit || null,
+      incharge: me.incharge || null,
+      names: me.co_snos.filter(x => Number(x) !== Number(sno)).map(internNameFor),
+      source: 'data'
+    };
+  }
+
+  const others = getUnitInterns(me.dept, me.unit, dateStr).filter(p => p.sno !== Number(sno));
+  return {
+    unit: me.unit || null,
+    incharge: me.incharge || null,
+    names: others.map(p => p.name),
+    source: others.length ? 'unit' : null
+  };
 }
 
 function formatDateShort(dateStr) {
@@ -113,6 +264,7 @@ function executeSmartSearch() {
   if (!resDiv) return;
 
   const weekInfo = getSelectedWeek();
+  const unitsVisible = isLoggedIn();
   if (!personQuery && !deptQuery) {
     resDiv.innerHTML = '<p style="padding:16px;color:var(--text-muted);text-align:center">Type an intern name/S.No or select a department to see postings.</p>';
     return;
@@ -149,7 +301,7 @@ function executeSmartSearch() {
           <div class="result-card-body">`;
       
       matchingWeeks.forEach(w => {
-        const unitInfo = getSpecialUnitInfo(student.sno, w.start);
+        const unitInfo = unitsVisible ? getSpecialUnitInfo(student.sno, w.start) : null;
         const currentUnitName = unitInfo ? unitInfo.unit : null;
         const activeSubdivisions = [];
         ['A', 'B', 'C', 'D'].forEach(g => { 
@@ -168,7 +320,7 @@ function executeSmartSearch() {
                 <span style="font-weight:800;color:var(--primary);font-size:14.5px">🗓️ Week ${w.wk}</span>
                 <span style="font-size:12.5px;color:var(--text-muted);margin-left:6px">(${formatDateShort(w.start)} – ${formatDateShort(w.end)})</span>
               </div>
-              ${unitInfo ? `<span class="badge badge-unit">${unitInfo.unit} • ${unitInfo.incharge}</span>` : '<span class="badge badge-sub">General Duty</span>'}
+              ${!unitsVisible ? '' : (unitInfo ? `<span class="badge badge-unit">${rosterEscapeHtml(unitInfo.unit)} • ${rosterEscapeHtml(unitInfo.incharge)}</span>` : '<span class="badge badge-sub">General Duty</span>')}
             </div>`;
         
         if (sameUnitPartners.length > 0) {
@@ -229,7 +381,7 @@ function executeSmartSearch() {
     } else {
       html += `<div class="intern-compact-list">`;
       activeInterns.forEach(i => {
-        const unitInfo = getSpecialUnitInfo(i.sno, selectedDate);
+        const unitInfo = unitsVisible ? getSpecialUnitInfo(i.sno, selectedDate) : null;
         html += `
           <div class="intern-compact-card">
             <div class="intern-left">
@@ -241,7 +393,11 @@ function executeSmartSearch() {
             </div>
             <div class="intern-right">
               <span class="badge badge-sub">${i.batch}</span>
-              ${unitInfo ? `<span class="badge badge-unit" title="${unitInfo.incharge}">${unitInfo.unit}</span>` : ''}
+              ${!unitsVisible
+                ? ''
+                : (unitInfo
+                  ? `<span class="badge badge-unit" title="${rosterEscapeHtml(unitInfo.incharge || '')}">${rosterEscapeHtml(unitInfo.unit)}${unitInfo.incharge ? ' • ' + rosterEscapeHtml(unitInfo.incharge) : ''}</span>`
+                  : `<span class="badge badge-sub" style="opacity:0.7" title="No unit data for this date yet">Unit not entered yet</span>`)}
             </div>
           </div>
         `;
@@ -291,7 +447,18 @@ function executeSmartSearch() {
       else if (isPDO) displayDuty = `PSM - PDO (Post Duty Off)`;
       else if (peripheryInfo) displayDuty = `PSM (${peripheryInfo.toUpperCase()})`;
 
-      const unitInfo = getSpecialUnitInfo(student.sno, selectedDate);
+      const unitInfo = unitsVisible ? getSpecialUnitInfo(student.sno, selectedDate) : null;
+      const coInfo = unitsVisible ? getCoInternsFor(student.sno, selectedDate)
+                                  : { unit: null, incharge: null, names: [], source: null };
+      const coHtml = (!burariDutyInfo && coInfo.names.length) ? `
+            <div class="unit-partner-section" style="margin-top:12px">
+              <div style="font-size:12px;font-weight:700;color:#16a34a">
+                🤝 In ${rosterEscapeHtml(coInfo.unit)}${coInfo.incharge ? ' (' + rosterEscapeHtml(coInfo.incharge) + ')' : ''} with you (${coInfo.names.length}):
+              </div>
+              <div class="partner-pills">
+                ${coInfo.names.map(n => `<span class="partner-chip">${rosterEscapeHtml(n)}</span>`).join('')}
+              </div>
+            </div>` : '';
       const unitBadgeHtml = unitInfo ? `<span class="badge badge-unit" style="margin-left:8px">${unitInfo.unit}</span><span style="font-size:11.5px;color:var(--text-muted);margin-left:6px">(${unitInfo.incharge})</span>` : '';
 
       html += `
@@ -313,6 +480,8 @@ function executeSmartSearch() {
               </div>
             </div>
             
+            ${coHtml}
+
             ${burariDutyInfo ? getCoInternsNames(burariDutyInfo.co_snos, burariDutyInfo.dept, selectedDate, studentSno) : ''}
             
             <details class="roster-timeline-details" style="margin-top:14px" data-focus-week="${weekInfo.wk}">
@@ -332,7 +501,7 @@ function executeSmartSearch() {
                       const post = getPostingForSubdivision(student.batch, w.wk);
                       const isSelected = w.wk === weekInfo.wk;
                       let timelineDisplay = post;
-                      const weekUnit = getSpecialUnitInfo(studentSno, w.start);
+                      const weekUnit = unitsVisible ? getSpecialUnitInfo(studentSno, w.start) : null;
                       if (weekUnit && weekUnit.dept.toLowerCase() === post.toLowerCase()) {
                         timelineDisplay = `<b>${post} (${weekUnit.unit})</b><br><span style="font-size:11px;color:var(--text-muted)">${weekUnit.incharge}</span>`;
                       }

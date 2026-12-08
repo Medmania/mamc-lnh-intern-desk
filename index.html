@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=19">
+  <link rel="stylesheet" href="css/styles.css?v=20">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -775,17 +775,18 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=19"></script>
-<script src="data/data_burari.js?v=19"></script>
-<script src="data/data_periphery.js?v=19"></script>
-<script src="data/data_labs.js?v=19"></script>
-<script src="data/data_schedules.js?v=19"></script>
-<script src="data/data_units.js?v=19"></script>
+<script src="data/data_interns.js?v=20"></script>
+<script src="data/data_burari.js?v=20"></script>
+<script src="data/data_periphery.js?v=20"></script>
+<script src="data/data_labs.js?v=20"></script>
+<script src="data/data_schedules.js?v=20"></script>
+<script src="data/data_units.js?v=20"></script>
+<script src="data/data_postings.js?v=20"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=19"></script>
-<script src="js/guides.js?v=19"></script>
-<script src="js/pond.js?v=19"></script>
+<script src="js/roster.js?v=20"></script>
+<script src="js/guides.js?v=20"></script>
+<script src="js/pond.js?v=20"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -795,7 +796,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v23";
+  const APP_BUILD = "2026-12-08-v24";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -1509,6 +1510,28 @@ function closeLightbox() {
   let isAdmin = false;
   const ADMIN_EMAILS = ["ankitgarg8558@gmail.com"];
 
+  // Keep the session across reloads, tab closes and browser restarts until the
+  // user presses Logout. The web SDK already defaults to local persistence;
+  // setting it explicitly makes that a guarantee rather than an inherited
+  // default that a future SDK change could quietly alter.
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(err => {
+    console.warn('Auth persistence unavailable:', err.message);
+  });
+
+  // Registered here, not at the end of the script. Everything below this line
+  // is init code that can throw; if it did, a listener registered after it
+  // would never attach and a signed-in user would look logged out until the
+  // next reload.
+  auth.onAuthStateChanged(user => {
+    if (user) handleAuth(user);
+    else {
+      currentUser = null;
+      isAdmin = false;
+      window.isAdmin = false;
+      updateAuthUI();
+    }
+  });
+
   // FORCE CACHE / SW UPDATE
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js?v=' + APP_BUILD).then(reg => {
@@ -1988,18 +2011,51 @@ function closeLightbox() {
     return false;
   }
 
+  // Second table row under a unit, listing the interns the roster data places
+  // there on the selected date. Only rendered for departments that actually
+  // have unit data (see resolveRosterDept in js/roster.js), so departments
+  // still waiting for data do not fill the table with empty rows.
+  function unitPostedRowHtml(posted, unitKey, dateStr) {
+    if (posted === null) return '';
+    if (!isLoggedIn()) {
+      return `
+      <tr>
+        <td colspan="3" style="border-top:none;background:rgba(2,132,199,0.05);padding-top:0">
+          <div style="font-size:11.5px;font-weight:700;color:var(--primary)">
+            🔒 Log in to see which interns are posted in this unit.
+          </div>
+        </td>
+      </tr>`;
+    }
+    const names = posted.length
+      ? posted.map(p => `<span class="partner-chip">${rosterEscapeHtml(p.name)}</span>`).join('')
+      : '<span style="color:var(--text-muted);font-size:12.5px">Unit not entered yet</span>';
+    return `
+      <tr>
+        <td colspan="3" style="border-top:none;background:rgba(22,163,74,0.05);padding-top:0">
+          <div style="font-size:11.5px;font-weight:700;color:#16a34a">
+            👥 Posted in ${rosterEscapeHtml(unitKey || 'this unit')} on ${formatDateShort(dateStr)}${posted.length ? ' (' + posted.length + ')' : ''}:
+          </div>
+          <div class="partner-pills" style="margin-top:6px">${names}</div>
+        </td>
+      </tr>`;
+  }
+
   function renderScheduleResults() {
     const query = document.getElementById('scheduleSearch').value.toLowerCase().trim();
     const categoryId = document.getElementById('deptScheduleSelect').value;
     const resDiv = document.getElementById('scheduleResults');
     if (!resDiv) return;
 
+    const schedDateInput = document.getElementById('dutyDate');
+    const schedDate = (schedDateInput && schedDateInput.value) ? schedDateInput.value : getLocalTodayStr();
+
     if (query) {
       const matches = [];
       deptSchedules.forEach(category => {
         category.units.forEach(unit => {
           if (unit.title.toLowerCase().includes(query) || unit.days.toLowerCase().includes(query) || unit.location.toLowerCase().includes(query) || category.name.toLowerCase().includes(query)) {
-            matches.push({ deptCategory: category.name, title: unit.title, days: unit.days, location: unit.location });
+            matches.push({ deptCategory: category.name, deptId: category.id, title: unit.title, days: unit.days, location: unit.location });
           }
         });
       });
@@ -2021,7 +2077,11 @@ function closeLightbox() {
               </tr>
             </thead>
             <tbody>
-              ${matches.map(m => `
+              ${matches.map(m => {
+                const rosterDept = resolveRosterDept(m.deptId, m.deptCategory);
+                const unitKey = unitKeyFromTitle(m.title);
+                const posted = (rosterDept && unitKey) ? getUnitInterns(rosterDept, unitKey, schedDate) : null;
+                return `
                 <tr>
                   <td>
                     <b style="font-size:14px">${m.title}</b><br>
@@ -2030,7 +2090,9 @@ function closeLightbox() {
                   <td>${m.days}</td>
                   <td style="font-size:13px">${m.location}</td>
                 </tr>
-              `).join('')}
+                ${unitPostedRowHtml(posted, unitKey, schedDate)}
+              `;
+              }).join('')}
             </tbody>
           </table>
         </div>`;
@@ -2090,12 +2152,17 @@ function closeLightbox() {
                 const rowStyle = isSundayUnit ? 'background-color: rgba(2, 132, 199, 0.08); font-weight: bold;' : '';
                 const dutyBadge = isSundayUnit ? '<span class="badge badge-urgent" style="margin-left:6px;font-size:10.5px;">🚨 Sunday Emergency Duty</span>' : '';
 
+                const rosterDept = resolveRosterDept(categoryId, category.name);
+                const unitKey = unitKeyFromTitle(u.title);
+                const posted = (rosterDept && unitKey) ? getUnitInterns(rosterDept, unitKey, selectedDateStr) : null;
+
                 return `
                   <tr style="${rowStyle}">
                     <td><b style="font-size:14px">${u.title}</b>${dutyBadge}</td>
                     <td>${u.days}</td>
                     <td style="font-size:13px">${u.location}</td>
                   </tr>
+                  ${unitPostedRowHtml(posted, unitKey, selectedDateStr)}
                 `;
               }).join('')}
             </tbody>
@@ -2897,15 +2964,6 @@ function closeLightbox() {
   initLabOverridesListener(); // corrections merge in when they arrive
   initLabPhotosListener();
 
-  auth.onAuthStateChanged(user => {
-    if (user) handleAuth(user);
-    else {
-      currentUser = null;
-      isAdmin = false;
-      window.isAdmin = false;
-      updateAuthUI();
-    }
-  });
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => {
       regs.forEach(r => r.update());

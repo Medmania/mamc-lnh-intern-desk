@@ -82,6 +82,10 @@ function isNonWardWeek(sno, dateStr) {
 function isDvlWeek(sno, dateStr) { return isNonWardWeek(sno, dateStr); }
 
 // Every posting row covering this person on this date.
+// Shift-roster departments use the shift name where other departments use a
+// unit, so the card can tell the two apart.
+const SHIFT_UNITS = new Set(['Morning', 'Evening', 'Night', 'OPD', 'Ward']);
+
 // Which department a weekly posting code belongs to.
 const WEEKLY_DEPT = {
   MED: 'Medicine', SURGERY: 'Surgery', OBSGYNAE: 'ObsGynae', ANAESTHESIA: 'Anaesthesia',
@@ -130,13 +134,30 @@ function postingsFor(sno, dateStr) {
 // recently. This is what makes the Surgery transition week work — six interns
 // join Surgery on 03/10 while their Medicine posting nominally runs to 09/10,
 // and the later posting is the real one for that week.
+// Every posting this person holds on this date, after the department conflict
+// is settled. A shift roster can give two — OPD and Night on the same day — so
+// callers that want all of them use this rather than getSpecialUnitInfo.
+function getDutiesOn(sno, dateStr) {
+  const rows = postingsFor(sno, dateStr);
+  if (!rows.length) return [];
+  if (isNonWardWeek(sno, dateStr)) return [];
+  const picked = pickPosting(rows, sno, dateStr);
+  const want = weeklyDeptFor(sno, dateStr);
+  if (want && picked.dept !== want && rows.some(r => r.dept === want)) return [];
+  return rows.filter(r => r.dept === picked.dept)
+             .sort((a, b) => String(a.unit).localeCompare(String(b.unit)));
+}
+
 function getSpecialUnitInfo(sno, dateStr) {
   const rows = postingsFor(sno, dateStr);
   if (!rows.length) return null;
   if (isNonWardWeek(sno, dateStr)) return null;
   const picked = pickPosting(rows, sno, dateStr);
   const want = weeklyDeptFor(sno, dateStr);
-  if (want && picked.dept !== want) return null;   // the rotation puts them elsewhere
+  // Suppress only when the rotation's department actually has a roster for this
+  // person that day. Otherwise the row is the only information we hold and
+  // hiding it would leave a blank where there is real data.
+  if (want && picked.dept !== want && rows.some(r => r.dept === want)) return null;
   return picked;
 }
 
@@ -269,14 +290,23 @@ function getUnitInterns(deptKey, unitLabel, dateStr) {
     bySno.get(sno).push(r);
   });
   const winners = new Map();
-  bySno.forEach((rows, sno) => winners.set(sno, pickPosting(rows, sno, dateStr)));
+  bySno.forEach((rows, sno) => {
+    const picked = pickPosting(rows, sno, dateStr);
+    if (!picked) return;
+    // keep every row of the winning department: a shift roster can give two
+    winners.set(sno, rows.filter(r => r.dept === picked.dept));
+  });
   const out = [];
-  winners.forEach((r, sno) => {
-    if (r.dept !== deptKey || r.unit !== unitLabel) return;
+  winners.forEach((rows, sno) => {
+    const hit = rows.find(r => r.dept === deptKey && r.unit === unitLabel);
+    if (!hit) return;
     if (isNonWardWeek(sno, dateStr)) return;   // not a ward week (DVL / PSM / Forensic)
     const want = weeklyDeptFor(sno, dateStr);
-    if (want && want !== r.dept) return;       // the rotation puts them in another department
-    out.push({ sno, name: internNameFor(sno), incharge: r.incharge || '' });
+    if (want && want !== hit.dept) {
+      const alt = postingsFor(sno, dateStr).some(x => x.dept === want);
+      if (alt) return;                          // the rotation has a roster elsewhere
+    }
+    out.push({ sno, name: internNameFor(sno), incharge: hit.incharge || '' });
   });
   return out.sort((a, b) => a.sno - b.sno);
 }
@@ -473,6 +503,50 @@ function burariBlockSectionHtml(sno, selectedDate) {
       ${per ? `<div style="font-size:12px;font-weight:800;margin-top:12px;color:var(--text)">🚌 Periphery</div><div class="timeline-burari-days" style="margin-top:6px">${per}</div>` : ''}
       ${fmt ? `<div style="font-size:12px;font-weight:800;margin-top:12px;color:var(--text)">🔬 FMT (Forensic Medicine)</div><div class="timeline-burari-days" style="margin-top:6px">${fmt}</div>` : ''}
     </div>`;
+}
+
+// Departments that roster SHIFTS instead of units (Casualty, Pulmonary
+// Medicine) get a shift-by-shift view for the chosen date. Returns null when
+// the department is not one of those, so the normal roster branch runs.
+function shiftDeptViewHtml(dept, dateStr) {
+  const rows = unitPostingIndex().filter(r => r.dept === dept && dateStr >= r.start && dateStr <= r.end);
+  if (!rows.length) return null;
+  const shifts = [...new Set(rows.map(r => r.unit))];
+  if (!shifts.every(u => SHIFT_UNITS.has(u))) return null;
+
+  // keep the order the department prints them in (Morning/Evening/Night,
+  // OPD/Ward/Night) rather than forcing one list onto both
+
+  if (!isLoggedIn()) {
+    return `<div class="result-card" style="padding:16px">
+      <div style="font-weight:800;font-size:15px">🏥 ${rosterEscapeHtml(dept)} — ${formatDateShort(dateStr)}</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--primary);font-weight:700">
+        🔒 Log in to see which interns are on each shift.
+      </div></div>`;
+  }
+
+  let html = `
+    <div class="result-card" style="margin-bottom:12px">
+      <div class="schedule-header">🏥 ${rosterEscapeHtml(dept)} — Duty Roster</div>
+      <div style="padding:12px 16px">
+        <div style="font-size:13.5px;color:var(--text-muted)">
+          <strong>${formatDateShort(dateStr)}</strong> • ${shifts.length} shifts
+        </div>
+      </div>
+    </div>`;
+
+  shifts.forEach(sh => {
+    const posted = getUnitInterns(dept, sh, dateStr);
+    const names = posted.length
+      ? posted.map(p => `<span class="partner-chip">${rosterEscapeHtml(p.name)}</span>`).join('')
+      : '<span style="color:var(--text-muted);font-size:12.5px">Nobody on this shift</span>';
+    html += `
+      <details class="co-intern-toggle" ${posted.length ? 'open' : ''}>
+        <summary>${rosterEscapeHtml(sh)} — ${posted.length}</summary>
+        <div class="partner-pills" style="margin-top:8px">${names}</div>
+      </details>`;
+  });
+  return html;
 }
 
 // The Burari tab: one collapsible block per duty, with who is posted there.
@@ -684,6 +758,8 @@ function executeSmartSearch() {
 
   // 2. SEARCH BY DEPARTMENT ONLY (COMPACT TIGHT CARDS REDESIGN)
   if (!personQuery && deptQuery) {
+    const shiftView = shiftDeptViewHtml(deptQuery, selectedDate);
+    if (shiftView) { resDiv.innerHTML = shiftView; return; }
     const activeSubdivisions = [];
     ['A', 'B', 'C', 'D'].forEach(g => { 
       for (let i = 1; i <= 12; i++) { 
@@ -786,6 +862,13 @@ function executeSmartSearch() {
       if (wkLabel) displayDuty = wkLabel;
 
       const unitInfo = unitsVisible ? getSpecialUnitInfo(student.sno, selectedDate) : null;
+      // Casualty and Pulmonary Medicine roster shifts rather than units, and a
+      // person can hold two on the same day (OPD and Night). Show every shift.
+      const dutiesToday = unitsVisible ? getDutiesOn(student.sno, selectedDate) : [];
+      const shiftDuties = dutiesToday.filter(d => SHIFT_UNITS.has(String(d.unit)));
+      if (shiftDuties.length && !burariDutyInfo && !peripheryInfo && !isPDO) {
+        displayDuty = `${shiftDuties[0].dept} — ${shiftDuties.map(d => d.unit).join(' + ')}`;
+      }
       const coInfo = unitsVisible ? getCoInternsFor(student.sno, selectedDate)
                                   : { unit: null, incharge: null, names: [], source: null };
       const coHtml = (!burariDutyInfo && coInfo.names.length) ? `

@@ -325,31 +325,68 @@ function burariBlockSpans(sno) {
 }
 
 // Past and future duties inside the current PSM block, for the person card.
+// The selected date is shown on its own with co-interns; the rest of the block
+// sits in a fixed-height scroll box so the card does not become a wall of dates.
 function burariBlockSectionHtml(sno, selectedDate) {
   if (!isLoggedIn() || !isBurariBlockDate(selectedDate)) return '';
   const b = burariBlockMeta();
   const duties = burariBlockDuties(sno);
   const spans = burariBlockSpans(sno);
+  const cur = burariPostingFor(sno, selectedDate);
   if (!duties.length && !spans.periphery.length && !spans.fmt.length) return '';
 
+  const label = (txt) => `<div style="font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted)">${txt}</div>`;
+  let now = '';
+
+  if (!cur || cur.kind === 'off') {
+    now = `<div style="background:var(--box-bg);border:1px solid var(--border);border-radius:14px;padding:12px 14px">
+      ${label(formatDateShort(selectedDate))}
+      <div style="font-size:15px;font-weight:800;margin-top:3px">No duty — Sunday or holiday</div>
+    </div>`;
+  } else if (cur.kind === 'burari') {
+    const co = (cur.co_snos || []).filter(x => Number(x) !== Number(sno)).map(internNameFor);
+    now = `<div style="background:rgba(22,163,74,0.08);border:1.5px solid rgba(22,163,74,0.35);border-radius:14px;padding:12px 14px">
+      ${label('On duty ' + formatDateShort(selectedDate))}
+      <div style="font-size:17px;font-weight:800;margin-top:3px;color:var(--text)">🏥 ${rosterEscapeHtml(cur.dept)}</div>
+      ${co.length ? `<div style="font-size:12px;font-weight:800;margin-top:10px;color:#16a34a">🤝 With you (${co.length}):</div>
+        <div class="partner-pills" style="margin-top:6px">${co.map(n => `<span class="partner-chip">${rosterEscapeHtml(n)}</span>`).join('')}</div>` : ''}
+    </div>`;
+  } else if (cur.kind === 'periphery') {
+    now = `<div style="background:rgba(2,132,199,0.08);border:1.5px solid rgba(2,132,199,0.35);border-radius:14px;padding:12px 14px">
+      ${label('On duty ' + formatDateShort(selectedDate))}
+      <div style="font-size:16px;font-weight:800;margin-top:3px">🚌 Periphery — ${rosterEscapeHtml(cur.center)}</div>
+    </div>`;
+  } else if (cur.kind === 'fmt') {
+    now = `<div style="background:rgba(245,158,11,0.10);border:1.5px solid rgba(245,158,11,0.35);border-radius:14px;padding:12px 14px">
+      ${label('On duty ' + formatDateShort(selectedDate))}
+      <div style="font-size:16px;font-weight:800;margin-top:3px">🔬 FMT — Forensic Medicine</div>
+    </div>`;
+  }
+
   const chips = duties.map(d => {
-    const cur = d.date === selectedDate;
-    const style = cur ? ' style="outline:2px solid var(--primary);font-weight:800"' : '';
+    const isCur = d.date === selectedDate;
+    const style = isCur ? ' style="outline:2px solid var(--primary);font-weight:800;background:rgba(2,132,199,0.12)"' : '';
     return `<span class="timeline-day-chip"${style}><span class="dlabel">${formatDateShort(d.date)}</span> ${rosterEscapeHtml(d.dept)}</span>`;
   }).join('');
+
   const per = spans.periphery.map(x =>
     `<span class="timeline-day-chip"><span class="dlabel">${formatDateShort(x.start)}–${formatDateShort(x.end)}</span> ${rosterEscapeHtml(x.center)}</span>`).join('');
   const fmt = spans.fmt.map(x =>
     `<span class="timeline-day-chip pdo"><span class="dlabel">${formatDateShort(x.start)}–${formatDateShort(x.end)}</span> FMT</span>`).join('');
 
   return `
-    <details class="roster-timeline-details" style="margin-top:14px">
-      <summary>▶ PSM / Burari duties — ${rosterEscapeHtml(b.block)}</summary>
-      <p class="timeline-hint">${duties.length} Burari duty days between ${formatDateShort(b.start)} and ${formatDateShort(b.end)}. The highlighted one is the date you selected.</p>
-      <div class="timeline-burari-days">${chips || '<span style="color:var(--text-muted);font-size:12.5px">No Burari duties in this block</span>'}</div>
-      ${per ? `<div style="font-size:12px;font-weight:800;margin-top:12px;color:var(--text)">Periphery</div><div class="timeline-burari-days">${per}</div>` : ''}
-      ${fmt ? `<div style="font-size:12px;font-weight:800;margin-top:12px;color:var(--text)">FMT (Forensic Medicine)</div><div class="timeline-burari-days">${fmt}</div>` : ''}
-    </details>`;
+    <div style="margin-top:14px">
+      ${now}
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:14px">
+        <div style="font-size:12.5px;font-weight:800;color:var(--text)">📅 All ${duties.length} duties this block</div>
+        <div style="font-size:11px;color:var(--text-muted)">${formatDateShort(b.start)} – ${formatDateShort(b.end)}</div>
+      </div>
+      <div class="timeline-burari-days" style="max-height:230px;overflow-y:auto;overscroll-behavior:contain;padding:8px;margin-top:8px;border:1px solid var(--border);border-radius:12px;background:var(--box-bg)">
+        ${chips || '<span style="color:var(--text-muted);font-size:12.5px">No Burari duties in this block</span>'}
+      </div>
+      ${per ? `<div style="font-size:12px;font-weight:800;margin-top:12px;color:var(--text)">🚌 Periphery</div><div class="timeline-burari-days" style="margin-top:6px">${per}</div>` : ''}
+      ${fmt ? `<div style="font-size:12px;font-weight:800;margin-top:12px;color:var(--text)">🔬 FMT (Forensic Medicine)</div><div class="timeline-burari-days" style="margin-top:6px">${fmt}</div>` : ''}
+    </div>`;
 }
 
 // The Burari tab: one collapsible block per duty, with who is posted there.
@@ -473,7 +510,10 @@ function executeSmartSearch() {
   }
 
   // 1. SEARCH PERSON + DEPARTMENT COMBINATION
-  if (personQuery && deptQuery) {
+  //    Burari is not an LNJP department, so a person search with Burari chosen
+  //    falls through to the person card below instead of being matched against
+  //    the subdivision rotation (which is why it used to say "not posted").
+  if (personQuery && deptQuery && deptQuery !== 'Burari') {
     const matchedInterns = interns.filter(i => 
       i.name.toLowerCase().includes(personQuery) || 
       i.roll.includes(personQuery) || 
@@ -617,8 +657,8 @@ function executeSmartSearch() {
     return;
   }
 
-  // 3. SEARCH BY PERSON ONLY
-  if (personQuery && !deptQuery) {
+  // 3. SEARCH BY PERSON ONLY (also used for "person + Burari")
+  if (personQuery && (!deptQuery || deptQuery === 'Burari')) {
     const matches = interns.filter(i => 
       i.name.toLowerCase().includes(personQuery) || 
       i.roll.includes(personQuery) || 

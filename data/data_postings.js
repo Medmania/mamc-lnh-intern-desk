@@ -476,13 +476,13 @@ const unitPostings = [
   { sno: 11, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 1" },
   { sno: 12, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 1" },
   { sno: 13, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 1" },
-  { sno: 14, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 1" },
-  { sno: 198, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 1" },
+  { sno: 14, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 2" },
+  { sno: 198, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 2" },
   // Unit 2
   { sno: 15, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 2" },
-  { sno: 16, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 2" },
-  { sno: 17, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 2" },
-  { sno: 18, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 2" },
+  { sno: 16, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 3" },
+  { sno: 17, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 3" },
+  { sno: 18, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 3" },
   // Unit 3
   { sno: 199, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 3" },
 
@@ -648,5 +648,27 @@ const unitPostings = [
   { sno: 121, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 6" },
   { sno: 123, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 5" },
   { sno: 124, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 6" },
+
+  // ==========================================================
+  // ANAESTHESIA — 24/10/2026 to 06/11/2026 (groups A7 and A8)
+  // Handwritten list shared by Dr Mona Arya. Unit VI carries two interns,
+  // as printed.
+  // ==========================================================
+  // Unit 1
+  { sno: 27, start: "2026-10-24", end: "2026-11-06", dept: "Anaesthesia", unit: "Unit 1" },
+  { sno: 33, start: "2026-10-24", end: "2026-11-06", dept: "Anaesthesia", unit: "Unit 1" },
+  // Unit 2
+  { sno: 28, start: "2026-10-24", end: "2026-11-06", dept: "Anaesthesia", unit: "Unit 2" },
+  { sno: 34, start: "2026-10-24", end: "2026-11-06", dept: "Anaesthesia", unit: "Unit 2" },
+  // Unit 3
+  { sno: 29, start: "2026-10-24", end: "2026-11-06", dept: "Anaesthesia", unit: "Unit 3" },
+  { sno: 212, start: "2026-10-24", end: "2026-11-06", dept: "Anaesthesia", unit: "Unit 3" },
+  // Unit 4
+  { sno: 30, start: "2026-10-24", end: "2026-11-06", dept: "Anaesthesia", unit: "Unit 4" },
+  // Unit 5
+  { sno: 211, start: "2026-10-24", end: "2026-11-06", dept: "Anaesthesia", unit: "Unit 5" },
+  // Unit 6
+  { sno: 31, start: "2026-10-24", end: "2026-11-06", dept: "Anaesthesia", unit: "Unit 6" },
+  { sno: 32, start: "2026-10-24", end: "2026-11-06", dept: "Anaesthesia", unit: "Unit 6" },
 
 ];

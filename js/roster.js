@@ -541,7 +541,6 @@ function shiftDeptViewHtml(dept, dateStr) {
       <div class="duty-row${posted.length ? '' : ' duty-row-empty'}">
         <div class="duty-row-head">
           <span class="duty-row-name">${rosterEscapeHtml(sh)}${shiftNote[sh] ? ` <span style="font-weight:600;color:var(--text-muted)">${shiftNote[sh]}</span>` : ''}</span>
-          <span class="duty-row-count">${posted.length}</span>
         </div>
         ${posted.length
           ? `<div class="duty-names">${posted.map(p => `<span class="duty-name">${rosterEscapeHtml(p.name)}</span>`).join('')}</div>`
@@ -580,7 +579,7 @@ function burariDeptViewHtml(dateStr) {
     <div class="result-card duty-card">
       <div class="duty-card-head">
         <div class="duty-card-title">🏥 Burari Hospital — Duty Roster</div>
-        <div class="duty-card-sub">${formatDateShort(dateStr)} · ${total} on duty</div>
+        <div class="duty-card-sub">${formatDateShort(dateStr)}</div>
       </div>`;
 
   BURARI_DEPTS.forEach(dept => {
@@ -589,7 +588,6 @@ function burariDeptViewHtml(dateStr) {
       <div class="duty-row${posted.length ? '' : ' duty-row-empty'}">
         <div class="duty-row-head">
           <span class="duty-row-name">${rosterEscapeHtml(dept)}</span>
-          <span class="duty-row-count">${posted.length}</span>
         </div>
         ${posted.length
           ? `<div class="duty-names">${posted.map(p => `<span class="duty-name">${rosterEscapeHtml(p.name)}</span>`).join('')}</div>`

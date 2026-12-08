@@ -688,9 +688,7 @@ mark.faq-highlight { background: rgba(56, 189, 248, 0.35); color: inherit; paddi
 .duty-row:last-child { border-bottom: none; }
 .duty-row-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .duty-row-name { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: 0.2px; }
-.duty-row-count { font-size: 10.5px; font-weight: 800; color: #fff; background: var(--primary); border-radius: 999px; padding: 1px 7px; line-height: 1.5; }
 .duty-row-empty .duty-row-name { color: var(--text-muted); font-weight: 700; }
-.duty-row-empty .duty-row-count { background: var(--text-muted); opacity: 0.5; }
 
 .duty-names { display: flex; flex-wrap: wrap; gap: 5px; }
 .duty-name { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(34,197,94,0.10); border: 1px solid rgba(34,197,94,0.38); color: #15803d; line-height: 1.4; }
@@ -709,5 +707,4 @@ mark.faq-highlight { background: rgba(56, 189, 248, 0.35); color: inherit; paddi
 /* Unit cards in the Dept Schedule tab */
 .unit-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 .unit-title { font-size: 13.5px; font-weight: 800; color: var(--text); line-height: 1.3; }
-.unit-count { font-size: 10.5px; font-weight: 800; color: #fff; background: var(--primary); border-radius: 999px; padding: 1px 7px; line-height: 1.5; }
 .unit-sub { font-size: 11px; color: var(--text-muted); margin-top: 5px; }

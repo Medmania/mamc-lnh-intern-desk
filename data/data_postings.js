@@ -283,4 +283,200 @@ const unitPostings = [
   // Unit 6
   { sno: 137, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 6" },
 
+  // ==========================================================
+  // PAEDIATRICS — the ward IS the unit
+  // ==========================================================
+
+  // Paediatrics — 03/10/2026 to 09/10/2026
+  // 13A
+  { sno: 27, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "13A" },
+  // 13B
+  { sno: 29, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "13B" },
+  // 15
+  { sno: 31, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "15" },
+  // 17
+  { sno: 32, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "17" },
+  // 19A
+  { sno: 33, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "19A" },
+  // 19B
+  { sno: 34, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "19B" },
+  // NSY(38)
+  { sno: 30, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "NSY(38)" },
+  // PICU
+  { sno: 28, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "PICU" },
+
+  // Paediatrics — 10/10/2026 to 16/10/2026
+  // 13A
+  { sno: 27, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "13A" },
+  // 13B
+  { sno: 29, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "13B" },
+  // 15
+  { sno: 31, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "15" },
+  // 17
+  { sno: 32, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "17" },
+  // 19A
+  { sno: 33, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "19A" },
+  // 19B
+  { sno: 34, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "19B" },
+  // NSY(38)
+  { sno: 30, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "NSY(38)" },
+  // PICU
+  { sno: 28, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "PICU" },
+
+  // Paediatrics — 17/10/2026 to 23/10/2026
+  // 13A
+  { sno: 28, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "13A" },
+  // 13B
+  { sno: 30, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "13B" },
+  // 15
+  { sno: 32, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "15" },
+  // 17
+  { sno: 31, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "17" },
+  // 19A
+  { sno: 34, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "19A" },
+  // 19B
+  { sno: 33, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "19B" },
+  // NSY(38)
+  { sno: 29, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "NSY(38)" },
+  // PICU
+  { sno: 27, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "PICU" },
+
+  // Paediatrics — 31/10/2026 to 06/11/2026
+  // 13A
+  { sno: 43, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "13A" },
+  // 13B
+  { sno: 45, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "13B" },
+  // 15
+  { sno: 47, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "15" },
+  // 16
+  { sno: 216, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "16" },
+  // 17
+  { sno: 48, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "17" },
+  // 19A
+  { sno: 49, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "19A" },
+  // 19B
+  { sno: 50, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "19B" },
+  // HDU
+  { sno: 215, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "HDU" },
+  // NSY(38)
+  { sno: 46, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "NSY(38)" },
+  // PICU
+  { sno: 44, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "PICU" },
+
+  // Paediatrics — 07/11/2026 to 13/11/2026
+  // 13A
+  { sno: 43, start: "2026-11-07", end: "2026-11-13", dept: "Paediatrics", unit: "13A" },
+  // 13B
+  { sno: 45, start: "2026-11-07", end: "2026-11-13", dept: "Paediatrics", unit: "13B" },
+  // 15
+  { sno: 47, start: "2026-11-07", end: "2026-11-13", dept: "Paediatrics", unit: "15" },
+  // 16
+  { sno: 216, start: "2026-11-07", end: "2026-11-13", dept: "Paediatrics", unit: "16" },
+  // 17
+  { sno: 48, start: "2026-11-07", end: "2026-11-13", dept: "Paediatrics", unit: "17" },
+  // 19A
+  { sno: 49, start: "2026-11-07", end: "2026-11-13", dept: "Paediatrics", unit: "19A" },
+  // 19B
+  { sno: 50, start: "2026-11-07", end: "2026-11-13", dept: "Paediatrics", unit: "19B" },
+  // HDU
+  { sno: 215, start: "2026-11-07", end: "2026-11-13", dept: "Paediatrics", unit: "HDU" },
+  // NSY(38)
+  { sno: 46, start: "2026-11-07", end: "2026-11-13", dept: "Paediatrics", unit: "NSY(38)" },
+  // PICU
+  { sno: 44, start: "2026-11-07", end: "2026-11-13", dept: "Paediatrics", unit: "PICU" },
+
+  // Paediatrics — 14/11/2026 to 20/11/2026
+  // 13A
+  { sno: 44, start: "2026-11-14", end: "2026-11-20", dept: "Paediatrics", unit: "13A" },
+  // 13B
+  { sno: 46, start: "2026-11-14", end: "2026-11-20", dept: "Paediatrics", unit: "13B" },
+  // 15
+  { sno: 48, start: "2026-11-14", end: "2026-11-20", dept: "Paediatrics", unit: "15" },
+  // 16
+  { sno: 215, start: "2026-11-14", end: "2026-11-20", dept: "Paediatrics", unit: "16" },
+  // 17
+  { sno: 47, start: "2026-11-14", end: "2026-11-20", dept: "Paediatrics", unit: "17" },
+  // 19A
+  { sno: 50, start: "2026-11-14", end: "2026-11-20", dept: "Paediatrics", unit: "19A" },
+  // 19B
+  { sno: 49, start: "2026-11-14", end: "2026-11-20", dept: "Paediatrics", unit: "19B" },
+  // HDU
+  { sno: 216, start: "2026-11-14", end: "2026-11-20", dept: "Paediatrics", unit: "HDU" },
+  // NSY(38)
+  { sno: 45, start: "2026-11-14", end: "2026-11-20", dept: "Paediatrics", unit: "NSY(38)" },
+  // PICU
+  { sno: 43, start: "2026-11-14", end: "2026-11-20", dept: "Paediatrics", unit: "PICU" },
+
+  // Paediatrics — 21/11/2026 to 27/11/2026
+  // 13A
+  { sno: 51, start: "2026-11-21", end: "2026-11-27", dept: "Paediatrics", unit: "13A" },
+  // 13B
+  { sno: 53, start: "2026-11-21", end: "2026-11-27", dept: "Paediatrics", unit: "13B" },
+  // 15
+  { sno: 55, start: "2026-11-21", end: "2026-11-27", dept: "Paediatrics", unit: "15" },
+  // 17
+  { sno: 56, start: "2026-11-21", end: "2026-11-27", dept: "Paediatrics", unit: "17" },
+  // 19A
+  { sno: 57, start: "2026-11-21", end: "2026-11-27", dept: "Paediatrics", unit: "19A" },
+  // 19B
+  { sno: 58, start: "2026-11-21", end: "2026-11-27", dept: "Paediatrics", unit: "19B" },
+  // HDU
+  { sno: 59, start: "2026-11-21", end: "2026-11-27", dept: "Paediatrics", unit: "HDU" },
+  // NSY(38)
+  { sno: 54, start: "2026-11-21", end: "2026-11-27", dept: "Paediatrics", unit: "NSY(38)" },
+  // PICU
+  { sno: 52, start: "2026-11-21", end: "2026-11-27", dept: "Paediatrics", unit: "PICU" },
+
+  // Paediatrics — 28/11/2026 to 04/12/2026
+  // 13A
+  { sno: 51, start: "2026-11-28", end: "2026-12-04", dept: "Paediatrics", unit: "13A" },
+  // 13B
+  { sno: 53, start: "2026-11-28", end: "2026-12-04", dept: "Paediatrics", unit: "13B" },
+  // 15
+  { sno: 55, start: "2026-11-28", end: "2026-12-04", dept: "Paediatrics", unit: "15" },
+  // 17
+  { sno: 56, start: "2026-11-28", end: "2026-12-04", dept: "Paediatrics", unit: "17" },
+  // 19A
+  { sno: 57, start: "2026-11-28", end: "2026-12-04", dept: "Paediatrics", unit: "19A" },
+  // 19B
+  { sno: 58, start: "2026-11-28", end: "2026-12-04", dept: "Paediatrics", unit: "19B" },
+  // HDU
+  { sno: 59, start: "2026-11-28", end: "2026-12-04", dept: "Paediatrics", unit: "HDU" },
+  // NSY(38)
+  { sno: 54, start: "2026-11-28", end: "2026-12-04", dept: "Paediatrics", unit: "NSY(38)" },
+  // PICU
+  { sno: 52, start: "2026-11-28", end: "2026-12-04", dept: "Paediatrics", unit: "PICU" },
+
+  // Paediatrics — 05/12/2026 to 11/12/2026
+  // 13A
+  { sno: 52, start: "2026-12-05", end: "2026-12-11", dept: "Paediatrics", unit: "13A" },
+  // 13B
+  { sno: 54, start: "2026-12-05", end: "2026-12-11", dept: "Paediatrics", unit: "13B" },
+  // 15
+  { sno: 56, start: "2026-12-05", end: "2026-12-11", dept: "Paediatrics", unit: "15" },
+  // 16
+  { sno: 59, start: "2026-12-05", end: "2026-12-11", dept: "Paediatrics", unit: "16" },
+  // 17
+  { sno: 55, start: "2026-12-05", end: "2026-12-11", dept: "Paediatrics", unit: "17" },
+  // 19A
+  { sno: 58, start: "2026-12-05", end: "2026-12-11", dept: "Paediatrics", unit: "19A" },
+  // 19B
+  { sno: 57, start: "2026-12-05", end: "2026-12-11", dept: "Paediatrics", unit: "19B" },
+  // NSY(38)
+  { sno: 53, start: "2026-12-05", end: "2026-12-11", dept: "Paediatrics", unit: "NSY(38)" },
+  // PICU
+  { sno: 51, start: "2026-12-05", end: "2026-12-11", dept: "Paediatrics", unit: "PICU" },
+
+  // ==========================================================
+  // ENT
+  // ==========================================================
+
+  // ENT — 24/10/2026 to 06/11/2026
+  // Unit 1
+  { sno: 11, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 1" },
+  { sno: 12, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 1" },
+  { sno: 13, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 1" },
+  { sno: 14, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 1" },
+  { sno: 198, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 1" },
+
 ];

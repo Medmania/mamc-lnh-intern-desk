@@ -73,7 +73,8 @@ function getSpecialUnitInfo(sno, dateStr) {
 const DEPT_ROSTER_KEYS = {
   medicine: 'Medicine',
   surgery: 'Surgery',
-  gynae: 'ObsGynae'
+  gynae: 'ObsGynae',
+  peds_med: 'Paediatrics'
 };
 
 function unitPostingSources() {

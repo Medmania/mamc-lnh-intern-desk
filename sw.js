@@ -1,6 +1,6 @@
 // sw.js — Service Worker with Offline Caching & Push Notifications
 
-const CACHE_NAME = 'mamc-intern-portal-v18';
+const CACHE_NAME = 'mamc-intern-portal-v19';
 
 // Local static assets required for complete offline access
 const ASSETS_TO_CACHE = [

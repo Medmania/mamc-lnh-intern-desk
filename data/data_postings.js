@@ -671,4 +671,45 @@ const unitPostings = [
   { sno: 31, start: "2026-10-24", end: "2026-11-06", dept: "Anaesthesia", unit: "Unit 6" },
   { sno: 32, start: "2026-10-24", end: "2026-11-06", dept: "Anaesthesia", unit: "Unit 6" },
 
+  // ==========================================================
+  // SURGERY BLOCK III — the 02/01 to 08/01 week (1w*)
+  // The sheet greys this column and footnotes that these students attend one
+  // week of Dermatology during the surgery posting. The unit below is the one
+  // they are attached to and return to, so it is encoded as printed; remove
+  // this block if the site should instead show nothing for that week.
+  //
+  // The sheet lists Siddhant Kumar under both Unit 1 and Unit 5 this week.
+  // He is placed in Unit 5, the unit he continues into on 09/01.
+  // ==========================================================
+  // Unit 1
+  { sno: 188, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 1" },
+  { sno: 193, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 1" },
+  { sno: 233, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 1" },
+  // Unit 2
+  { sno: 166, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 2" },
+  { sno: 171, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 2" },
+  { sno: 189, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 2" },
+  { sno: 240, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 2" },
+  // Unit 3
+  { sno: 167, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 3" },
+  { sno: 172, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 3" },
+  { sno: 194, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 3" },
+  { sno: 239, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 3" },
+  // Unit 4
+  { sno: 168, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 4" },
+  { sno: 173, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 4" },
+  { sno: 190, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 4" },
+  { sno: 195, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 4" },
+  { sno: 238, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 4" },
+  // Unit 5
+  { sno: 169, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 5" },
+  { sno: 186, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 5" },
+  { sno: 191, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 5" },
+  { sno: 196, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 5" },
+  // Unit 6
+  { sno: 187, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 6" },
+  { sno: 192, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 6" },
+  { sno: 197, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 6" },
+  { sno: 234, start: "2027-01-02", end: "2027-01-08", dept: "Surgery", unit: "Unit 6" },
+
 ];

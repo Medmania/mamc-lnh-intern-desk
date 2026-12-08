@@ -109,6 +109,18 @@ function pickPosting(rows, sno, dateStr) {
   });
 }
 
+// Which department the master rotation puts this intern in on this date.
+// This is the authority: the department rosters say which UNIT an intern is in,
+// not whether they are in the department at all. When a posting runs a week
+// past the rotation — a derma week pushing one batch out while the next moves
+// in — the rotation wins and the sheet's extra week is ignored.
+function weeklyDeptFor(sno, dateStr) {
+  const wk = weekForDate(dateStr);
+  if (!wk) return null;
+  const code = String(getPostingForSubdivision(batchOf(sno), wk.wk)).toUpperCase();
+  return WEEKLY_DEPT[code] || null;
+}
+
 function postingsFor(sno, dateStr) {
   if (!dateStr || !sno) return [];
   return unitPostingIndex().filter(r => Number(r.sno) === Number(sno) && dateStr >= r.start && dateStr <= r.end);
@@ -122,7 +134,10 @@ function getSpecialUnitInfo(sno, dateStr) {
   const rows = postingsFor(sno, dateStr);
   if (!rows.length) return null;
   if (isNonWardWeek(sno, dateStr)) return null;
-  return pickPosting(rows, sno, dateStr);
+  const picked = pickPosting(rows, sno, dateStr);
+  const want = weeklyDeptFor(sno, dateStr);
+  if (want && picked.dept !== want) return null;   // the rotation puts them elsewhere
+  return picked;
 }
 
 // ============================================================
@@ -259,6 +274,8 @@ function getUnitInterns(deptKey, unitLabel, dateStr) {
   winners.forEach((r, sno) => {
     if (r.dept !== deptKey || r.unit !== unitLabel) return;
     if (isNonWardWeek(sno, dateStr)) return;   // not a ward week (DVL / PSM / Forensic)
+    const want = weeklyDeptFor(sno, dateStr);
+    if (want && want !== r.dept) return;       // the rotation puts them in another department
     out.push({ sno, name: internNameFor(sno), incharge: r.incharge || '' });
   });
   return out.sort((a, b) => a.sno - b.sno);

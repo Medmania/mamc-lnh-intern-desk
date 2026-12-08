@@ -220,6 +220,186 @@ function getCoInternsFor(sno, dateStr) {
   };
 }
 
+// ============================================================
+// BURARI (PSM) — daily duty roster
+//
+// Burari issues its own serial numbers for each batch; data_burari_c.js
+// already resolves them to LNJP S.No, so everything here works on S.No.
+// The block's working days are the keys of burariDailyRoster inside the
+// block range. Anyone absent from a working day is either on periphery
+// (data_periphery.js) or on their FMT week — that is how FMT is derived,
+// with no separate dataset.
+// ============================================================
+const BURARI_DEPTS = [
+  'Medicine OPD', 'Psychiatry', 'Dermatology', 'Medicine Ward', 'Surgery OPD',
+  'ENT', 'Ophthalmology', 'Orthopaedics', 'Obstetrics & Gynaecology OPD',
+  'Labour Room', 'Paediatrics', 'HPU', 'Operation Theatre', 'ICU', 'Casualty'
+];
+
+function burariBlockMeta() {
+  return (typeof burariBlock !== 'undefined' && burariBlock) ? burariBlock : null;
+}
+
+function isBurariBlockDate(dateStr) {
+  const b = burariBlockMeta();
+  return !!(b && dateStr && dateStr >= b.start && dateStr <= b.end);
+}
+
+function burariDayMap(dateStr) {
+  if (typeof burariDailyRoster === 'undefined' || !burariDailyRoster) return null;
+  return burariDailyRoster[dateStr] || null;
+}
+
+function peripheryFor(batch, dateStr) {
+  if (typeof peripheryRosterMap === 'undefined' || !peripheryRosterMap || !batch) return null;
+  const list = peripheryRosterMap[batch];
+  if (!list) return null;
+  return list.find(p => dateStr >= p.start && dateStr <= p.end) || null;
+}
+
+// Everyone on a given Burari duty on a given date.
+function burariDeptInterns(dept, dateStr) {
+  const dayMap = burariDayMap(dateStr);
+  if (!dayMap) return [];
+  const out = [];
+  Object.keys(dayMap).forEach(k => {
+    const e = dayMap[k];
+    if (e && e.dept === dept) out.push({ sno: Number(k), name: internNameFor(k) });
+  });
+  return out.sort((a, b) => a.sno - b.sno);
+}
+
+// Where is this intern on this date? burari / periphery / fmt / off
+function burariPostingFor(sno, dateStr) {
+  if (!isBurariBlockDate(dateStr)) return null;
+  const b = burariBlockMeta();
+  const who = (typeof interns !== 'undefined' && Array.isArray(interns))
+    ? interns.find(i => Number(i.sno) === Number(sno)) : null;
+  if (!who || (b.batches && !b.batches.includes(who.batch))) return null;
+  const dayMap = burariDayMap(dateStr);
+  if (!dayMap) return { kind: 'off' };
+  const info = dayMap[String(sno)] || dayMap[sno];
+  if (info && info.dept) return { kind: 'burari', dept: info.dept, co_snos: info.co_snos || [] };
+  const per = peripheryFor(who.batch, dateStr);
+  if (per) return { kind: 'periphery', center: per.center };
+  return { kind: 'fmt' };
+}
+
+// Every Burari duty this intern has in the block, oldest first.
+function burariBlockDuties(sno) {
+  const b = burariBlockMeta();
+  if (!b || typeof burariDailyRoster === 'undefined' || !burariDailyRoster) return [];
+  const out = [];
+  Object.keys(burariDailyRoster).sort().forEach(dateStr => {
+    if (dateStr < b.start || dateStr > b.end) return;
+    const info = burariDailyRoster[dateStr][String(sno)];
+    if (info && info.dept) out.push({ date: dateStr, dept: info.dept });
+  });
+  return out;
+}
+
+// The block's periphery windows and FMT week for one intern, as ranges.
+function burariBlockSpans(sno) {
+  const b = burariBlockMeta();
+  if (!b) return { periphery: [], fmt: [] };
+  const intern = (typeof interns !== 'undefined' && Array.isArray(interns))
+    ? interns.find(i => Number(i.sno) === Number(sno)) : null;
+  if (!intern || (b.batches && !b.batches.includes(intern.batch))) return { periphery: [], fmt: [] };
+
+  const periphery = ((typeof peripheryRosterMap !== 'undefined' && peripheryRosterMap[intern.batch]) || [])
+    .filter(p => p.end >= b.start && p.start <= b.end)
+    .map(p => ({ start: p.start < b.start ? b.start : p.start, end: p.end > b.end ? b.end : p.end, center: p.center }));
+
+  const fmt = [];
+  let run = null;
+  Object.keys(burariDailyRoster).sort().forEach(dateStr => {
+    if (dateStr < b.start || dateStr > b.end) return;
+    const onBurari = !!burariDailyRoster[dateStr][String(sno)];
+    const onPeriphery = !!peripheryFor(intern.batch, dateStr);
+    if (!onBurari && !onPeriphery) {
+      if (run && new Date(dateStr) - new Date(run.end) <= 4 * 864e5) run.end = dateStr;
+      else { run = { start: dateStr, end: dateStr }; fmt.push(run); }
+    } else { run = null; }
+  });
+  return { periphery, fmt };
+}
+
+// Past and future duties inside the current PSM block, for the person card.
+function burariBlockSectionHtml(sno, selectedDate) {
+  if (!isLoggedIn() || !isBurariBlockDate(selectedDate)) return '';
+  const b = burariBlockMeta();
+  const duties = burariBlockDuties(sno);
+  const spans = burariBlockSpans(sno);
+  if (!duties.length && !spans.periphery.length && !spans.fmt.length) return '';
+
+  const chips = duties.map(d => {
+    const cur = d.date === selectedDate;
+    const style = cur ? ' style="outline:2px solid var(--primary);font-weight:800"' : '';
+    return `<span class="timeline-day-chip"${style}><span class="dlabel">${formatDateShort(d.date)}</span> ${rosterEscapeHtml(d.dept)}</span>`;
+  }).join('');
+  const per = spans.periphery.map(x =>
+    `<span class="timeline-day-chip"><span class="dlabel">${formatDateShort(x.start)}–${formatDateShort(x.end)}</span> ${rosterEscapeHtml(x.center)}</span>`).join('');
+  const fmt = spans.fmt.map(x =>
+    `<span class="timeline-day-chip pdo"><span class="dlabel">${formatDateShort(x.start)}–${formatDateShort(x.end)}</span> FMT</span>`).join('');
+
+  return `
+    <details class="roster-timeline-details" style="margin-top:14px">
+      <summary>▶ PSM / Burari duties — ${rosterEscapeHtml(b.block)}</summary>
+      <p class="timeline-hint">${duties.length} Burari duty days between ${formatDateShort(b.start)} and ${formatDateShort(b.end)}. The highlighted one is the date you selected.</p>
+      <div class="timeline-burari-days">${chips || '<span style="color:var(--text-muted);font-size:12.5px">No Burari duties in this block</span>'}</div>
+      ${per ? `<div style="font-size:12px;font-weight:800;margin-top:12px;color:var(--text)">Periphery</div><div class="timeline-burari-days">${per}</div>` : ''}
+      ${fmt ? `<div style="font-size:12px;font-weight:800;margin-top:12px;color:var(--text)">FMT (Forensic Medicine)</div><div class="timeline-burari-days">${fmt}</div>` : ''}
+    </details>`;
+}
+
+// The Burari tab: one collapsible block per duty, with who is posted there.
+function burariDeptViewHtml(dateStr) {
+  if (!isBurariBlockDate(dateStr)) {
+    const b = burariBlockMeta();
+    const range = b ? `${formatDateShort(b.start)} to ${formatDateShort(b.end)}` : '';
+    return `<p style="padding:16px;color:var(--text-muted);text-align:center">
+      No Burari roster for ${formatDateShort(dateStr)}. The current PSM block runs ${range}.</p>`;
+  }
+  const dayMap = burariDayMap(dateStr);
+  if (!dayMap) {
+    return `<p style="padding:16px;color:var(--text-muted);text-align:center">
+      No duties on ${formatDateShort(dateStr)} — Sunday or holiday.</p>`;
+  }
+  if (!isLoggedIn()) {
+    return `<div class="result-card" style="padding:16px">
+      <div style="font-weight:800;font-size:15px">🏥 Burari Hospital — ${formatDateShort(dateStr)}</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--primary);font-weight:700">
+        🔒 Log in to see which interns are posted on each duty.
+      </div></div>`;
+  }
+
+  const b = burariBlockMeta();
+  const total = Object.keys(dayMap).length;
+  let html = `
+    <div class="result-card" style="margin-bottom:12px">
+      <div class="schedule-header">🏥 Burari Hospital — Duty Roster</div>
+      <div style="padding:12px 16px">
+        <div style="font-size:13.5px;color:var(--text-muted)">
+          <strong>${formatDateShort(dateStr)}</strong> • ${total} interns on duty
+          ${b ? `• PSM block ${formatDateShort(b.start)} – ${formatDateShort(b.end)}` : ''}
+        </div>
+      </div>
+    </div>`;
+
+  BURARI_DEPTS.forEach(dept => {
+    const posted = burariDeptInterns(dept, dateStr);
+    const names = posted.length
+      ? posted.map(p => `<span class="partner-chip">${rosterEscapeHtml(p.name)}</span>`).join('')
+      : '<span style="color:var(--text-muted);font-size:12.5px">Nobody posted today</span>';
+    html += `
+      <details class="co-intern-toggle" ${posted.length ? 'open' : ''}>
+        <summary>${rosterEscapeHtml(dept)} — ${posted.length}</summary>
+        <div class="partner-pills" style="margin-top:8px">${names}</div>
+      </details>`;
+  });
+  return html;
+}
+
 function formatDateShort(dateStr) {
   if (!dateStr) return "";
   const [year, month, day] = dateStr.split("-");
@@ -370,6 +550,12 @@ function executeSmartSearch() {
     return;
   }
 
+  // 1b. BURARI (PSM) — its own sub-departments, not LNJP units
+  if (!personQuery && deptQuery === 'Burari') {
+    resDiv.innerHTML = burariDeptViewHtml(selectedDate);
+    return;
+  }
+
   // 2. SEARCH BY DEPARTMENT ONLY (COMPACT TIGHT CARDS REDESIGN)
   if (!personQuery && deptQuery) {
     const activeSubdivisions = [];
@@ -465,9 +651,11 @@ function executeSmartSearch() {
       }
 
       let displayDuty = activePosting;
+      const bPost = burariPostingFor(student.sno, selectedDate);
       if (burariDutyInfo) displayDuty = `PSM - ${burariDutyInfo.dept}`;
       else if (isPDO) displayDuty = `PSM - PDO (Post Duty Off)`;
       else if (peripheryInfo) displayDuty = `PSM (${peripheryInfo.toUpperCase()})`;
+      else if (bPost && bPost.kind === 'fmt') displayDuty = 'PSM - FMT (Forensic Medicine)';
 
       const unitInfo = unitsVisible ? getSpecialUnitInfo(student.sno, selectedDate) : null;
       const coInfo = unitsVisible ? getCoInternsFor(student.sno, selectedDate)
@@ -505,6 +693,8 @@ function executeSmartSearch() {
             ${coHtml}
 
             ${burariDutyInfo ? getCoInternsNames(burariDutyInfo.co_snos, burariDutyInfo.dept, selectedDate, studentSno) : ''}
+
+            ${burariBlockSectionHtml(student.sno, selectedDate)}
             
             <details class="roster-timeline-details" style="margin-top:14px" data-focus-week="${weekInfo.wk}">
               <summary>▶ View 52-Week Full Roster Timeline</summary>

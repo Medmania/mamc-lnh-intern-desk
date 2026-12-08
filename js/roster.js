@@ -920,7 +920,10 @@ function executeSmartSearch() {
                 ${coInfo.names.map(n => `<span class="partner-chip">${rosterEscapeHtml(n)}</span>`).join('')}
               </div>
             </div>` : '';
-      const unitBadgeHtml = unitInfo ? `<span class="badge badge-unit" style="margin-left:8px">${unitInfo.unit}</span><span style="font-size:11.5px;color:var(--text-muted);margin-left:6px">(${unitInfo.incharge})</span>` : '';
+      const unitBadgeHtml = unitInfo
+        ? `<span class="badge badge-unit" style="margin-left:8px">${rosterEscapeHtml(unitInfo.unit)}</span>`
+          + (unitInfo.incharge ? `<span style="font-size:11.5px;color:var(--text-muted);margin-left:6px">(${rosterEscapeHtml(unitInfo.incharge)})</span>` : '')
+        : '';
 
       html += `
         <div class="result-card">
@@ -968,7 +971,8 @@ function executeSmartSearch() {
                       let timelineDisplay = post;
                       const weekUnit = unitsVisible ? getSpecialUnitInfo(studentSno, w.start) : null;
                       if (weekUnit && weekUnit.dept.toLowerCase() === post.toLowerCase()) {
-                        timelineDisplay = `<b>${post} (${weekUnit.unit})</b><br><span style="font-size:11px;color:var(--text-muted)">${weekUnit.incharge}</span>`;
+                        timelineDisplay = `<b>${post} (${rosterEscapeHtml(weekUnit.unit)})</b>`
+                          + (weekUnit.incharge ? `<br><span style="font-size:11px;color:var(--text-muted)">${rosterEscapeHtml(weekUnit.incharge)}</span>` : '');
                       }
                       const isPsmWeek = (post || '').toLowerCase().includes('psm') || (post || '').toLowerCase().includes('community');
                       if (isPsmWeek) {

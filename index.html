@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=45">
+  <link rel="stylesheet" href="css/styles.css?v=46">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -781,19 +781,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=45"></script>
-<script src="data/data_burari.js?v=45"></script>
-<script src="data/data_burari_c.js?v=45"></script>
-<script src="data/data_periphery.js?v=45"></script>
-<script src="data/data_labs.js?v=45"></script>
-<script src="data/data_schedules.js?v=45"></script>
-<script src="data/data_units.js?v=45"></script>
-<script src="data/data_postings.js?v=45"></script>
+<script src="data/data_interns.js?v=46"></script>
+<script src="data/data_burari.js?v=46"></script>
+<script src="data/data_burari_c.js?v=46"></script>
+<script src="data/data_periphery.js?v=46"></script>
+<script src="data/data_labs.js?v=46"></script>
+<script src="data/data_schedules.js?v=46"></script>
+<script src="data/data_units.js?v=46"></script>
+<script src="data/data_postings.js?v=46"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=45"></script>
-<script src="js/guides.js?v=45"></script>
-<script src="js/pond.js?v=45"></script>
+<script src="js/roster.js?v=46"></script>
+<script src="js/guides.js?v=46"></script>
+<script src="js/pond.js?v=46"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -803,7 +803,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v49";
+  const APP_BUILD = "2026-12-08-v50";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -2022,24 +2022,15 @@ function closeLightbox() {
   // reads before the OPD/OT days on mobile (where each row becomes a card).
   // Returns '' for departments with no unit data at all, so the 30 departments
   // still waiting do not fill up with empty blocks.
-  function unitPostedCellHtml(posted, unitKey, dateStr) {
+  function unitNamesHtml(posted) {
     if (posted === null) return '';
     if (!isLoggedIn()) {
-      return `<div style="margin-bottom:8px;font-size:11.5px;font-weight:700;color:var(--primary)">
-        🔒 Log in to see which interns are posted in this unit.
-      </div>`;
+      return `<div class="duty-locked" style="padding:0;margin-top:4px;font-size:11.5px">🔒 Log in to see the interns</div>`;
     }
-    const names = posted.length
-      ? posted.map(p => `<span class="partner-chip">${rosterEscapeHtml(p.name)}</span>`).join('')
-      : '<span style="color:var(--text-muted);font-size:12.5px">Unit not entered yet</span>';
-    return `
-      <div style="margin-bottom:10px">
-        <div style="font-size:11px;font-weight:800;color:#16a34a;text-transform:uppercase;letter-spacing:0.4px">
-          👥 Posted in ${rosterEscapeHtml(unitKey || 'this unit')} on ${formatDateShort(dateStr)}${posted.length ? ' — ' + posted.length : ''}
-        </div>
-        <div class="partner-pills" style="margin-top:6px">${names}</div>
-      </div>`;
+    if (!posted.length) return `<div class="duty-none" style="margin-top:4px">Unit not entered yet</div>`;
+    return `<div class="duty-names" style="margin-top:5px">${posted.map(p => `<span class="duty-name">${rosterEscapeHtml(p.name)}</span>`).join('')}</div>`;
   }
+
 
   function renderScheduleResults() {
     const query = document.getElementById('scheduleSearch').value.toLowerCase().trim();
@@ -2095,9 +2086,12 @@ function closeLightbox() {
                 return `
                 <tr>
                   <td>
-                    ${unitPostedCellHtml(posted, unitKey, schedDate)}
-                    <b style="font-size:14px">${m.title}</b><br>
-                    <span style="font-size:11.5px;color:var(--text-muted)">${m.deptCategory}</span>
+                    <div class="unit-head">
+                      <b class="unit-title">${m.title}</b>
+                      ${posted && posted.length ? `<span class="unit-count">${posted.length}</span>` : ''}
+                    </div>
+                    ${unitNamesHtml(posted)}
+                    <div class="unit-sub">${m.deptCategory}</div>
                   </td>
                   <td>${m.days}</td>
                   <td style="font-size:13px">${m.location}</td>
@@ -2170,8 +2164,11 @@ function closeLightbox() {
                 return `
                   <tr style="${rowStyle}">
                     <td>
-                      ${unitPostedCellHtml(posted, unitKey, selectedDateStr)}
-                      <b style="font-size:14px">${u.title}</b>${dutyBadge}
+                      <div class="unit-head">
+                        <b class="unit-title">${u.title}</b>${dutyBadge}
+                        ${posted && posted.length ? `<span class="unit-count">${posted.length}</span>` : ''}
+                      </div>
+                      ${unitNamesHtml(posted)}
                     </td>
                     <td>${u.days}</td>
                     <td style="font-size:13px">${u.location}</td>

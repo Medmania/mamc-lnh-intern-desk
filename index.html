@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=44">
+  <link rel="stylesheet" href="css/styles.css?v=45">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -452,6 +452,11 @@
       <label for="deptScheduleSelect">Select Department or Special Clinic:</label>
       <select id="deptScheduleSelect" onchange="onScheduleSelectChange()">
         <option value="">✨ -- Select Department or Specialty --</option>
+        <optgroup label="🛏️ WARD / DUTY ROSTERS">
+          <option value="roster:Pulm Med">🫁 Pulmonary Medicine — duty roster</option>
+          <option value="roster:Casualty">🚑 Casualty / Emergency — duty roster</option>
+          <option value="roster:Burari">🏥 Burari Hospital (PSM) — duty roster</option>
+        </optgroup>
         <optgroup label="🏥 MAIN OPD DEPARTMENTS">
           <option value="medicine">💊 General Medicine</option>
           <option value="surgery">🔪 General Surgery</option>
@@ -776,19 +781,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=44"></script>
-<script src="data/data_burari.js?v=44"></script>
-<script src="data/data_burari_c.js?v=44"></script>
-<script src="data/data_periphery.js?v=44"></script>
-<script src="data/data_labs.js?v=44"></script>
-<script src="data/data_schedules.js?v=44"></script>
-<script src="data/data_units.js?v=44"></script>
-<script src="data/data_postings.js?v=44"></script>
+<script src="data/data_interns.js?v=45"></script>
+<script src="data/data_burari.js?v=45"></script>
+<script src="data/data_burari_c.js?v=45"></script>
+<script src="data/data_periphery.js?v=45"></script>
+<script src="data/data_labs.js?v=45"></script>
+<script src="data/data_schedules.js?v=45"></script>
+<script src="data/data_units.js?v=45"></script>
+<script src="data/data_postings.js?v=45"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=44"></script>
-<script src="js/guides.js?v=44"></script>
-<script src="js/pond.js?v=44"></script>
+<script src="js/roster.js?v=45"></script>
+<script src="js/guides.js?v=45"></script>
+<script src="js/pond.js?v=45"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -798,7 +803,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v48";
+  const APP_BUILD = "2026-12-08-v49";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -2044,6 +2049,17 @@ function closeLightbox() {
 
     const schedDateInput = document.getElementById('dutyDate');
     const schedDate = (schedDateInput && schedDateInput.value) ? schedDateInput.value : getLocalTodayStr();
+
+    // Roster departments (Pulmonary Medicine, Casualty, Burari) have no OPD
+    // timings — they roster people onto shifts or duties. Show that view here
+    // so the roster is reachable from this tab as well as from Search.
+    if (!query && categoryId.startsWith('roster:')) {
+      const target = categoryId.slice(7);
+      resDiv.innerHTML = (target === 'Burari')
+        ? burariDeptViewHtml(schedDate)
+        : (shiftDeptViewHtml(target, schedDate) || '<p style="padding:16px;color:var(--text-muted);text-align:center">No roster for this date.</p>');
+      return;
+    }
 
     if (query) {
       const matches = [];

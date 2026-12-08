@@ -265,10 +265,18 @@ function rosterEscapeHtml(v) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+// The department writes an intern's batch year into their name for the few who
+// are not 2021 batch — "Arpit Yadav (20)", "Deepak Kumar Meena (19)". It stays
+// in the stored name but is not shown: the S.No beside the name already
+// identifies the person, and two bare numbers side by side only confuse.
+function displayName(raw) {
+  return String(raw || '').replace(/\s*\(\d+\)\s*$/, '').trim();
+}
+
 function internNameFor(sno) {
   const list = (typeof interns !== 'undefined' && Array.isArray(interns)) ? interns : [];
   const hit = list.find(x => Number(x.sno) === Number(sno));
-  return hit ? hit.name : `S.No ${sno}`;
+  return hit ? displayName(hit.name) : `S.No ${sno}`;
 }
 
 // Resolves a deptSchedules id to the `dept` value used in the roster data.
@@ -697,13 +705,13 @@ function executeSmartSearch() {
     matchedInterns.forEach(student => {
       const matchingWeeks = weeksData.filter(w => getPostingForSubdivision(student.batch, w.wk).toLowerCase() === deptQuery.toLowerCase());
       if (matchingWeeks.length === 0) {
-        html += `<div class="result-card" style="padding:16px"><h3>${student.name} (S.No ${student.sno} • Subdivision ${student.batch})</h3><p style="color:var(--text-muted);margin-top:6px">Not posted in <strong>${deptQuery}</strong> during the 2026–2027 internship year.</p></div>`;
+        html += `<div class="result-card" style="padding:16px"><h3>${displayName(student.name)} (S.No ${student.sno} • Subdivision ${student.batch})</h3><p style="color:var(--text-muted);margin-top:6px">Not posted in <strong>${deptQuery}</strong> during the 2026–2027 internship year.</p></div>`;
         return;
       }
       html += `
         <div class="result-card">
           <div class="result-card-header">
-            <h3>👤 ${student.name} &nbsp;➔&nbsp; 🏥 ${deptQuery}</h3>
+            <h3>👤 ${displayName(student.name)} &nbsp;➔&nbsp; 🏥 ${deptQuery}</h3>
             <span class="badge badge-sub">Subdivision ${student.batch} • S.No ${student.sno}</span>
           </div>
           <div class="result-card-meta">Posted in <strong>${deptQuery}</strong> for <strong>${matchingWeeks.length} week(s)</strong>:</div>
@@ -735,7 +743,7 @@ function executeSmartSearch() {
         if (sameUnitPartners.length > 0) {
           html += `
             <div class="unit-partner-section">
-              <div style="font-size:12px;font-weight:700;color:#16a34a">🤝 Posted in ${currentUnitName} with ${student.name.split(' ')[0]} (${sameUnitPartners.length}):</div>
+              <div style="font-size:12px;font-weight:700;color:#16a34a">🤝 Posted in ${currentUnitName} with ${displayName(student.name).split(' ')[0]} (${sameUnitPartners.length}):</div>
               <div class="partner-pills">
                 ${sameUnitPartners.map(p => `<span class="partner-chip" ${p.sno === student.sno ? 'style="background:rgba(34,197,94,0.3);border-color:#22c55e"' : ''}>${p.name} <span style="font-size:10.5px;opacity:0.8">(S.No ${p.sno})</span></span>`).join('')}
               </div>
@@ -892,7 +900,7 @@ function executeSmartSearch() {
       html += `
         <div class="result-card">
           <div class="result-card-header">
-            <h3>👤 ${student.name}</h3>
+            <h3>👤 ${displayName(student.name)}</h3>
             <span class="badge badge-sub">Subdivision ${student.batch} • S.No ${student.sno}</span>
           </div>
           <div class="result-card-meta">

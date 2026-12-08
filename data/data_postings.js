@@ -486,4 +486,125 @@ const unitPostings = [
   // Unit 3
   { sno: 199, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 3" },
 
+  // ==========================================================
+  // SURGERY — BLOCK III (21/11/2026 to 19/02/2027)
+  // Sub-ranges are encoded as their own start/end, e.g. "Vidya Sagar
+  // (12 to 18 Dec)" is only in the unit for those seven days.
+  //
+  // The 02/01 - 08/01 column is deliberately NOT encoded: the sheet greys it
+  // and footnotes that those students attend one week of Dermatology while on
+  // the surgery posting, so they are not in a surgery unit that week.
+  // ==========================================================
+
+  // Surgery — 21/11/2026 to 01/01/2027
+  // Unit 1
+  { sno: 178, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 1" },
+  { sno: 183, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 1" },
+  { sno: 235, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 1" },
+  // Unit 2
+  { sno: 175, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 2" },
+  { sno: 179, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 2" },
+  { sno: 184, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 2" },
+  // Unit 3
+  { sno: 174, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 3" },
+  { sno: 180, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 3" },
+  { sno: 185, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 3" },
+  // Unit 4
+  { sno: 176, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 4" },
+  { sno: 181, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 4" },
+  // Unit 5
+  { sno: 177, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 5" },
+  { sno: 236, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 5" },
+  // Unit 6
+  { sno: 237, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 6" },
+  { sno: 182, start: "2026-11-21", end: "2027-01-01", dept: "Surgery", unit: "Unit 6" },
+
+  // Surgery — 12/12/2026 to 18/12/2026
+  // Unit 1
+  { sno: 188, start: "2026-12-12", end: "2026-12-18", dept: "Surgery", unit: "Unit 1" },
+  // Unit 2
+  { sno: 189, start: "2026-12-12", end: "2026-12-18", dept: "Surgery", unit: "Unit 2" },
+  // Unit 4
+  { sno: 238, start: "2026-12-12", end: "2026-12-18", dept: "Surgery", unit: "Unit 4" },
+  // Unit 5
+  { sno: 186, start: "2026-12-12", end: "2026-12-18", dept: "Surgery", unit: "Unit 5" },
+  // Unit 6
+  { sno: 187, start: "2026-12-12", end: "2026-12-18", dept: "Surgery", unit: "Unit 6" },
+
+  // Surgery — 19/12/2026 to 25/12/2026
+  // Unit 1
+  { sno: 193, start: "2026-12-19", end: "2026-12-25", dept: "Surgery", unit: "Unit 1" },
+  // Unit 3
+  { sno: 239, start: "2026-12-19", end: "2026-12-25", dept: "Surgery", unit: "Unit 3" },
+  // Unit 4
+  { sno: 190, start: "2026-12-19", end: "2026-12-25", dept: "Surgery", unit: "Unit 4" },
+  // Unit 5
+  { sno: 191, start: "2026-12-19", end: "2026-12-25", dept: "Surgery", unit: "Unit 5" },
+  // Unit 6
+  { sno: 192, start: "2026-12-19", end: "2026-12-25", dept: "Surgery", unit: "Unit 6" },
+
+  // Surgery — 26/12/2026 to 01/01/2027
+  // Unit 2
+  { sno: 240, start: "2026-12-26", end: "2027-01-01", dept: "Surgery", unit: "Unit 2" },
+  // Unit 3
+  { sno: 194, start: "2026-12-26", end: "2027-01-01", dept: "Surgery", unit: "Unit 3" },
+  // Unit 4
+  { sno: 195, start: "2026-12-26", end: "2027-01-01", dept: "Surgery", unit: "Unit 4" },
+  // Unit 5
+  { sno: 196, start: "2026-12-26", end: "2027-01-01", dept: "Surgery", unit: "Unit 5" },
+  // Unit 6
+  { sno: 197, start: "2026-12-26", end: "2027-01-01", dept: "Surgery", unit: "Unit 6" },
+
+  // Surgery — 09/01/2027 to 15/01/2027
+  // Unit 1
+  { sno: 233, start: "2027-01-09", end: "2027-01-15", dept: "Surgery", unit: "Unit 1" },
+  // Unit 2
+  { sno: 166, start: "2027-01-09", end: "2027-01-15", dept: "Surgery", unit: "Unit 2" },
+  // Unit 3
+  { sno: 167, start: "2027-01-09", end: "2027-01-15", dept: "Surgery", unit: "Unit 3" },
+  // Unit 4
+  { sno: 168, start: "2027-01-09", end: "2027-01-15", dept: "Surgery", unit: "Unit 4" },
+  // Unit 5
+  { sno: 169, start: "2027-01-09", end: "2027-01-15", dept: "Surgery", unit: "Unit 5" },
+
+  // Surgery — 09/01/2027 to 19/02/2027
+  // Unit 1
+  { sno: 149, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 1" },
+  { sno: 154, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 1" },
+  { sno: 159, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 1" },
+  // Unit 2
+  { sno: 155, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 2" },
+  { sno: 160, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 2" },
+  { sno: 165, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 2" },
+  // Unit 3
+  { sno: 151, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 3" },
+  { sno: 156, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 3" },
+  { sno: 161, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 3" },
+  // Unit 4
+  { sno: 152, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 4" },
+  { sno: 157, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 4" },
+  { sno: 208, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 4" },
+  // Unit 5
+  { sno: 153, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 5" },
+  { sno: 206, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 5" },
+  { sno: 162, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 5" },
+  { sno: 164, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 5" },
+  // Unit 6
+  { sno: 205, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 6" },
+  { sno: 158, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 6" },
+  { sno: 163, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 6" },
+  { sno: 150, start: "2027-01-09", end: "2027-02-19", dept: "Surgery", unit: "Unit 6" },
+
+  // Surgery — 16/01/2027 to 22/01/2027
+  // Unit 1
+  { sno: 169, start: "2027-01-16", end: "2027-01-22", dept: "Surgery", unit: "Unit 1" },
+  // Unit 2
+  { sno: 171, start: "2027-01-16", end: "2027-01-22", dept: "Surgery", unit: "Unit 2" },
+  // Unit 3
+  { sno: 172, start: "2027-01-16", end: "2027-01-22", dept: "Surgery", unit: "Unit 3" },
+  // Unit 4
+  { sno: 173, start: "2027-01-16", end: "2027-01-22", dept: "Surgery", unit: "Unit 4" },
+  // Unit 6
+  { sno: 234, start: "2027-01-16", end: "2027-01-22", dept: "Surgery", unit: "Unit 6" },
+
 ];

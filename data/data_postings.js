@@ -82,24 +82,24 @@ const unitPostings = [
   // Anaesthesia — 07/11/2026 to 20/11/2026
   // Unit 1
   { sno: 35, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 1" },
-  { sno: 39, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 1" },
+  { sno: 39, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 6" },
   // Unit 2
   { sno: 36, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 2" },
-  { sno: 40, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 2" },
+  { sno: 40, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 4" },
   // Unit 3
   { sno: 37, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 3" },
-  { sno: 41, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 3" },
+  { sno: 41, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 5" },
   // Unit 4
   { sno: 38, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 4" },
-  { sno: 42, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 4" },
+  { sno: 42, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 6" },
   // Unit 5
   { sno: 213, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 5" },
-  { sno: 214, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 5" },
+  { sno: 214, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 1" },
 
   // Anaesthesia — 21/11/2026 to 04/12/2026
   // Unit 1
   { sno: 92, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 1" },
-  { sno: 96, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 1" },
+  { sno: 96, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 6" },
   // Unit 2
   { sno: 93, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 2" },
   { sno: 97, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 2" },
@@ -268,16 +268,16 @@ const unitPostings = [
   // Anaesthesia — 08/05/2027 to 22/05/2027
   // Unit 1
   { sno: 133, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 1" },
-  { sno: 138, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 1" },
+  { sno: 138, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 6" },
   // Unit 2
   { sno: 134, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 2" },
-  { sno: 139, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 2" },
+  { sno: 139, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 1" },
   // Unit 3
   { sno: 135, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 3" },
-  { sno: 140, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 3" },
+  { sno: 140, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 2" },
   // Unit 4
   { sno: 136, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 4" },
-  { sno: 230, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 4" },
+  { sno: 230, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 3" },
   // Unit 5
   { sno: 229, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 5" },
   // Unit 6
@@ -644,9 +644,9 @@ const unitPostings = [
 
   // C6 — 10/04/2027 to 23/04/2027
   { sno: 226, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 1" },
-  { sno: 122, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 5" },
+  { sno: 122, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 4" },
   { sno: 121, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 6" },
-  { sno: 123, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 6" },
+  { sno: 123, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 5" },
   { sno: 124, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 6" },
 
 ];

@@ -1,6 +1,6 @@
 // sw.js — Service Worker with Offline Caching & Push Notifications
 
-const CACHE_NAME = 'mamc-intern-portal-v8';
+const CACHE_NAME = 'mamc-intern-portal-v9';
 
 // Local static assets required for complete offline access
 const ASSETS_TO_CACHE = [
@@ -9,6 +9,7 @@ const ASSETS_TO_CACHE = [
   './manifest.json',
   './css/styles.css',
   './js/roster.js',
+  './js/guides.js',
   './js/pond.js',
   './data/data_interns.js',
   './data/data_burari.js',
@@ -86,8 +87,8 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: data.body || 'New Duty Cover request',
-    icon: './icon-192.png',
-    badge: './icon-192.png',
+    icon: './logo-192.png',
+    badge: './logo-192.png',
     vibrate: [100, 50, 100],
     data: {
       url: data.url || '/'

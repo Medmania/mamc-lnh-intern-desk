@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=57">
+  <link rel="stylesheet" href="css/styles.css?v=58">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -381,6 +381,7 @@
       <button class="admin-tab" onclick="switchAdminTab('rosteruploads')">📄 Roster Uploads</button>
       <button class="admin-tab" onclick="switchAdminTab('canteen')">Canteen Contacts</button>
       <button class="admin-tab" onclick="switchAdminTab('labphotos')">📸 Lab Photos</button>
+      <button class="admin-tab" onclick="switchAdminTab('users')">👥 Users</button>
       <button class="admin-tab" onclick="switchAdminTab('notes')">Notes</button>
     </div>
     <div id="adminContent"></div>
@@ -782,19 +783,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=57"></script>
-<script src="data/data_burari.js?v=57"></script>
-<script src="data/data_burari_c.js?v=57"></script>
-<script src="data/data_periphery.js?v=57"></script>
-<script src="data/data_labs.js?v=57"></script>
-<script src="data/data_schedules.js?v=57"></script>
-<script src="data/data_units.js?v=57"></script>
-<script src="data/data_postings.js?v=57"></script>
+<script src="data/data_interns.js?v=58"></script>
+<script src="data/data_burari.js?v=58"></script>
+<script src="data/data_burari_c.js?v=58"></script>
+<script src="data/data_periphery.js?v=58"></script>
+<script src="data/data_labs.js?v=58"></script>
+<script src="data/data_schedules.js?v=58"></script>
+<script src="data/data_units.js?v=58"></script>
+<script src="data/data_postings.js?v=58"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=57"></script>
-<script src="js/guides.js?v=57"></script>
-<script src="js/pond.js?v=57"></script>
+<script src="js/roster.js?v=58"></script>
+<script src="js/guides.js?v=58"></script>
+<script src="js/pond.js?v=58"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -804,7 +805,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v61";
+  const APP_BUILD = "2026-12-08-v62";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -1665,16 +1666,24 @@ function closeLightbox() {
     updateAuthUI();
 
     if (user && user.email) {
+      const userRef = db.collection('users').doc(user.uid);
+      const base = {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName || 'Doctor',
+        emailNotifications: true,
+        lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+      };
       try {
-        await db.collection('users').doc(user.uid).set({
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName || 'Doctor',
-          emailNotifications: true,
-          lastLogin: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
+        // createdAt only on the first write, so it keeps meaning "signed up on"
+        const snap = await userRef.get();
+        const payload = snap.exists ? base : { ...base, createdAt: firebase.firestore.FieldValue.serverTimestamp() };
+        await userRef.set(payload, { merge: true });
       } catch (e) {
-        console.warn("User sync warning:", e);
+        // Rules that predate createdAt reject the extra field. Fall back to the
+        // original write so the profile still lands and nothing regresses.
+        try { await userRef.set(base, { merge: true }); }
+        catch (e2) { console.warn("User sync warning:", e2); }
       }
     }
 
@@ -1864,8 +1873,68 @@ function closeLightbox() {
         if (el) el.textContent = n ? `${n} photo${n > 1 ? 's' : ''} selected` : '';
       });
       renderAdminLabPhotoList();
+    } else if (tab === 'users') {
+      content.innerHTML = `
+        <div class="admin-form-card">
+          <h4>👥 People who have signed in</h4>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 12px">
+            Newest first. "Joined" is recorded from today onward — accounts older than that show their last sign-in only.
+          </p>
+          <div id="adminUsersSummary" style="font-size:13px;color:var(--text-muted)">Loading…</div>
+          <div id="adminUsersList" style="margin-top:10px"></div>
+        </div>`;
+      loadAdminUsers();
     } else {
       content.innerHTML = `<p style="color:var(--text-muted)">Notes / future tools will appear here.</p>`;
+    }
+  }
+
+  async function loadAdminUsers() {
+    const summary = document.getElementById('adminUsersSummary');
+    const list = document.getElementById('adminUsersList');
+    if (!summary || !list) return;
+    try {
+      const snap = await db.collection('users').get();
+      const people = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const stamp = (v) => {
+        if (!v) return 0;
+        if (typeof v === 'number') return v;
+        if (v.toMillis) return v.toMillis();
+        if (v.seconds) return v.seconds * 1000;
+        const t = Date.parse(v);
+        return isNaN(t) ? 0 : t;
+      };
+      people.forEach(p => { p._first = stamp(p.createdAt); p._last = stamp(p.lastLogin); });
+      people.sort((a, b) => (b._first || b._last) - (a._first || a._last));
+
+      const now = Date.now();
+      const week = people.filter(p => p._first && now - p._first < 7 * 864e5).length;
+      summary.innerHTML = people.length
+        ? `<strong>${people.length}</strong> ${people.length === 1 ? 'person' : 'people'} in total${week ? ` • <strong>${week}</strong> joined in the last 7 days` : ''}`
+        : 'Nobody has signed in yet.';
+
+      list.innerHTML = people.map(p => {
+        const isNew = p._first && now - p._first < 7 * 864e5;
+        const first = p._first ? formatDisplayDate(new Date(p._first).toISOString().slice(0, 10)) : '—';
+        const last = p._last ? formatDisplayDate(new Date(p._last).toISOString().slice(0, 10)) : '—';
+        return `
+          <div class="roster-notice">
+            <div style="flex:1;min-width:0">
+              <div class="roster-notice-title">${labEscapeHtml(p.displayName || 'Doctor')}${isNew ? ' <span style="font-size:9.5px;font-weight:800;color:#fff;background:#16a34a;border-radius:999px;padding:1px 6px;vertical-align:middle">NEW</span>' : ''}</div>
+              <div class="roster-notice-meta">${labEscapeHtml(p.email || '')}</div>
+              <div class="roster-notice-meta">Joined ${first} • Last seen ${last}</div>
+            </div>
+          </div>`;
+      }).join('');
+    } catch (e) {
+      summary.textContent = '';
+      list.innerHTML = `
+        <div style="font-size:13px;color:var(--text);line-height:1.6">
+          <strong>Could not read the list.</strong><br>
+          Firestore rules currently let each person read only their own profile, so an admin cannot list everyone.
+          Publish the updated rules that let <code>isAdmin()</code> read <code>users</code>, then reload.<br>
+          <span style="color:var(--text-muted);font-size:12px">(${labEscapeHtml(e.message || 'permission denied')})</span>
+        </div>`;
     }
   }
 

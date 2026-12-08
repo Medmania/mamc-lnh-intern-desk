@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=59">
+  <link rel="stylesheet" href="css/styles.css?v=60">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -363,6 +363,7 @@
   </div>
 
   <div class="tabs">
+    <button class="tab-btn" id="myDutyTabBtn" onclick="switchTab('myduty')" style="display:none">👤 My Duty</button>
     <button class="tab-btn active" onclick="switchTab('roster')">🔍 Search Roster</button>
     <button class="tab-btn" onclick="switchTab('schedule')">📅 Dept Scehdule</button>
     <button class="tab-btn" onclick="switchTab('lab')">🧪 Labs</button>
@@ -399,6 +400,10 @@
   </div>
 
   <!-- TAB 1: ROSTER -->
+  <div id="myduty-tab" class="card hidden">
+    <div id="myDutyContent"></div>
+  </div>
+
   <div id="roster-tab" class="card">
     <div id="userHistoryBox" class="history-box hidden">
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -783,19 +788,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=59"></script>
-<script src="data/data_burari.js?v=59"></script>
-<script src="data/data_burari_c.js?v=59"></script>
-<script src="data/data_periphery.js?v=59"></script>
-<script src="data/data_labs.js?v=59"></script>
-<script src="data/data_schedules.js?v=59"></script>
-<script src="data/data_units.js?v=59"></script>
-<script src="data/data_postings.js?v=59"></script>
+<script src="data/data_interns.js?v=60"></script>
+<script src="data/data_burari.js?v=60"></script>
+<script src="data/data_burari_c.js?v=60"></script>
+<script src="data/data_periphery.js?v=60"></script>
+<script src="data/data_labs.js?v=60"></script>
+<script src="data/data_schedules.js?v=60"></script>
+<script src="data/data_units.js?v=60"></script>
+<script src="data/data_postings.js?v=60"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=59"></script>
-<script src="js/guides.js?v=59"></script>
-<script src="js/pond.js?v=59"></script>
+<script src="js/roster.js?v=60"></script>
+<script src="js/guides.js?v=60"></script>
+<script src="js/pond.js?v=60"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -805,7 +810,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v63";
+  const APP_BUILD = "2026-12-08-v64";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -849,7 +854,9 @@
   function onDateOrSelectionChange() {
     const activeTab = document.querySelector('.tab-btn.active');
     renderUploadedRostersBanner();
-    if (activeTab && (activeTab.textContent.includes('Facilities') || activeTab.textContent.includes('Schedule'))) {
+    if (activeTab && activeTab.textContent.includes('My Duty')) {
+      renderMyDuty();
+    } else if (activeTab && (activeTab.textContent.includes('Facilities') || activeTab.textContent.includes('Schedule'))) {
       renderScheduleResults();
     } else if (typeof executeSmartSearch === 'function') {
       executeSmartSearch();
@@ -1562,6 +1569,8 @@ function closeLightbox() {
   }
 
   // SITE UPDATE (What's New)
+  let currentUserSno = null;   // the S.No this account is linked to, if any
+
   let SITE_VERSION = "2026-12-08-v61";
   let SITE_CHANGELOG = [
     "Burari roster updated to the new block (21 Nov 2026 – 19 Feb 2027)",
@@ -1677,6 +1686,7 @@ function closeLightbox() {
       try {
         // createdAt only on the first write, so it keeps meaning "signed up on"
         const snap = await userRef.get();
+        currentUserSno = snap.exists ? (Number(snap.data().internSno) || null) : null;
         const payload = snap.exists ? base : { ...base, createdAt: firebase.firestore.FieldValue.serverTimestamp() };
         await userRef.set(payload, { merge: true });
       } catch (e) {
@@ -1688,6 +1698,7 @@ function closeLightbox() {
     }
 
     renderUserHistory();
+    updateMyDutyTab();
     if (!document.getElementById('guides-tab').classList.contains('hidden')) renderClinicalGuides();
     initPushNotifications();
     initFoodContactsListener();
@@ -1889,6 +1900,46 @@ function closeLightbox() {
     }
   }
 
+  // Links a signed-in account to an intern record. Only an admin can do this —
+  // the rules let the owner edit their profile but not this field.
+  async function assignInternSno(uid) {
+    const input = document.getElementById('sno-' + uid);
+    const sno = Number(input && input.value);
+    if (!sno) return alert('Enter an S.No first.');
+    const who = interns.find(i => Number(i.sno) === sno);
+    if (!who) return alert('No intern found with S.No ' + sno + '.');
+    try {
+      const snap = await db.collection('users').where('internSno', '==', sno).get();
+      const taken = snap.docs.find(d => d.id !== uid);
+      if (taken) {
+        const email = taken.data().email || 'another account';
+        if (!confirm(`S.No ${sno} (${who.name}) is already linked to ${email}.\n\nMove it to this account?`)) return;
+      }
+      await db.collection('users').doc(uid).set({
+        internSno: sno,
+        linkedBy: currentUser.email,
+        linkedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      await loadAdminUsers();
+    } catch (e) {
+      alert('Could not assign: ' + e.message);
+    }
+  }
+
+  async function clearInternSno(uid) {
+    if (!confirm('Remove the intern link from this account?')) return;
+    try {
+      await db.collection('users').doc(uid).update({
+        internSno: firebase.firestore.FieldValue.delete(),
+        linkedBy: firebase.firestore.FieldValue.delete(),
+        linkedAt: firebase.firestore.FieldValue.delete()
+      });
+      await loadAdminUsers();
+    } catch (e) {
+      alert('Could not clear: ' + e.message);
+    }
+  }
+
   async function loadAdminUsers() {
     const summary = document.getElementById('adminUsersSummary');
     const list = document.getElementById('adminUsersList');
@@ -1909,20 +1960,28 @@ function closeLightbox() {
 
       const now = Date.now();
       const week = people.filter(p => p._first && now - p._first < 7 * 864e5).length;
+      const unlinked = people.filter(p => !p.internSno).length;
       summary.innerHTML = people.length
-        ? `<strong>${people.length}</strong> ${people.length === 1 ? 'person' : 'people'} in total${week ? ` • <strong>${week}</strong> joined in the last 7 days` : ''}`
+        ? `<strong>${people.length}</strong> ${people.length === 1 ? 'person' : 'people'} in total${week ? ` • <strong>${week}</strong> joined in the last 7 days` : ''}${unlinked ? ` • <strong>${unlinked}</strong> not linked yet` : ''}`
         : 'Nobody has signed in yet.';
 
       list.innerHTML = people.map(p => {
         const isNew = p._first && now - p._first < 7 * 864e5;
         const first = p._first ? formatDisplayDate(new Date(p._first).toISOString().slice(0, 10)) : '—';
         const last = p._last ? formatDisplayDate(new Date(p._last).toISOString().slice(0, 10)) : '—';
+        const linked = p.internSno ? `✓ Linked to ${labEscapeHtml(internNameFor(p.internSno))} · S.No ${p.internSno}` : '';
         return `
           <div class="roster-notice">
             <div style="flex:1;min-width:0">
               <div class="roster-notice-title">${labEscapeHtml(p.displayName || 'Doctor')}${isNew ? ' <span style="font-size:9.5px;font-weight:800;color:#fff;background:#16a34a;border-radius:999px;padding:1px 6px;vertical-align:middle">NEW</span>' : ''}</div>
               <div class="roster-notice-meta">${labEscapeHtml(p.email || '')}</div>
               <div class="roster-notice-meta">Joined ${first} • Last seen ${last}</div>
+              ${linked
+                ? `<div class="user-link-row"><span class="user-link-ok">${linked}</span><button class="user-link-btn" onclick="clearInternSno('${p.id}')">Clear</button></div>`
+                : `<div class="user-link-row">
+                     <input class="user-link-input" id="sno-${p.id}" type="number" inputmode="numeric" placeholder="S.No">
+                     <button class="user-link-btn" onclick="assignInternSno('${p.id}')">Assign</button>
+                   </div>`}
             </div>
           </div>`;
       }).join('');
@@ -2012,8 +2071,116 @@ function closeLightbox() {
     renderUserHistory();
   }
 
+  // The My Duty tab exists only for an account the admin has linked to an
+  // intern record. Everyone else keeps exactly the app they had.
+  function updateMyDutyTab() {
+    const btn = document.getElementById('myDutyTabBtn');
+    if (!btn) return;
+    const linked = !!(currentUser && currentUserSno);
+    btn.style.display = linked ? '' : 'none';
+    if (linked) renderMyDuty();
+    else document.getElementById('myduty-tab')?.classList.add('hidden');
+  }
+
+  function renderMyDuty() {
+    const box = document.getElementById('myDutyContent');
+    if (!box) return;
+    if (!currentUser) {
+      box.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:13px">Log in to see your own duty.</div>`;
+      return;
+    }
+    if (!currentUserSno) {
+      box.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:13px">
+        Your account isn’t linked to an intern record yet. Ask the admin for your S.No.</div>`;
+      return;
+    }
+    const sno = currentUserSno;
+    const me = (typeof interns !== 'undefined') ? interns.find(i => Number(i.sno) === Number(sno)) : null;
+    const dateStr = (document.getElementById('dutyDate')?.value) || getLocalTodayStr();
+    const short = (typeof formatDateShort === 'function') ? formatDateShort(dateStr) : dateStr;
+
+    // today's posting, in whichever form this department uses
+    let nowHtml = '';
+    const bPost = (typeof burariPostingFor === 'function') ? burariPostingFor(sno, dateStr) : null;
+    const unitInfo = (typeof getSpecialUnitInfo === 'function') ? getSpecialUnitInfo(sno, dateStr) : null;
+    const co = (typeof getCoInternsFor === 'function') ? getCoInternsFor(sno, dateStr) : { names: [] };
+    const coChips = (co.names || []).length
+      ? `<div class="partner-pills" style="margin-top:7px">${co.names.map(n => `<span class="duty-name">${rosterEscapeHtml(n)}</span>`).join('')}</div>`
+      : '';
+
+    if (bPost && bPost.kind === 'burari') {
+      // Burari duties carry their own co-intern list on the posting
+      const bCo = (bPost.co_snos || []).filter(x => Number(x) !== Number(sno)).map(internNameFor);
+      const bChips = bCo.length
+        ? `<div class="partner-pills" style="margin-top:7px">${bCo.map(n => `<span class="duty-name">${rosterEscapeHtml(n)}</span>`).join('')}</div>`
+        : '';
+      nowHtml = `<div class="my-duty-now">
+        <div class="my-duty-label">ON DUTY ${short}</div>
+        <div class="my-duty-dept">🏥 ${rosterEscapeHtml(bPost.dept)}</div>
+        ${bChips}
+      </div>`;
+    } else if (bPost && bPost.kind === 'periphery') {
+      nowHtml = `<div class="my-duty-now">
+        <div class="my-duty-label">ON DUTY ${short}</div>
+        <div class="my-duty-dept">🚌 Periphery — ${rosterEscapeHtml(bPost.center)}</div>
+      </div>`;
+    } else if (bPost && bPost.kind === 'fmt') {
+      nowHtml = `<div class="my-duty-now">
+        <div class="my-duty-label">ON DUTY ${short}</div>
+        <div class="my-duty-dept">🔬 FMT — Forensic Medicine</div>
+      </div>`;
+    } else if (unitInfo) {
+      nowHtml = `<div class="my-duty-now">
+        <div class="my-duty-label">ON DUTY ${short}</div>
+        <div class="my-duty-dept">🏥 ${rosterEscapeHtml(unitInfo.dept)}${unitInfo.unit ? ` · ${rosterEscapeHtml(unitInfo.unit)}` : ''}</div>
+        ${coChips}
+      </div>`;
+    } else {
+      // No roster row — but the 52-week rotation usually still knows which
+      // department they are in, so say that rather than "nothing".
+      let rotDept = null;
+      try {
+        const wk = (typeof weekForDate === 'function') ? weekForDate(dateStr) : null;
+        if (me && wk) rotDept = getPostingForSubdivision(me.batch, wk.wk);
+      } catch (e) { rotDept = null; }
+      nowHtml = rotDept
+        ? `<div class="my-duty-now my-duty-none">
+             <div class="my-duty-label">ON DUTY ${short}</div>
+             <div class="my-duty-dept">${rosterEscapeHtml(rotDept)}</div>
+             <div class="my-duty-sub" style="margin-top:4px">Unit not entered yet</div>
+           </div>`
+        : `<div class="my-duty-now my-duty-none">
+             <div class="my-duty-label">ON DUTY ${short}</div>
+             <div class="my-duty-dept">No posting recorded for this date</div>
+           </div>`;
+    }
+
+    const blockHtml = (typeof burariBlockSectionHtml === 'function') ? burariBlockSectionHtml(sno, dateStr) : '';
+
+    box.innerHTML = `
+      <div style="padding:14px">
+        <div class="my-duty-head">
+          <div>
+            <div class="my-duty-name">👤 ${rosterEscapeHtml(me ? me.name : internNameFor(sno))}</div>
+            <div class="my-duty-sub">S.No ${sno}${me ? ` • Subdivision ${rosterEscapeHtml(me.batch)}` : ''}${me && me.roll ? ` • Roll ${rosterEscapeHtml(me.roll)}` : ''}</div>
+          </div>
+        </div>
+        ${nowHtml}
+        ${blockHtml}
+        <button class="my-duty-search" onclick="openMyFullRoster()">🔍 Open my full roster in Search</button>
+      </div>`;
+  }
+
+  // Everything the Search tab does, for the linked intern, without retyping
+  function openMyFullRoster() {
+    const me = (typeof interns !== 'undefined') ? interns.find(i => Number(i.sno) === Number(currentUserSno)) : null;
+    const input = document.getElementById('universalPersonInput');
+    if (input && me) input.value = me.name;
+    switchTab('roster');
+  }
+
   function switchTab(tab) {
-    ['roster','schedule','lab','guides'].forEach(t => {
+    ['myduty','roster','schedule','lab','guides'].forEach(t => {
       const el = document.getElementById(t + '-tab');
       if (el) el.classList.add('hidden');
     });
@@ -2031,7 +2198,11 @@ function closeLightbox() {
     const dateWrap = dateCard ? dateCard.parentElement : null;
     if (dateWrap) dateWrap.classList.toggle('hidden', tab !== 'roster' && tab !== 'schedule');
 
-    if (tab === 'roster') {
+    if (tab === 'myduty') {
+      document.getElementById('myduty-tab')?.classList.remove('hidden');
+      if (dateCard) dateCard.classList.remove('hidden');
+      renderMyDuty();
+    } else if (tab === 'roster') {
       document.getElementById('roster-tab')?.classList.remove('hidden');
       if (dateCard) dateCard.classList.remove('hidden');
       executeSmartSearch();

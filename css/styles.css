@@ -738,3 +738,20 @@ mark.faq-highlight { background: rgba(56, 189, 248, 0.35); color: inherit; paddi
 .duty-line-dept { font-size: 12.5px; font-weight: 800; color: var(--text); line-height: 1.3; }
 .duty-line-co { font-size: 10.5px; color: var(--text-muted); font-weight: 600; margin-top: 1px; line-height: 1.35; }
 .duty-line.is-current .duty-line-dept { color: var(--primary); }
+
+/* My Duty — the linked intern's own posting, no searching */
+.my-duty-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.my-duty-name { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.25; }
+.my-duty-sub { font-size: 11.5px; color: var(--text-muted); font-weight: 700; margin-top: 2px; }
+.my-duty-now { background: rgba(22,163,74,0.08); border: 1.5px solid rgba(22,163,74,0.35); border-radius: 14px; padding: 12px 14px; }
+.my-duty-now.my-duty-none { background: var(--box-bg); border-color: var(--border); }
+.my-duty-label { font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--text-muted); }
+.my-duty-dept { font-size: 17px; font-weight: 800; color: var(--text); margin-top: 3px; line-height: 1.3; }
+.my-duty-now.my-duty-none .my-duty-dept { font-size: 14px; color: var(--text-muted); font-weight: 700; }
+.my-duty-search { margin-top: 14px; width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 11px; padding: 10px; font-size: 13px; font-weight: 800; cursor: pointer; }
+
+/* Admin: linking a signed-in account to an intern record */
+.user-link-row { display: flex; align-items: center; gap: 7px; margin-top: 7px; flex-wrap: wrap; }
+.user-link-input { width: 78px; padding: 5px 8px; font-size: 12px; font-weight: 700; border: 1.5px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); }
+.user-link-btn { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 5px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+.user-link-ok { font-size: 11.5px; font-weight: 800; color: #16a34a; }

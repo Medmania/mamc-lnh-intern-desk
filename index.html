@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=64">
+  <link rel="stylesheet" href="css/styles.css?v=65">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -793,19 +793,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=64"></script>
-<script src="data/data_burari.js?v=64"></script>
-<script src="data/data_burari_c.js?v=64"></script>
-<script src="data/data_periphery.js?v=64"></script>
-<script src="data/data_labs.js?v=64"></script>
-<script src="data/data_schedules.js?v=64"></script>
-<script src="data/data_units.js?v=64"></script>
-<script src="data/data_postings.js?v=64"></script>
+<script src="data/data_interns.js?v=65"></script>
+<script src="data/data_burari.js?v=65"></script>
+<script src="data/data_burari_c.js?v=65"></script>
+<script src="data/data_periphery.js?v=65"></script>
+<script src="data/data_labs.js?v=65"></script>
+<script src="data/data_schedules.js?v=65"></script>
+<script src="data/data_units.js?v=65"></script>
+<script src="data/data_postings.js?v=65"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=64"></script>
-<script src="js/guides.js?v=64"></script>
-<script src="js/pond.js?v=64"></script>
+<script src="js/roster.js?v=65"></script>
+<script src="js/guides.js?v=65"></script>
+<script src="js/pond.js?v=65"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -815,7 +815,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v68";
+  const APP_BUILD = "2026-12-08-v69";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -2117,18 +2117,16 @@ function closeLightbox() {
 
   // The My Duty tab exists only for an account the admin has linked to an
   // intern record. Everyone else keeps exactly the app they had.
-  let landedOnMyDuty = false;
+  // Only decides whether the tab exists. It does NOT open it and does not build
+  // it — the app lands on Search as it always did, and My Duty renders when it
+  // is actually tapped, so signing in costs nothing extra.
   function updateMyDutyTab() {
     const btn = document.getElementById('myDutyTabBtn');
     if (!btn) return;
     const linked = !!(currentUser && currentUserSno);
     btn.style.display = linked ? '' : 'none';
     renderHeaderNamePlate(linked ? currentUserSno : null);
-    if (!linked) { document.getElementById('myduty-tab')?.classList.add('hidden'); return; }
-    renderMyDuty();
-    // Open on their own duty the first time this page loads. Only once, so it
-    // never drags them back if they move to another tab.
-    if (!landedOnMyDuty) { landedOnMyDuty = true; switchTab('myduty'); }
+    if (!linked) document.getElementById('myduty-tab')?.classList.add('hidden');
   }
 
   function renderHeaderNamePlate(sno) {

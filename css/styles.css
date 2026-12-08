@@ -830,3 +830,15 @@ mark.faq-highlight { background: rgba(56, 189, 248, 0.35); color: inherit; paddi
   }
   .timeline-scroll { max-height: 340px; }
 }
+
+/* Person cards in Search results — the header, posting chip and co-intern box
+   were sized for a desktop list. Tighter now, without crowding the text. */
+.result-card-header { padding: 12px 14px 6px 18px; gap: 6px 10px; }
+.result-card-header h3 { font-size: 15.5px; }
+.result-card-meta { padding: 0 14px 8px 18px; font-size: 12px; }
+.result-card-body { padding: 0 14px 12px 18px; }
+.posting-chip { padding: 9px 12px; font-size: 13px; border-radius: 11px; }
+.unit-partner-section { margin-top: 8px; padding: 8px 10px; border-radius: 10px; }
+.unit-partner-section .partner-pills { margin-top: 5px; }
+.partner-chip { font-size: 11px; padding: 3px 9px; }
+.result-card .badge { font-size: 10.5px; padding: 2px 8px; }

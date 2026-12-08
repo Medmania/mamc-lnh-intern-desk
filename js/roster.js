@@ -912,7 +912,7 @@ function executeSmartSearch() {
       const coInfo = unitsVisible ? getCoInternsFor(student.sno, selectedDate)
                                   : { unit: null, incharge: null, names: [], source: null };
       const coHtml = (!burariDutyInfo && coInfo.names.length) ? `
-            <div class="unit-partner-section" style="margin-top:12px">
+            <div class="unit-partner-section" style="margin-top:8px">
               <div style="font-size:12px;font-weight:700;color:#16a34a">
                 🤝 In ${rosterEscapeHtml(coInfo.unit)}${coInfo.incharge ? ' (' + rosterEscapeHtml(coInfo.incharge) + ')' : ''} with you (${coInfo.names.length}):
               </div>
@@ -938,9 +938,9 @@ function executeSmartSearch() {
             <div class="posting-chip">
               📍 
               <div>
-                <div style="font-size:12px;font-weight:600;opacity:0.85;margin-bottom:2px">Posting on ${formatDateShort(selectedDate)}</div>
-                <div style="font-size:15.5px;font-weight:800;display:flex;align-items:center;flex-wrap:wrap;gap:4px">${displayDuty}${unitBadgeHtml}</div>
-                <div style="font-size:12px;font-weight:500;opacity:0.75;margin-top:2px">Week ${weekInfo.wk} • ${weekInfo.block}</div>
+                <div style="font-size:11px;font-weight:600;opacity:0.85;margin-bottom:1px">Posting on ${formatDateShort(selectedDate)}</div>
+                <div style="font-size:14px;font-weight:800;display:flex;align-items:center;flex-wrap:wrap;gap:4px">${displayDuty}${unitBadgeHtml}</div>
+                <div style="font-size:11px;font-weight:500;opacity:0.75;margin-top:1px">Week ${weekInfo.wk} • ${weekInfo.block}</div>
               </div>
             </div>
             

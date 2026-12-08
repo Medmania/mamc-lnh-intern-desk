@@ -75,4 +75,212 @@ const unitPostings = [
   { sno: 117, start: "2026-08-22", end: "2026-10-09", dept: "Medicine", unit: "Unit 6", incharge: "Dr. Sumeet Singla" },
   { sno: 123, start: "2026-08-22", end: "2026-10-09", dept: "Medicine", unit: "Unit 6", incharge: "Dr. Sumeet Singla" },
 
+  // ==========================================================
+  // ANAESTHESIA & INTENSIVE CARE
+  // ==========================================================
+
+  // Anaesthesia — 07/11/2026 to 20/11/2026
+  // Unit 1
+  { sno: 35, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 1" },
+  { sno: 39, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 1" },
+  // Unit 2
+  { sno: 36, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 2" },
+  { sno: 40, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 2" },
+  // Unit 3
+  { sno: 37, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 3" },
+  { sno: 41, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 3" },
+  // Unit 4
+  { sno: 38, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 4" },
+  { sno: 42, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 4" },
+  // Unit 5
+  { sno: 213, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 5" },
+  { sno: 214, start: "2026-11-07", end: "2026-11-20", dept: "Anaesthesia", unit: "Unit 5" },
+
+  // Anaesthesia — 21/11/2026 to 04/12/2026
+  // Unit 1
+  { sno: 92, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 1" },
+  { sno: 96, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 1" },
+  // Unit 2
+  { sno: 93, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 2" },
+  { sno: 97, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 2" },
+  // Unit 3
+  { sno: 94, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 3" },
+  { sno: 98, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 3" },
+  // Unit 4
+  { sno: 95, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 4" },
+  { sno: 99, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 4" },
+  // Unit 5
+  { sno: 223, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 5" },
+  { sno: 224, start: "2026-11-21", end: "2026-12-04", dept: "Anaesthesia", unit: "Unit 5" },
+
+  // Anaesthesia — 12/12/2026 to 25/12/2026
+  // Unit 1
+  { sno: 51, start: "2026-12-12", end: "2026-12-25", dept: "Anaesthesia", unit: "Unit 1" },
+  { sno: 57, start: "2026-12-12", end: "2026-12-25", dept: "Anaesthesia", unit: "Unit 1" },
+  // Unit 2
+  { sno: 52, start: "2026-12-12", end: "2026-12-25", dept: "Anaesthesia", unit: "Unit 2" },
+  { sno: 58, start: "2026-12-12", end: "2026-12-25", dept: "Anaesthesia", unit: "Unit 2" },
+  // Unit 3
+  { sno: 53, start: "2026-12-12", end: "2026-12-25", dept: "Anaesthesia", unit: "Unit 3" },
+  { sno: 59, start: "2026-12-12", end: "2026-12-25", dept: "Anaesthesia", unit: "Unit 3" },
+  // Unit 4
+  { sno: 54, start: "2026-12-12", end: "2026-12-25", dept: "Anaesthesia", unit: "Unit 4" },
+  { sno: 200, start: "2026-12-12", end: "2026-12-25", dept: "Anaesthesia", unit: "Unit 4" },
+  // Unit 5
+  { sno: 55, start: "2026-12-12", end: "2026-12-25", dept: "Anaesthesia", unit: "Unit 5" },
+  // Unit 6
+  { sno: 242, start: "2026-12-12", end: "2026-12-25", dept: "Anaesthesia", unit: "Unit 6" },
+  { sno: 56, start: "2026-12-12", end: "2026-12-25", dept: "Anaesthesia", unit: "Unit 6" },
+
+  // Anaesthesia — 26/12/2026 to 08/01/2027
+  // Unit 1
+  { sno: 60, start: "2026-12-26", end: "2027-01-08", dept: "Anaesthesia", unit: "Unit 1" },
+  { sno: 67, start: "2026-12-26", end: "2027-01-08", dept: "Anaesthesia", unit: "Unit 1" },
+  // Unit 2
+  { sno: 61, start: "2026-12-26", end: "2027-01-08", dept: "Anaesthesia", unit: "Unit 2" },
+  { sno: 202, start: "2026-12-26", end: "2027-01-08", dept: "Anaesthesia", unit: "Unit 2" },
+  // Unit 3
+  { sno: 62, start: "2026-12-26", end: "2027-01-08", dept: "Anaesthesia", unit: "Unit 3" },
+  // Unit 4
+  { sno: 63, start: "2026-12-26", end: "2027-01-08", dept: "Anaesthesia", unit: "Unit 4" },
+  // Unit 5
+  { sno: 201, start: "2026-12-26", end: "2027-01-08", dept: "Anaesthesia", unit: "Unit 5" },
+  { sno: 65, start: "2026-12-26", end: "2027-01-08", dept: "Anaesthesia", unit: "Unit 5" },
+  // Unit 6
+  { sno: 64, start: "2026-12-26", end: "2027-01-08", dept: "Anaesthesia", unit: "Unit 6" },
+  { sno: 66, start: "2026-12-26", end: "2027-01-08", dept: "Anaesthesia", unit: "Unit 6" },
+
+  // Anaesthesia — 09/01/2027 to 22/01/2027
+  // Unit 1
+  { sno: 68, start: "2027-01-09", end: "2027-01-22", dept: "Anaesthesia", unit: "Unit 1" },
+  // Unit 2
+  { sno: 69, start: "2027-01-09", end: "2027-01-22", dept: "Anaesthesia", unit: "Unit 2" },
+  // Unit 3
+  { sno: 70, start: "2027-01-09", end: "2027-01-22", dept: "Anaesthesia", unit: "Unit 3" },
+  // Unit 4
+  { sno: 71, start: "2027-01-09", end: "2027-01-22", dept: "Anaesthesia", unit: "Unit 4" },
+  // Unit 5
+  { sno: 217, start: "2027-01-09", end: "2027-01-22", dept: "Anaesthesia", unit: "Unit 5" },
+
+  // Anaesthesia — 23/01/2027 to 05/02/2027
+  // Unit 1
+  { sno: 76, start: "2027-01-23", end: "2027-02-05", dept: "Anaesthesia", unit: "Unit 1" },
+  { sno: 81, start: "2027-01-23", end: "2027-02-05", dept: "Anaesthesia", unit: "Unit 1" },
+  // Unit 2
+  { sno: 77, start: "2027-01-23", end: "2027-02-05", dept: "Anaesthesia", unit: "Unit 2" },
+  { sno: 82, start: "2027-01-23", end: "2027-02-05", dept: "Anaesthesia", unit: "Unit 2" },
+  // Unit 3
+  { sno: 78, start: "2027-01-23", end: "2027-02-05", dept: "Anaesthesia", unit: "Unit 3" },
+  { sno: 83, start: "2027-01-23", end: "2027-02-05", dept: "Anaesthesia", unit: "Unit 3" },
+  // Unit 4
+  { sno: 79, start: "2027-01-23", end: "2027-02-05", dept: "Anaesthesia", unit: "Unit 4" },
+  { sno: 220, start: "2027-01-23", end: "2027-02-05", dept: "Anaesthesia", unit: "Unit 4" },
+  // Unit 5
+  { sno: 219, start: "2027-01-23", end: "2027-02-05", dept: "Anaesthesia", unit: "Unit 5" },
+  // Unit 6
+  { sno: 80, start: "2027-01-23", end: "2027-02-05", dept: "Anaesthesia", unit: "Unit 6" },
+
+  // Anaesthesia — 06/02/2027 to 19/02/2027
+  // Unit 1
+  { sno: 84, start: "2027-02-06", end: "2027-02-19", dept: "Anaesthesia", unit: "Unit 1" },
+  // Unit 2
+  { sno: 85, start: "2027-02-06", end: "2027-02-19", dept: "Anaesthesia", unit: "Unit 2" },
+  // Unit 3
+  { sno: 86, start: "2027-02-06", end: "2027-02-19", dept: "Anaesthesia", unit: "Unit 3" },
+  // Unit 4
+  { sno: 87, start: "2027-02-06", end: "2027-02-19", dept: "Anaesthesia", unit: "Unit 4" },
+  // Unit 5
+  { sno: 221, start: "2027-02-06", end: "2027-02-19", dept: "Anaesthesia", unit: "Unit 5" },
+
+  // Anaesthesia — 20/02/2027 to 05/03/2027
+  // Unit 1
+  { sno: 141, start: "2027-02-20", end: "2027-03-05", dept: "Anaesthesia", unit: "Unit 1" },
+  // Unit 2
+  { sno: 142, start: "2027-02-20", end: "2027-03-05", dept: "Anaesthesia", unit: "Unit 2" },
+  // Unit 3
+  { sno: 143, start: "2027-02-20", end: "2027-03-05", dept: "Anaesthesia", unit: "Unit 3" },
+  // Unit 4
+  { sno: 144, start: "2027-02-20", end: "2027-03-05", dept: "Anaesthesia", unit: "Unit 4" },
+  // Unit 5
+  { sno: 231, start: "2027-02-20", end: "2027-03-05", dept: "Anaesthesia", unit: "Unit 5" },
+
+  // Anaesthesia — 13/03/2027 to 26/03/2027
+  // Unit 1
+  { sno: 100, start: "2027-03-13", end: "2027-03-26", dept: "Anaesthesia", unit: "Unit 1" },
+  { sno: 105, start: "2027-03-13", end: "2027-03-26", dept: "Anaesthesia", unit: "Unit 1" },
+  // Unit 2
+  { sno: 101, start: "2027-03-13", end: "2027-03-26", dept: "Anaesthesia", unit: "Unit 2" },
+  { sno: 106, start: "2027-03-13", end: "2027-03-26", dept: "Anaesthesia", unit: "Unit 2" },
+  // Unit 3
+  { sno: 102, start: "2027-03-13", end: "2027-03-26", dept: "Anaesthesia", unit: "Unit 3" },
+  { sno: 107, start: "2027-03-13", end: "2027-03-26", dept: "Anaesthesia", unit: "Unit 3" },
+  // Unit 4
+  { sno: 103, start: "2027-03-13", end: "2027-03-26", dept: "Anaesthesia", unit: "Unit 4" },
+  { sno: 108, start: "2027-03-13", end: "2027-03-26", dept: "Anaesthesia", unit: "Unit 4" },
+  // Unit 5
+  { sno: 104, start: "2027-03-13", end: "2027-03-26", dept: "Anaesthesia", unit: "Unit 5" },
+  { sno: 203, start: "2027-03-13", end: "2027-03-26", dept: "Anaesthesia", unit: "Unit 5" },
+  // Unit 6
+  { sno: 243, start: "2027-03-13", end: "2027-03-26", dept: "Anaesthesia", unit: "Unit 6" },
+
+  // Anaesthesia — 27/03/2027 to 09/04/2027
+  // Unit 1
+  { sno: 109, start: "2027-03-27", end: "2027-04-09", dept: "Anaesthesia", unit: "Unit 1" },
+  // Unit 2
+  { sno: 110, start: "2027-03-27", end: "2027-04-09", dept: "Anaesthesia", unit: "Unit 2" },
+  // Unit 3
+  { sno: 111, start: "2027-03-27", end: "2027-04-09", dept: "Anaesthesia", unit: "Unit 3" },
+  // Unit 4
+  { sno: 112, start: "2027-03-27", end: "2027-04-09", dept: "Anaesthesia", unit: "Unit 4" },
+  // Unit 5
+  { sno: 204, start: "2027-03-27", end: "2027-04-09", dept: "Anaesthesia", unit: "Unit 5" },
+
+  // Anaesthesia — 10/04/2027 to 23/04/2027
+  // Unit 1
+  { sno: 117, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 1" },
+  // Unit 2
+  { sno: 118, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 2" },
+  // Unit 3
+  { sno: 119, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 3" },
+  // Unit 4
+  { sno: 120, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 4" },
+  // Unit 5
+  { sno: 225, start: "2027-04-10", end: "2027-04-23", dept: "Anaesthesia", unit: "Unit 5" },
+
+  // Anaesthesia — 24/04/2027 to 07/05/2027
+  // Unit 1
+  { sno: 227, start: "2027-04-24", end: "2027-05-07", dept: "Anaesthesia", unit: "Unit 1" },
+  { sno: 130, start: "2027-04-24", end: "2027-05-07", dept: "Anaesthesia", unit: "Unit 1" },
+  // Unit 2
+  { sno: 125, start: "2027-04-24", end: "2027-05-07", dept: "Anaesthesia", unit: "Unit 2" },
+  { sno: 131, start: "2027-04-24", end: "2027-05-07", dept: "Anaesthesia", unit: "Unit 2" },
+  // Unit 3
+  { sno: 126, start: "2027-04-24", end: "2027-05-07", dept: "Anaesthesia", unit: "Unit 3" },
+  { sno: 132, start: "2027-04-24", end: "2027-05-07", dept: "Anaesthesia", unit: "Unit 3" },
+  // Unit 4
+  { sno: 127, start: "2027-04-24", end: "2027-05-07", dept: "Anaesthesia", unit: "Unit 4" },
+  { sno: 228, start: "2027-04-24", end: "2027-05-07", dept: "Anaesthesia", unit: "Unit 4" },
+  // Unit 5
+  { sno: 128, start: "2027-04-24", end: "2027-05-07", dept: "Anaesthesia", unit: "Unit 5" },
+  // Unit 6
+  { sno: 129, start: "2027-04-24", end: "2027-05-07", dept: "Anaesthesia", unit: "Unit 6" },
+
+  // Anaesthesia — 08/05/2027 to 22/05/2027
+  // Unit 1
+  { sno: 133, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 1" },
+  { sno: 138, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 1" },
+  // Unit 2
+  { sno: 134, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 2" },
+  { sno: 139, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 2" },
+  // Unit 3
+  { sno: 135, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 3" },
+  { sno: 140, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 3" },
+  // Unit 4
+  { sno: 136, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 4" },
+  { sno: 230, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 4" },
+  // Unit 5
+  { sno: 229, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 5" },
+  // Unit 6
+  { sno: 137, start: "2027-05-08", end: "2027-05-22", dept: "Anaesthesia", unit: "Unit 6" },
+
 ];

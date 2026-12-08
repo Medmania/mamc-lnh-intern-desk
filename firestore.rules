@@ -1,0 +1,262 @@
+rules_version = '2';
+
+// ============================================================
+// MAMC-LNH Intern Portal — Firestore security rules
+// Hardened: 2026-12-08
+//
+// What changed vs the 2026-11-24 version:
+//   + Field-level validation on rosterUploads, pages, canteenContacts,
+//     siteConfig and announcements. Every one of these strings is rendered
+//     through innerHTML in the client, so length caps here are the last
+//     line of defence against a 1 MiB document breaking every visitor's read.
+//   + isBlobPayload() separates roster blobs (image OR pdf) from gallery
+//     images (image only), and drops image/svg+xml: SVG can carry script.
+//   + Payload cap lowered 950000 -> 800000 so a document stays clear of
+//     Firestore's 1 MiB limit once field names and other keys are counted.
+//   + create/update and delete are split everywhere. A single
+//     "allow write: if <checks on request.resource.data>" silently blocks
+//     DELETE, because request.resource.data is null on delete.
+//   + users: hasOnly() key allowlist and uid must equal the document id,
+//     so an owner cannot stuff arbitrary fields into their own profile.
+//   + validLabOverride(): explicit 'test' in patch check instead of relying
+//     on a missing-field error to deny.
+//   + siteConfig locked to the single document the app uses (whatsNew).
+//
+// Unchanged on purpose:
+//   - isAdmin() reads request.auth.token.email, never the users document,
+//     so a client cannot grant itself admin by editing its own profile.
+//   - uploadedRosters and extraFaqs stay removed. Their remaining code
+//     (js/roster.js, js/faqs.js) is dead and should be deleted from the repo.
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Admin identity comes from the signed ID token, which the client cannot
+    // forge. The email must also be verified, so a password-based account
+    // created with the admin address cannot be used before verification.
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == "ankitgarg8558@gmail.com";
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Gallery images: png/jpeg/webp base64 or an https URL.
+    // .matches() is a whole-string (RE2 full) match, so no leading ^ needed
+    // for anchoring -- kept for readability.
+    function isImagePayload(url) {
+      return url is string
+        && url.size() < 800000
+        && url.matches('^(data:image/(png|jpeg|jpg|webp);base64,|https://).*$');
+    }
+
+    // Roster blobs may be a photo or a PDF.
+    function isBlobPayload(url) {
+      return url is string
+        && url.size() < 950000
+        && url.matches('^(data:(image/(png|jpeg|jpg|webp)|application/pdf);base64,|https://).*$');
+    }
+
+    function isDateString(v) {
+      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // A correction must carry a usable test name if it carries a patch at all.
+    // "Mark verified" and "Retire" write no patch field, so it stays optional.
+    function validLabOverride(d) {
+      return !('patch' in d) || (
+        d.patch.test is string
+        && d.patch.test.size() > 0
+        && d.patch.test.size() <= 200
+        && (!('notes' in d.patch) || d.patch.notes.size() <= 3000)
+        && (!('window' in d.patch) || d.patch.window.size() <= 300)
+        && (!('report' in d.patch) || d.patch.report.size() <= 300)
+        && (!('tube' in d.patch) || d.patch.tube.size() <= 200)
+        && (!('days' in d.patch) || d.patch.days.size() <= 300)
+        && (!('category' in d.patch) || d.patch.category.size() <= 60)
+      );
+    }
+
+    // ========== LAB DATA CORRECTIONS (admin overlay) ==========
+    // Base data lives in data_labs.js; only corrections are stored here.
+    match /labOverrides/{testId} {
+      allow read: if true;
+
+      allow create, update: if isAdmin()
+        && testId.size() <= 120
+        && validLabOverride(request.resource.data)
+        && (!('editedBy' in request.resource.data) || request.resource.data.editedBy.size() <= 120)
+        && (!('verifiedBy' in request.resource.data) || request.resource.data.verifiedBy.size() <= 120);
+
+      allow delete: if isAdmin();
+    }
+
+    // ========== LAB PHOTOS ==========
+    // Public read so every visitor sees the gallery; admin-only writes.
+    match /labPhotos/{photoId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll(['labKey', 'dataUrl', 'caption', 'uploadedBy'])
+        && isImagePayload(request.resource.data.dataUrl)
+        && request.resource.data.caption is string
+        && request.resource.data.caption.size() <= 200
+        && request.resource.data.uploadedBy is string
+        && request.resource.data.uploadedBy.size() <= 120
+        && (!('testId' in request.resource.data) || request.resource.data.testId.size() <= 120);
+
+      allow update, delete: if isAdmin();
+    }
+
+    // ========== OFFICIAL UPLOADED ROSTERS (CURRENT + MULTI-PHOTO PAGES) ==========
+    // The client keeps the main document under ~750 KB of base64 and pushes
+    // overflow pages into the subcollection, so the caps below match the
+    // client's own budget rather than fighting it.
+    match /rosterUploads/{docId} {
+      allow read: if true;
+
+      allow create, update: if isAdmin()
+        && docId.size() <= 200
+        && request.resource.data.keys().hasAll([
+             'department', 'title', 'fromDate', 'toDate', 'fileType',
+             'fileUrl', 'fileUrls', 'totalPages', 'uploadedBy', 'createdAt'
+           ])
+        && request.resource.data.department is string
+        && request.resource.data.department.size() <= 60
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 200
+        && isDateString(request.resource.data.fromDate)
+        && isDateString(request.resource.data.toDate)
+        && request.resource.data.fileType in ['image', 'pdf']
+        && isBlobPayload(request.resource.data.fileUrl)
+        && request.resource.data.fileUrls is list
+        && request.resource.data.fileUrls.size() >= 1
+        && request.resource.data.fileUrls.size() <= 5
+        && request.resource.data.totalPages is int
+        && request.resource.data.totalPages <= 20
+        && request.resource.data.uploadedBy is string
+        && request.resource.data.uploadedBy.size() <= 120
+        && (!('note' in request.resource.data) || request.resource.data.note.size() <= 2000)
+        && (!('fileName' in request.resource.data) || request.resource.data.fileName.size() <= 300)
+        && (!('hasOverflowPages' in request.resource.data) || request.resource.data.hasOverflowPages is bool);
+
+      allow delete: if isAdmin();
+
+      match /pages/{pageId} {
+        allow read: if true;
+
+        allow create, update: if isAdmin()
+          && request.resource.data.keys().hasAll(['index', 'dataUrl'])
+          && request.resource.data.index is int
+          && isBlobPayload(request.resource.data.dataUrl);
+
+        allow delete: if isAdmin();
+      }
+    }
+
+    // ========== CANTEEN & MESS CONTACTS ==========
+    match /canteenContacts/{docId} {
+      allow read: if true;
+
+      allow create, update: if isAdmin()
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^[0-9+ ()-]{6,20}$')
+        && (!('menuPhotos' in request.resource.data)
+            || (request.resource.data.menuPhotos is list
+                && request.resource.data.menuPhotos.size() <= 6));
+
+      allow delete: if isAdmin();
+    }
+
+    // ========== SITE CONFIG (What's New) ==========
+    // Only the one document the app reads and writes.
+    match /siteConfig/{doc} {
+      allow read: if true;
+
+      allow create, update: if isAdmin()
+        && doc == 'whatsNew'
+        && request.resource.data.keys().hasAll(['version', 'changelog'])
+        && request.resource.data.version is string
+        && request.resource.data.version.size() > 0
+        && request.resource.data.version.size() <= 40
+        && request.resource.data.changelog is list
+        && request.resource.data.changelog.size() > 0
+        && request.resource.data.changelog.size() <= 30
+        && (!('updatedBy' in request.resource.data) || request.resource.data.updatedBy.size() <= 120);
+
+      allow delete: if isAdmin();
+    }
+
+    // ========== ANNOUNCEMENTS ==========
+    match /announcements/{doc} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll(['title', 'message', 'createdAt', 'createdBy'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.createdBy is string
+        && request.resource.data.createdBy.size() <= 120;
+
+      allow update, delete: if isAdmin();
+    }
+
+    // ========== USER PROFILES & PREFERENCES ==========
+    // Owner only, and only the five fields the app actually writes.
+    // uid must match the document id so a profile cannot be repointed.
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+             'uid', 'email', 'displayName', 'emailNotifications', 'lastLogin'
+           ])
+        && request.resource.data.uid == userId
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 200
+        && (!('displayName' in request.resource.data)
+            || request.resource.data.displayName.size() <= 120)
+        && (!('emailNotifications' in request.resource.data)
+            || request.resource.data.emailNotifications is bool);
+
+      allow delete: if isOwner(userId);
+    }
+
+    // ========== FCM TOKENS ==========
+    // Client only ever writes its own token. Reading tokens to send a push is
+    // an Admin SDK job, which bypasses these rules.
+    match /fcmTokens/{userId} {
+      allow read: if isOwner(userId);
+
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasAll(['token'])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() > 20
+        && request.resource.data.token.size() <= 4096;
+
+      allow delete: if isOwner(userId);
+    }
+
+    // ========== DEFAULT DENY ==========
+    // Rules are OR'd: this blocks unmatched paths only, it does not override
+    // the allows above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1952,4 +1952,28 @@ const unitPostings = [
   { sno: 13, start: "2026-10-23", end: "2026-10-23", dept: "Casualty", unit: "Night" },
   { sno: 14, start: "2026-10-23", end: "2026-10-23", dept: "Casualty", unit: "Night" },
 
+  // ==========================================================
+  // ORTHOPAEDICS — A7 and A8, 19/09/2026 to 02/10/2026
+  //
+  // Handwritten unit allocation, Dr. Lalit Maini, order dated 19/09/2026.
+  // Three units, Roman numerals on the sheet (Unit I, II, III).
+  //
+  // Two interns in Unit I are both named Ankit Kumar (S.No 27 and 28). The
+  // sheet separates them only by mobile number, which the intern list does not
+  // carry — but both are in the same unit, so nothing turns on which is which.
+  // ==========================================================
+  // Unit 1
+  { sno: 27, start: "2026-09-19", end: "2026-10-02", dept: "Ortho", unit: "Unit 1" },
+  { sno: 28, start: "2026-09-19", end: "2026-10-02", dept: "Ortho", unit: "Unit 1" },
+  { sno: 29, start: "2026-09-19", end: "2026-10-02", dept: "Ortho", unit: "Unit 1" },
+  // Unit 2
+  { sno: 211, start: "2026-09-19", end: "2026-10-02", dept: "Ortho", unit: "Unit 2" },
+  { sno: 31, start: "2026-09-19", end: "2026-10-02", dept: "Ortho", unit: "Unit 2" },
+  { sno: 34, start: "2026-09-19", end: "2026-10-02", dept: "Ortho", unit: "Unit 2" },
+  // Unit 3
+  { sno: 33, start: "2026-09-19", end: "2026-10-02", dept: "Ortho", unit: "Unit 3" },
+  { sno: 32, start: "2026-09-19", end: "2026-10-02", dept: "Ortho", unit: "Unit 3" },
+  { sno: 30, start: "2026-09-19", end: "2026-10-02", dept: "Ortho", unit: "Unit 3" },
+  { sno: 212, start: "2026-09-19", end: "2026-10-02", dept: "Ortho", unit: "Unit 3" },
+
 ];

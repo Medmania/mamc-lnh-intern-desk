@@ -82,6 +82,13 @@ function isNonWardWeek(sno, dateStr) {
 function isDvlWeek(sno, dateStr) { return isNonWardWeek(sno, dateStr); }
 
 // Every posting row covering this person on this date.
+// A name chip with the S.No beside it — several interns share a name (two
+// Ankit Kumar, two Sakshi, two Nitesh Kumar), so the number is the only way to
+// tell them apart in a list.
+function dutyNameChip(p) {
+  return `<span class="duty-name">${rosterEscapeHtml(p.name)}<span class="duty-sno">${rosterEscapeHtml(String(p.sno))}</span></span>`;
+}
+
 // Shift-roster departments use the shift name where other departments use a
 // unit, so the card can tell the two apart.
 const SHIFT_UNITS = new Set(['Morning', 'Evening', 'Night', 'OPD', 'Ward']);
@@ -543,7 +550,7 @@ function shiftDeptViewHtml(dept, dateStr) {
           <span class="duty-row-name">${rosterEscapeHtml(sh)}${shiftNote[sh] ? ` <span style="font-weight:600;color:var(--text-muted)">${shiftNote[sh]}</span>` : ''}</span>
         </div>
         ${posted.length
-          ? `<div class="duty-names">${posted.map(p => `<span class="duty-name">${rosterEscapeHtml(p.name)}</span>`).join('')}</div>`
+          ? `<div class="duty-names">${posted.map(dutyNameChip).join('')}</div>`
           : '<div class="duty-none">Nobody on this shift</div>'}
       </div>`;
   });
@@ -590,7 +597,7 @@ function burariDeptViewHtml(dateStr) {
           <span class="duty-row-name">${rosterEscapeHtml(dept)}</span>
         </div>
         ${posted.length
-          ? `<div class="duty-names">${posted.map(p => `<span class="duty-name">${rosterEscapeHtml(p.name)}</span>`).join('')}</div>`
+          ? `<div class="duty-names">${posted.map(dutyNameChip).join('')}</div>`
           : '<div class="duty-none">Nobody posted</div>'}
       </div>`;
   });

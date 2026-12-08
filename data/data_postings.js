@@ -478,5 +478,12 @@ const unitPostings = [
   { sno: 13, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 1" },
   { sno: 14, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 1" },
   { sno: 198, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 1" },
+  // Unit 2
+  { sno: 15, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 2" },
+  { sno: 16, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 2" },
+  { sno: 17, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 2" },
+  { sno: 18, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 2" },
+  // Unit 3
+  { sno: 199, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 3" },
 
 ];

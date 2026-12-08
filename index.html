@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=53">
+  <link rel="stylesheet" href="css/styles.css?v=54">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -781,19 +781,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=53"></script>
-<script src="data/data_burari.js?v=53"></script>
-<script src="data/data_burari_c.js?v=53"></script>
-<script src="data/data_periphery.js?v=53"></script>
-<script src="data/data_labs.js?v=53"></script>
-<script src="data/data_schedules.js?v=53"></script>
-<script src="data/data_units.js?v=53"></script>
-<script src="data/data_postings.js?v=53"></script>
+<script src="data/data_interns.js?v=54"></script>
+<script src="data/data_burari.js?v=54"></script>
+<script src="data/data_burari_c.js?v=54"></script>
+<script src="data/data_periphery.js?v=54"></script>
+<script src="data/data_labs.js?v=54"></script>
+<script src="data/data_schedules.js?v=54"></script>
+<script src="data/data_units.js?v=54"></script>
+<script src="data/data_postings.js?v=54"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=53"></script>
-<script src="js/guides.js?v=53"></script>
-<script src="js/pond.js?v=53"></script>
+<script src="js/roster.js?v=54"></script>
+<script src="js/guides.js?v=54"></script>
+<script src="js/pond.js?v=54"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -803,7 +803,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v57";
+  const APP_BUILD = "2026-12-08-v58";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -2081,13 +2081,14 @@ function closeLightbox() {
             <tbody>
               ${matches.map(m => {
                 const rosterDept = resolveRosterDept(m.deptId, m.deptCategory);
-                const unitKey = unitKeyFromTitle(m.title);
+                const wardKey = unitKeyFromWard(m.location);
+                const unitKey = unitKeyFromTitle(m.title) || wardKey;
                 const posted = (rosterDept && unitKey) ? getUnitInterns(rosterDept, unitKey, schedDate) : null;
                 return `
                 <tr>
                   <td>
                     <div class="unit-head">
-                      <b class="unit-title">${m.title}</b>
+                      <b class="unit-title">${m.title}</b>${wardKey ? `<span class="unit-ward">Ward ${wardKey}</span>` : ''}
                     </div>
                     ${unitNamesHtml(posted)}
                     <div class="unit-sub">${m.deptCategory}</div>
@@ -2157,14 +2158,15 @@ function closeLightbox() {
                 const dutyBadge = isSundayUnit ? '<span class="badge badge-urgent" style="margin-left:6px;font-size:10.5px;">🚨 Sunday Emergency Duty</span>' : '';
 
                 const rosterDept = resolveRosterDept(categoryId, category.name);
-                const unitKey = unitKeyFromTitle(u.title);
+                const wardKey = unitKeyFromWard(u.location);
+                const unitKey = unitKeyFromTitle(u.title) || wardKey;
                 const posted = (rosterDept && unitKey) ? getUnitInterns(rosterDept, unitKey, selectedDateStr) : null;
 
                 return `
                   <tr style="${rowStyle}">
                     <td>
                       <div class="unit-head">
-                        <b class="unit-title">${u.title}</b>${dutyBadge}
+                        <b class="unit-title">${u.title}</b>${wardKey ? `<span class="unit-ward">Ward ${wardKey}</span>` : ''}${dutyBadge}
                       </div>
                       ${unitNamesHtml(posted)}
                     </td>

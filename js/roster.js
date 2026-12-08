@@ -229,6 +229,17 @@ function unitPostingIndex() {
 //   "Unit I <span>(Dr. Latika Sahu)</span>"         (Obs & Gynae, roman)
 // Returns "Unit 1" in every case, which is the form used in the posting data.
 // Clinic rows with no unit number return null and simply get no intern list.
+// Paediatrics has no numbered units — the WARD is the unit, and the schedule
+// carries it in the location ("OPD (Rooms 517...) Ward: Ward 13B") rather than
+// in the title. Matches only the structured "Ward: 13B" form, so a passing
+// mention like "(Near Ward 13B Area)" does not attach a roster.
+function unitKeyFromWard(text) {
+  const plain = String(text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  const m = plain.match(/\bWard\s*:\s*(?:Ward\s*)?([0-9]{1,2}\s*[A-Z]?)\b/i);
+  if (!m) return null;
+  return m[1].replace(/\s+/g, '').toUpperCase();
+}
+
 function unitKeyFromTitle(title) {
   const text = String(title || '').replace(/<[^>]*>/g, ' ');
   const m = text.match(/\bUnit\s*([0-9]{1,2}|[IVX]{1,4})\b/i);

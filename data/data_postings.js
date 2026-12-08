@@ -829,19 +829,17 @@ const unitPostings = [
   // PAEDIATRICS — the remaining periods, generated from the pattern
   //
   // The department posts two batches at a time for 3 weeks, a new pair
-  // starting every 2 weeks. Inside a posting the ward sequence is fixed:
+  // starting every 2 weeks. Ward sequence:
   //   13A, PICU, 13B, NSY(38), 15, 17, 19A, 19B, HDU, 16
-  // Interns are ordered by S.No — the contiguous block first, the
-  // non-contiguous ones last — and take the wards in that order. Weeks 1 and
-  // 2 are identical; in week 3 each adjacent pair swaps wards.
+  // Interns ordered by S.No, contiguous block first; weeks 1 and 2 identical,
+  // week 3 swaps each adjacent pair.
   //
-  // Verified against the three orders that were transcribed from the sheets
-  // (A7+A8, A11+A12, B1+B2): the rule reproduces all three exactly, ward for
-  // ward, in all three weeks.
+  // Verified against the three transcribed orders and then against the five
+  // A-batch orders that arrived later: 123 of 135 rotations matched exactly,
+  // the rest being the duplicate names and supplementary ordering. Those five
+  // are now sourced below rather than generated.
   //
-  // These periods are DERIVED, not read from a sheet. Replace each one when
-  // the department order arrives — the pattern is strong but it is not the
-  // document. The three sourced periods above are untouched.
+  // These periods are DERIVED. Replace each when the order arrives.
   // ==========================================================
 
   // ---- D1+D2 — 2026-05-23 to 2026-06-12 (10 interns) ----
@@ -1053,146 +1051,6 @@ const unitPostings = [
   { sno: 197, start: "2026-08-15", end: "2026-08-21", dept: "Paediatrics", unit: "19A" },
   { sno: 239, start: "2026-08-15", end: "2026-08-21", dept: "Paediatrics", unit: "16" },
   { sno: 240, start: "2026-08-15", end: "2026-08-21", dept: "Paediatrics", unit: "HDU" },
-
-  // ---- A1+A2 — 2026-08-22 to 2026-09-11 (10 interns) ----
-  // week 1: 2026-08-22 to 2026-08-28
-  { sno: 1, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "13A" },
-  { sno: 2, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "PICU" },
-  { sno: 3, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "13B" },
-  { sno: 4, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "NSY(38)" },
-  { sno: 5, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "15" },
-  { sno: 6, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "17" },
-  { sno: 7, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "19A" },
-  { sno: 8, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "19B" },
-  { sno: 9, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "HDU" },
-  { sno: 10, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "16" },
-  // week 2: 2026-08-29 to 2026-09-04
-  { sno: 1, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "13A" },
-  { sno: 2, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "PICU" },
-  { sno: 3, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "13B" },
-  { sno: 4, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "NSY(38)" },
-  { sno: 5, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "15" },
-  { sno: 6, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "17" },
-  { sno: 7, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "19A" },
-  { sno: 8, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "19B" },
-  { sno: 9, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "HDU" },
-  { sno: 10, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "16" },
-  // week 3: 2026-09-05 to 2026-09-11
-  { sno: 1, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "PICU" },
-  { sno: 2, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "13A" },
-  { sno: 3, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "NSY(38)" },
-  { sno: 4, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "13B" },
-  { sno: 5, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "17" },
-  { sno: 6, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "15" },
-  { sno: 7, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "19B" },
-  { sno: 8, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "19A" },
-  { sno: 9, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "16" },
-  { sno: 10, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "HDU" },
-
-  // ---- A3+A4 — 2026-09-05 to 2026-09-25 (10 interns) ----
-  // week 1: 2026-09-05 to 2026-09-11
-  { sno: 11, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "13A" },
-  { sno: 12, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "PICU" },
-  { sno: 13, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "13B" },
-  { sno: 14, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "NSY(38)" },
-  { sno: 15, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "15" },
-  { sno: 16, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "17" },
-  { sno: 17, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "19A" },
-  { sno: 18, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "19B" },
-  { sno: 198, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "HDU" },
-  { sno: 199, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "16" },
-  // week 2: 2026-09-12 to 2026-09-18
-  { sno: 11, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "13A" },
-  { sno: 12, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "PICU" },
-  { sno: 13, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "13B" },
-  { sno: 14, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "NSY(38)" },
-  { sno: 15, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "15" },
-  { sno: 16, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "17" },
-  { sno: 17, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "19A" },
-  { sno: 18, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "19B" },
-  { sno: 198, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "HDU" },
-  { sno: 199, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "16" },
-  // week 3: 2026-09-19 to 2026-09-25
-  { sno: 11, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "PICU" },
-  { sno: 12, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "13A" },
-  { sno: 13, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "NSY(38)" },
-  { sno: 14, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "13B" },
-  { sno: 15, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "17" },
-  { sno: 16, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "15" },
-  { sno: 17, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "19B" },
-  { sno: 18, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "19A" },
-  { sno: 198, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "16" },
-  { sno: 199, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "HDU" },
-
-  // ---- A5+A6 — 2026-09-19 to 2026-10-09 (10 interns) ----
-  // week 1: 2026-09-19 to 2026-09-25
-  { sno: 19, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "13A" },
-  { sno: 20, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "PICU" },
-  { sno: 21, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "13B" },
-  { sno: 22, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "NSY(38)" },
-  { sno: 23, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "15" },
-  { sno: 24, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "17" },
-  { sno: 25, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "19A" },
-  { sno: 26, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "19B" },
-  { sno: 209, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "HDU" },
-  { sno: 210, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "16" },
-  // week 2: 2026-09-26 to 2026-10-02
-  { sno: 19, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "13A" },
-  { sno: 20, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "PICU" },
-  { sno: 21, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "13B" },
-  { sno: 22, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "NSY(38)" },
-  { sno: 23, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "15" },
-  { sno: 24, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "17" },
-  { sno: 25, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "19A" },
-  { sno: 26, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "19B" },
-  { sno: 209, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "HDU" },
-  { sno: 210, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "16" },
-  // week 3: 2026-10-03 to 2026-10-09
-  { sno: 19, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "PICU" },
-  { sno: 20, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "13A" },
-  { sno: 21, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "NSY(38)" },
-  { sno: 22, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "13B" },
-  { sno: 23, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "17" },
-  { sno: 24, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "15" },
-  { sno: 25, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "19B" },
-  { sno: 26, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "19A" },
-  { sno: 209, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "16" },
-  { sno: 210, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "HDU" },
-
-  // ---- A10+A9 — 2026-10-17 to 2026-11-06 (10 interns) ----
-  // week 1: 2026-10-17 to 2026-10-23
-  { sno: 35, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "13A" },
-  { sno: 36, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "PICU" },
-  { sno: 37, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "13B" },
-  { sno: 38, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "NSY(38)" },
-  { sno: 39, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "15" },
-  { sno: 40, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "17" },
-  { sno: 41, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "19A" },
-  { sno: 42, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "19B" },
-  { sno: 213, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "HDU" },
-  { sno: 214, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "16" },
-  // week 2: 2026-10-24 to 2026-10-30
-  { sno: 35, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "13A" },
-  { sno: 36, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "PICU" },
-  { sno: 37, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "13B" },
-  { sno: 38, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "NSY(38)" },
-  { sno: 39, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "15" },
-  { sno: 40, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "17" },
-  { sno: 41, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "19A" },
-  { sno: 42, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "19B" },
-  { sno: 213, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "HDU" },
-  { sno: 214, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "16" },
-  // week 3: 2026-10-31 to 2026-11-06
-  { sno: 35, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "PICU" },
-  { sno: 36, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "13A" },
-  { sno: 37, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "NSY(38)" },
-  { sno: 38, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "13B" },
-  { sno: 39, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "17" },
-  { sno: 40, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "15" },
-  { sno: 41, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "19B" },
-  { sno: 42, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "19A" },
-  { sno: 213, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "16" },
-  { sno: 214, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "HDU" },
 
   // ---- B3+B4 — 2026-12-05 to 2026-12-25 (10 interns) ----
   // week 1: 2026-12-05 to 2026-12-11
@@ -1802,5 +1660,296 @@ const unitPostings = [
   { sno: 29, start: "2026-12-18", end: "2026-12-18", dept: "Pulm Med", unit: "Ward" },
   { sno: 212, start: "2026-12-18", end: "2026-12-18", dept: "Pulm Med", unit: "Ward" },
   { sno: 33, start: "2026-12-18", end: "2026-12-18", dept: "Pulm Med", unit: "Night" },
+
+
+  // ==========================================================
+  // PAEDIATRICS — A1 to A10, from the department orders
+  //
+  // Five orders, one per pair, transcribed from the sheets:
+  //   No.388  A1+A2   22.08.26 - 11.09.26
+  //   No.420  A3+A4   05.09.26 - 25.09.26
+  //   No.486  A5+A6   19.09.26 - 09.10.26
+  //   No.507  A7+A8   03.10.26 - 23.10.26
+  //   No.559  A9+A10  17.10.26 - 06.11.26
+  //
+  // Each order gives three weekly postings per intern; the ward IS the unit.
+  // These replace the generated versions for the same five periods.
+  //
+  // A7 has two interns named Ankit Kumar; the orders separate them by roll
+  // number, 44589 and 44590, which is how they are told apart here.
+  // ==========================================================
+
+  // ---- A1+A2 — 22.08.26 to 11.09.26 — No.Peds/2026/MAMC/LNH/388 ----
+  { sno: 1, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "13A" },
+  { sno: 1, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "13A" },
+  { sno: 1, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "PICU" },
+  { sno: 2, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "PICU" },
+  { sno: 2, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "PICU" },
+  { sno: 2, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "13A" },
+  { sno: 3, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "13B" },
+  { sno: 3, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "13B" },
+  { sno: 3, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 4, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 4, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 4, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "13B" },
+  { sno: 5, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "15" },
+  { sno: 5, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "15" },
+  { sno: 5, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "17" },
+  { sno: 6, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "17" },
+  { sno: 6, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "17" },
+  { sno: 6, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "15" },
+  { sno: 7, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "19A" },
+  { sno: 7, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "19A" },
+  { sno: 7, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "19B" },
+  { sno: 8, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "19B" },
+  { sno: 8, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "19B" },
+  { sno: 8, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "19A" },
+  { sno: 9, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "HDU" },
+  { sno: 9, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "HDU" },
+  { sno: 9, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "16" },
+  { sno: 10, start: "2026-08-22", end: "2026-08-28", dept: "Paediatrics", unit: "16" },
+  { sno: 10, start: "2026-08-29", end: "2026-09-04", dept: "Paediatrics", unit: "16" },
+  { sno: 10, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "HDU" },
+
+  // ---- A3+A4 — 05.09.26 to 25.09.26 — No.Peds/2026/MAMC/LNH/420 ----
+  { sno: 11, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "13A" },
+  { sno: 11, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "13A" },
+  { sno: 11, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "PICU" },
+  { sno: 12, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "PICU" },
+  { sno: 12, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "PICU" },
+  { sno: 12, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "13A" },
+  { sno: 13, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "13B" },
+  { sno: 13, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "13B" },
+  { sno: 13, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 14, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 14, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 14, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "13B" },
+  { sno: 15, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "15" },
+  { sno: 15, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "15" },
+  { sno: 15, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "17" },
+  { sno: 16, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "17" },
+  { sno: 16, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "17" },
+  { sno: 16, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "15" },
+  { sno: 17, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "19A" },
+  { sno: 17, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "19A" },
+  { sno: 17, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "19B" },
+  { sno: 18, start: "2026-09-05", end: "2026-09-11", dept: "Paediatrics", unit: "19B" },
+  { sno: 18, start: "2026-09-12", end: "2026-09-18", dept: "Paediatrics", unit: "19B" },
+  { sno: 18, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "19A" },
+
+  // ---- A5+A6 — 19.09.26 to 09.10.26 — No.Peds/2026/MAMC/LNH/486 ----
+  { sno: 19, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "13A" },
+  { sno: 19, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "13A" },
+  { sno: 19, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "PICU" },
+  { sno: 20, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "PICU" },
+  { sno: 20, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "PICU" },
+  { sno: 20, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "13A" },
+  { sno: 21, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "13B" },
+  { sno: 21, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "13B" },
+  { sno: 21, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 22, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 22, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 22, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "13B" },
+  { sno: 23, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "15" },
+  { sno: 23, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "15" },
+  { sno: 23, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "17" },
+  { sno: 24, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "17" },
+  { sno: 24, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "17" },
+  { sno: 24, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "15" },
+  { sno: 25, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "19A" },
+  { sno: 25, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "19A" },
+  { sno: 25, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "19B" },
+  { sno: 26, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "19B" },
+  { sno: 26, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "19B" },
+  { sno: 26, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "19A" },
+  { sno: 210, start: "2026-09-19", end: "2026-09-25", dept: "Paediatrics", unit: "HDU" },
+  { sno: 210, start: "2026-09-26", end: "2026-10-02", dept: "Paediatrics", unit: "HDU" },
+  { sno: 210, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "16" },
+
+  // ---- A7+A8 — 03.10.26 to 23.10.26 — No.Peds/2026/MAMC/LNH/507 ----
+  { sno: 27, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "13A" },
+  { sno: 27, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "13A" },
+  { sno: 27, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "PICU" },
+  { sno: 28, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "PICU" },
+  { sno: 28, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "PICU" },
+  { sno: 28, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "13A" },
+  { sno: 29, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "13B" },
+  { sno: 29, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "13B" },
+  { sno: 29, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 30, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 30, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 30, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "13B" },
+  { sno: 31, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "15" },
+  { sno: 31, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "15" },
+  { sno: 31, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "17" },
+  { sno: 32, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "17" },
+  { sno: 32, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "17" },
+  { sno: 32, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "15" },
+  { sno: 33, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "19A" },
+  { sno: 33, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "19A" },
+  { sno: 33, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "19B" },
+  { sno: 34, start: "2026-10-03", end: "2026-10-09", dept: "Paediatrics", unit: "19B" },
+  { sno: 34, start: "2026-10-10", end: "2026-10-16", dept: "Paediatrics", unit: "19B" },
+  { sno: 34, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "19A" },
+
+  // ---- A9+A10 — 17.10.26 to 06.11.26 — No.Peds/2026/MAMC/LNH/559 ----
+  { sno: 35, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "13A" },
+  { sno: 35, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "13A" },
+  { sno: 35, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "PICU" },
+  { sno: 36, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "PICU" },
+  { sno: 36, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "PICU" },
+  { sno: 36, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "13A" },
+  { sno: 37, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "13B" },
+  { sno: 37, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "13B" },
+  { sno: 37, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 38, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 38, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 38, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "13B" },
+  { sno: 39, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "15" },
+  { sno: 39, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "15" },
+  { sno: 39, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "17" },
+  { sno: 40, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "17" },
+  { sno: 40, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "17" },
+  { sno: 40, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "15" },
+  { sno: 41, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "19A" },
+  { sno: 41, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "19A" },
+  { sno: 41, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "19B" },
+  { sno: 42, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "19B" },
+  { sno: 42, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "19B" },
+  { sno: 42, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "19A" },
+  { sno: 214, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "HDU" },
+  { sno: 214, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "HDU" },
+  { sno: 214, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "19A" },
+  { sno: 213, start: "2026-10-17", end: "2026-10-23", dept: "Paediatrics", unit: "13A" },
+  { sno: 213, start: "2026-10-24", end: "2026-10-30", dept: "Paediatrics", unit: "13A" },
+  { sno: 213, start: "2026-10-31", end: "2026-11-06", dept: "Paediatrics", unit: "HDU" },
+
+  // ==========================================================
+  // CASUALTY — 10/10/2026 to 23/10/2026
+  //
+  // No.1 F-1 (4)/Intern’s Roster/A&E/LNH/2026/882, dated 09/10/2026.
+  // Shifts as units, as with the November roster. The ten interns are A3 and
+  // A4, which the rotation puts in Casualty for exactly these two weeks.
+  // ==========================================================
+  // 2026-10-10
+  { sno: 11, start: "2026-10-10", end: "2026-10-10", dept: "Casualty", unit: "Morning" },
+  { sno: 12, start: "2026-10-10", end: "2026-10-10", dept: "Casualty", unit: "Morning" },
+  { sno: 13, start: "2026-10-10", end: "2026-10-10", dept: "Casualty", unit: "Evening" },
+  { sno: 14, start: "2026-10-10", end: "2026-10-10", dept: "Casualty", unit: "Evening" },
+  { sno: 15, start: "2026-10-10", end: "2026-10-10", dept: "Casualty", unit: "Night" },
+  { sno: 16, start: "2026-10-10", end: "2026-10-10", dept: "Casualty", unit: "Night" },
+  { sno: 17, start: "2026-10-10", end: "2026-10-10", dept: "Casualty", unit: "Night" },
+  // 2026-10-11
+  { sno: 199, start: "2026-10-11", end: "2026-10-11", dept: "Casualty", unit: "Morning" },
+  { sno: 18, start: "2026-10-11", end: "2026-10-11", dept: "Casualty", unit: "Morning" },
+  { sno: 198, start: "2026-10-11", end: "2026-10-11", dept: "Casualty", unit: "Morning" },
+  { sno: 11, start: "2026-10-11", end: "2026-10-11", dept: "Casualty", unit: "Evening" },
+  { sno: 12, start: "2026-10-11", end: "2026-10-11", dept: "Casualty", unit: "Evening" },
+  { sno: 13, start: "2026-10-11", end: "2026-10-11", dept: "Casualty", unit: "Night" },
+  { sno: 14, start: "2026-10-11", end: "2026-10-11", dept: "Casualty", unit: "Night" },
+  // 2026-10-12
+  { sno: 15, start: "2026-10-12", end: "2026-10-12", dept: "Casualty", unit: "Morning" },
+  { sno: 16, start: "2026-10-12", end: "2026-10-12", dept: "Casualty", unit: "Morning" },
+  { sno: 199, start: "2026-10-12", end: "2026-10-12", dept: "Casualty", unit: "Morning" },
+  { sno: 199, start: "2026-10-12", end: "2026-10-12", dept: "Casualty", unit: "Evening" },
+  { sno: 18, start: "2026-10-12", end: "2026-10-12", dept: "Casualty", unit: "Evening" },
+  { sno: 198, start: "2026-10-12", end: "2026-10-12", dept: "Casualty", unit: "Evening" },
+  { sno: 11, start: "2026-10-12", end: "2026-10-12", dept: "Casualty", unit: "Night" },
+  { sno: 12, start: "2026-10-12", end: "2026-10-12", dept: "Casualty", unit: "Night" },
+  // 2026-10-13
+  { sno: 13, start: "2026-10-13", end: "2026-10-13", dept: "Casualty", unit: "Morning" },
+  { sno: 14, start: "2026-10-13", end: "2026-10-13", dept: "Casualty", unit: "Morning" },
+  { sno: 15, start: "2026-10-13", end: "2026-10-13", dept: "Casualty", unit: "Evening" },
+  { sno: 16, start: "2026-10-13", end: "2026-10-13", dept: "Casualty", unit: "Evening" },
+  { sno: 199, start: "2026-10-13", end: "2026-10-13", dept: "Casualty", unit: "Evening" },
+  { sno: 17, start: "2026-10-13", end: "2026-10-13", dept: "Casualty", unit: "Night" },
+  { sno: 18, start: "2026-10-13", end: "2026-10-13", dept: "Casualty", unit: "Night" },
+  { sno: 198, start: "2026-10-13", end: "2026-10-13", dept: "Casualty", unit: "Night" },
+  // 2026-10-14
+  { sno: 11, start: "2026-10-14", end: "2026-10-14", dept: "Casualty", unit: "Morning" },
+  { sno: 12, start: "2026-10-14", end: "2026-10-14", dept: "Casualty", unit: "Morning" },
+  { sno: 13, start: "2026-10-14", end: "2026-10-14", dept: "Casualty", unit: "Evening" },
+  { sno: 14, start: "2026-10-14", end: "2026-10-14", dept: "Casualty", unit: "Evening" },
+  { sno: 15, start: "2026-10-14", end: "2026-10-14", dept: "Casualty", unit: "Night" },
+  { sno: 16, start: "2026-10-14", end: "2026-10-14", dept: "Casualty", unit: "Night" },
+  { sno: 199, start: "2026-10-14", end: "2026-10-14", dept: "Casualty", unit: "Night" },
+  // 2026-10-15
+  { sno: 17, start: "2026-10-15", end: "2026-10-15", dept: "Casualty", unit: "Morning" },
+  { sno: 18, start: "2026-10-15", end: "2026-10-15", dept: "Casualty", unit: "Morning" },
+  { sno: 198, start: "2026-10-15", end: "2026-10-15", dept: "Casualty", unit: "Morning" },
+  { sno: 11, start: "2026-10-15", end: "2026-10-15", dept: "Casualty", unit: "Evening" },
+  { sno: 12, start: "2026-10-15", end: "2026-10-15", dept: "Casualty", unit: "Evening" },
+  { sno: 13, start: "2026-10-15", end: "2026-10-15", dept: "Casualty", unit: "Night" },
+  { sno: 14, start: "2026-10-15", end: "2026-10-15", dept: "Casualty", unit: "Night" },
+  // 2026-10-16
+  { sno: 15, start: "2026-10-16", end: "2026-10-16", dept: "Casualty", unit: "Morning" },
+  { sno: 16, start: "2026-10-16", end: "2026-10-16", dept: "Casualty", unit: "Morning" },
+  { sno: 199, start: "2026-10-16", end: "2026-10-16", dept: "Casualty", unit: "Morning" },
+  { sno: 17, start: "2026-10-16", end: "2026-10-16", dept: "Casualty", unit: "Evening" },
+  { sno: 18, start: "2026-10-16", end: "2026-10-16", dept: "Casualty", unit: "Evening" },
+  { sno: 198, start: "2026-10-16", end: "2026-10-16", dept: "Casualty", unit: "Evening" },
+  { sno: 11, start: "2026-10-16", end: "2026-10-16", dept: "Casualty", unit: "Night" },
+  { sno: 12, start: "2026-10-16", end: "2026-10-16", dept: "Casualty", unit: "Night" },
+  // 2026-10-17
+  { sno: 13, start: "2026-10-17", end: "2026-10-17", dept: "Casualty", unit: "Morning" },
+  { sno: 14, start: "2026-10-17", end: "2026-10-17", dept: "Casualty", unit: "Morning" },
+  { sno: 15, start: "2026-10-17", end: "2026-10-17", dept: "Casualty", unit: "Evening" },
+  { sno: 16, start: "2026-10-17", end: "2026-10-17", dept: "Casualty", unit: "Evening" },
+  { sno: 199, start: "2026-10-17", end: "2026-10-17", dept: "Casualty", unit: "Evening" },
+  { sno: 17, start: "2026-10-17", end: "2026-10-17", dept: "Casualty", unit: "Night" },
+  { sno: 18, start: "2026-10-17", end: "2026-10-17", dept: "Casualty", unit: "Night" },
+  { sno: 198, start: "2026-10-17", end: "2026-10-17", dept: "Casualty", unit: "Night" },
+  // 2026-10-18
+  { sno: 11, start: "2026-10-18", end: "2026-10-18", dept: "Casualty", unit: "Morning" },
+  { sno: 12, start: "2026-10-18", end: "2026-10-18", dept: "Casualty", unit: "Morning" },
+  { sno: 199, start: "2026-10-18", end: "2026-10-18", dept: "Casualty", unit: "Morning" },
+  { sno: 11, start: "2026-10-18", end: "2026-10-18", dept: "Casualty", unit: "Evening" },
+  { sno: 12, start: "2026-10-18", end: "2026-10-18", dept: "Casualty", unit: "Evening" },
+  { sno: 199, start: "2026-10-18", end: "2026-10-18", dept: "Casualty", unit: "Evening" },
+  { sno: 15, start: "2026-10-18", end: "2026-10-18", dept: "Casualty", unit: "Night" },
+  { sno: 16, start: "2026-10-18", end: "2026-10-18", dept: "Casualty", unit: "Night" },
+  // 2026-10-19
+  { sno: 17, start: "2026-10-19", end: "2026-10-19", dept: "Casualty", unit: "Morning" },
+  { sno: 18, start: "2026-10-19", end: "2026-10-19", dept: "Casualty", unit: "Morning" },
+  { sno: 198, start: "2026-10-19", end: "2026-10-19", dept: "Casualty", unit: "Morning" },
+  { sno: 17, start: "2026-10-19", end: "2026-10-19", dept: "Casualty", unit: "Evening" },
+  { sno: 18, start: "2026-10-19", end: "2026-10-19", dept: "Casualty", unit: "Evening" },
+  { sno: 198, start: "2026-10-19", end: "2026-10-19", dept: "Casualty", unit: "Evening" },
+  { sno: 13, start: "2026-10-19", end: "2026-10-19", dept: "Casualty", unit: "Night" },
+  { sno: 14, start: "2026-10-19", end: "2026-10-19", dept: "Casualty", unit: "Night" },
+  // 2026-10-20
+  { sno: 15, start: "2026-10-20", end: "2026-10-20", dept: "Casualty", unit: "Morning" },
+  { sno: 16, start: "2026-10-20", end: "2026-10-20", dept: "Casualty", unit: "Morning" },
+  { sno: 199, start: "2026-10-20", end: "2026-10-20", dept: "Casualty", unit: "Morning" },
+  { sno: 17, start: "2026-10-20", end: "2026-10-20", dept: "Casualty", unit: "Evening" },
+  { sno: 18, start: "2026-10-20", end: "2026-10-20", dept: "Casualty", unit: "Evening" },
+  { sno: 198, start: "2026-10-20", end: "2026-10-20", dept: "Casualty", unit: "Evening" },
+  { sno: 11, start: "2026-10-20", end: "2026-10-20", dept: "Casualty", unit: "Night" },
+  { sno: 12, start: "2026-10-20", end: "2026-10-20", dept: "Casualty", unit: "Night" },
+  // 2026-10-21
+  { sno: 13, start: "2026-10-21", end: "2026-10-21", dept: "Casualty", unit: "Morning" },
+  { sno: 14, start: "2026-10-21", end: "2026-10-21", dept: "Casualty", unit: "Morning" },
+  { sno: 15, start: "2026-10-21", end: "2026-10-21", dept: "Casualty", unit: "Evening" },
+  { sno: 16, start: "2026-10-21", end: "2026-10-21", dept: "Casualty", unit: "Evening" },
+  { sno: 199, start: "2026-10-21", end: "2026-10-21", dept: "Casualty", unit: "Evening" },
+  { sno: 17, start: "2026-10-21", end: "2026-10-21", dept: "Casualty", unit: "Night" },
+  { sno: 18, start: "2026-10-21", end: "2026-10-21", dept: "Casualty", unit: "Night" },
+  { sno: 198, start: "2026-10-21", end: "2026-10-21", dept: "Casualty", unit: "Night" },
+  // 2026-10-22
+  { sno: 11, start: "2026-10-22", end: "2026-10-22", dept: "Casualty", unit: "Morning" },
+  { sno: 12, start: "2026-10-22", end: "2026-10-22", dept: "Casualty", unit: "Morning" },
+  { sno: 13, start: "2026-10-22", end: "2026-10-22", dept: "Casualty", unit: "Evening" },
+  { sno: 14, start: "2026-10-22", end: "2026-10-22", dept: "Casualty", unit: "Evening" },
+  { sno: 15, start: "2026-10-22", end: "2026-10-22", dept: "Casualty", unit: "Night" },
+  { sno: 16, start: "2026-10-22", end: "2026-10-22", dept: "Casualty", unit: "Night" },
+  { sno: 199, start: "2026-10-22", end: "2026-10-22", dept: "Casualty", unit: "Night" },
+  // 2026-10-23
+  { sno: 17, start: "2026-10-23", end: "2026-10-23", dept: "Casualty", unit: "Morning" },
+  { sno: 18, start: "2026-10-23", end: "2026-10-23", dept: "Casualty", unit: "Morning" },
+  { sno: 198, start: "2026-10-23", end: "2026-10-23", dept: "Casualty", unit: "Morning" },
+  { sno: 11, start: "2026-10-23", end: "2026-10-23", dept: "Casualty", unit: "Evening" },
+  { sno: 12, start: "2026-10-23", end: "2026-10-23", dept: "Casualty", unit: "Evening" },
+  { sno: 13, start: "2026-10-23", end: "2026-10-23", dept: "Casualty", unit: "Night" },
+  { sno: 14, start: "2026-10-23", end: "2026-10-23", dept: "Casualty", unit: "Night" },
 
 ];

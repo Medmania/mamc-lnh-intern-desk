@@ -783,6 +783,48 @@ const unitPostings = [
   { sno: 192, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 6" },
   { sno: 235, start: "2027-01-02", end: "2027-02-19", dept: "Medicine", unit: "Unit 6" },
 
+
+  // ==========================================================
+  // MEDICINE — B1-B6, 23/05/2026 to 10/07/2026
+  //
+  // Handwritten Medicine intern roster: "B1-B6 batch, 23.5.26 to 10.7.26,
+  // internship S.No. (51-75)". Five per unit, contiguous 51-75.
+  //
+  // The six supplementary members of B1-B6 (200, 201, 202, 217, 218, 242)
+  // are not on the sheet, so they are not encoded.
+  // ==========================================================
+  // Unit 1
+  { sno: 51, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 1" },
+  { sno: 57, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 1" },
+  { sno: 63, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 1" },
+  { sno: 69, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 1" },
+  { sno: 75, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 1" },
+  // Unit 2
+  { sno: 52, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 2" },
+  { sno: 58, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 2" },
+  { sno: 64, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 2" },
+  { sno: 70, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 2" },
+  // Unit 3
+  { sno: 53, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 3" },
+  { sno: 59, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 3" },
+  { sno: 65, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 3" },
+  { sno: 71, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 3" },
+  // Unit 4
+  { sno: 54, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 4" },
+  { sno: 60, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 4" },
+  { sno: 66, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 4" },
+  { sno: 72, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 4" },
+  // Unit 5
+  { sno: 55, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 5" },
+  { sno: 61, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 5" },
+  { sno: 67, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 5" },
+  { sno: 73, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 5" },
+  // Unit 6
+  { sno: 56, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 6" },
+  { sno: 62, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 6" },
+  { sno: 68, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 6" },
+  { sno: 74, start: "2026-05-23", end: "2026-07-10", dept: "Medicine", unit: "Unit 6" },
+
   // ==========================================================
   // PAEDIATRICS — the remaining periods, generated from the pattern
   //

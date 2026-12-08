@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=61">
+  <link rel="stylesheet" href="css/styles.css?v=62">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -357,6 +357,11 @@
           <span id="themeIcon">🌙</span> <span>Theme</span>
         </button>
       </div>
+    </div>
+    <!-- the linked intern's name, top-right, so the app feels like theirs -->
+    <div class="header-name-plate" id="headerNamePlate" style="display:none">
+      <div class="hnp-name" id="hnpName"></div>
+      <div class="hnp-sub" id="hnpSub"></div>
     </div>
     <h1>MAMC-LNH Intern Portal</h1>
     <p class="subtitle">Roster • Labs • Hospital Directory</p>
@@ -788,19 +793,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=61"></script>
-<script src="data/data_burari.js?v=61"></script>
-<script src="data/data_burari_c.js?v=61"></script>
-<script src="data/data_periphery.js?v=61"></script>
-<script src="data/data_labs.js?v=61"></script>
-<script src="data/data_schedules.js?v=61"></script>
-<script src="data/data_units.js?v=61"></script>
-<script src="data/data_postings.js?v=61"></script>
+<script src="data/data_interns.js?v=62"></script>
+<script src="data/data_burari.js?v=62"></script>
+<script src="data/data_burari_c.js?v=62"></script>
+<script src="data/data_periphery.js?v=62"></script>
+<script src="data/data_labs.js?v=62"></script>
+<script src="data/data_schedules.js?v=62"></script>
+<script src="data/data_units.js?v=62"></script>
+<script src="data/data_postings.js?v=62"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=61"></script>
-<script src="js/guides.js?v=61"></script>
-<script src="js/pond.js?v=61"></script>
+<script src="js/roster.js?v=62"></script>
+<script src="js/guides.js?v=62"></script>
+<script src="js/pond.js?v=62"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -810,7 +815,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v65";
+  const APP_BUILD = "2026-12-08-v66";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -2079,11 +2084,23 @@ function closeLightbox() {
     if (!btn) return;
     const linked = !!(currentUser && currentUserSno);
     btn.style.display = linked ? '' : 'none';
+    renderHeaderNamePlate(linked ? currentUserSno : null);
     if (!linked) { document.getElementById('myduty-tab')?.classList.add('hidden'); return; }
     renderMyDuty();
     // Open on their own duty the first time this page loads. Only once, so it
     // never drags them back if they move to another tab.
     if (!landedOnMyDuty) { landedOnMyDuty = true; switchTab('myduty'); }
+  }
+
+  function renderHeaderNamePlate(sno) {
+    const plate = document.getElementById('headerNamePlate');
+    if (!plate) return;
+    if (!sno) { plate.style.display = 'none'; return; }
+    const me = (typeof interns !== 'undefined') ? interns.find(i => Number(i.sno) === Number(sno)) : null;
+    const name = me ? me.name : internNameFor(sno);
+    document.getElementById('hnpName').textContent = name;
+    document.getElementById('hnpSub').textContent = me ? `S.No ${sno} · ${me.batch}` : `S.No ${sno}`;
+    plate.style.display = '';
   }
 
   function renderMyDuty() {

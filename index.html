@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=54">
+  <link rel="stylesheet" href="css/styles.css?v=55">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -435,10 +435,11 @@
       </div>
     </div>
     
-    <!-- CONTAINER FOR OFFICIAL UPLOADED ROSTER NOTICES -->
-    <div id="uploadedRostersContainer" style="margin-bottom: 14px;"></div>
-
     <div id="smartSearchResults" class="results"></div>
+
+    <!-- CONTAINER FOR OFFICIAL UPLOADED ROSTER NOTICES — kept below the result
+         so the person you searched for comes first -->
+    <div id="uploadedRostersContainer" style="margin-top: 14px;"></div>
   </div>
 
   <!-- TAB 2: SCHEDULE -->
@@ -781,19 +782,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=54"></script>
-<script src="data/data_burari.js?v=54"></script>
-<script src="data/data_burari_c.js?v=54"></script>
-<script src="data/data_periphery.js?v=54"></script>
-<script src="data/data_labs.js?v=54"></script>
-<script src="data/data_schedules.js?v=54"></script>
-<script src="data/data_units.js?v=54"></script>
-<script src="data/data_postings.js?v=54"></script>
+<script src="data/data_interns.js?v=55"></script>
+<script src="data/data_burari.js?v=55"></script>
+<script src="data/data_burari_c.js?v=55"></script>
+<script src="data/data_periphery.js?v=55"></script>
+<script src="data/data_labs.js?v=55"></script>
+<script src="data/data_schedules.js?v=55"></script>
+<script src="data/data_units.js?v=55"></script>
+<script src="data/data_postings.js?v=55"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=54"></script>
-<script src="js/guides.js?v=54"></script>
-<script src="js/pond.js?v=54"></script>
+<script src="js/roster.js?v=55"></script>
+<script src="js/guides.js?v=55"></script>
+<script src="js/pond.js?v=55"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -803,7 +804,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v58";
+  const APP_BUILD = "2026-12-08-v59";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -1049,29 +1050,35 @@
       return;
     }
 
-    container.innerHTML = activeRosters.map(r => {
+    // One line by default. Six roster notices used to sit above the search
+    // result in full, so the person you asked for was a screen and a half down.
+    const cards = activeRosters.map(r => {
       const deptLabel = DEPT_DISPLAY_NAMES[r.department] || r.department;
       const pageCount = r.totalPages || (r.fileUrls ? r.fileUrls.length : 1);
       const isPdf = r.fileType === 'pdf';
       return `
-        <div style="background:linear-gradient(135deg, rgba(2,132,199,0.10), rgba(14,165,233,0.06));border:1.5px solid rgba(2,132,199,0.35);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-          <div style="flex:1;min-width:200px">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <span style="background:var(--primary);color:white;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:12px;text-transform:uppercase">📄 Official Roster</span>
-              <strong style="font-size:14px;color:var(--text)">${labEscapeHtml(r.title || deptLabel)}</strong>
-              ${pageCount > 1 ? `<span style="background:rgba(245,158,11,0.18);color:#d97706;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px">${pageCount} Pages</span>` : ''}
+        <div class="roster-notice">
+          <div style="flex:1;min-width:0">
+            <div class="roster-notice-title">${labEscapeHtml(r.title || deptLabel)}</div>
+            <div class="roster-notice-meta">
+              🏥 ${labEscapeHtml(deptLabel)} • 📅 ${formatDisplayDate(r.fromDate)} to ${formatDisplayDate(r.toDate)}${pageCount > 1 ? ` • ${pageCount} pages` : ''}
             </div>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;font-weight:600">
-              🏥 ${labEscapeHtml(deptLabel)} • 📅 ${formatDisplayDate(r.fromDate)} to ${formatDisplayDate(r.toDate)}
-            </div>
-            ${r.note ? `<div style="font-size:12px;color:var(--text);margin-top:4px">📝 ${labEscapeHtml(r.note)}</div>` : ''}
+            ${r.note ? `<div class="roster-notice-meta">📝 ${labEscapeHtml(r.note)}</div>` : ''}
           </div>
-          <button onclick="openRosterGallery('${r.id}')" style="background:var(--primary-gradient);color:white;border:none;padding:8px 14px;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap">
-            ${isPdf ? '📥 View / Download PDF' : `🖼️ View Roster (${pageCount} Page${pageCount > 1 ? 's' : ''})`}
+          <button class="roster-notice-btn" onclick="openRosterGallery('${r.id}')">
+            ${isPdf ? '📥 PDF' : `🖼️ View`}
           </button>
-        </div>
-      `;
+        </div>`;
     }).join('');
+
+    container.innerHTML = `
+      <details class="roster-notice-group">
+        <summary>
+          <span>📄 Official rosters for this date</span>
+          <span class="roster-notice-count">${activeRosters.length}</span>
+        </summary>
+        <div class="roster-notice-list">${cards}</div>
+      </details>`;
   }
 
   function previewSelectedRosterFiles(input) {

@@ -714,3 +714,17 @@ mark.faq-highlight { background: rgba(56, 189, 248, 0.35); color: inherit; paddi
 
 /* Paediatrics: the ward plays the part a unit number plays elsewhere */
 .unit-ward { font-size: 10.5px; font-weight: 800; color: var(--primary); background: rgba(2,132,199,0.12); border: 1px solid rgba(2,132,199,0.35); border-radius: 999px; padding: 1px 8px; line-height: 1.6; white-space: nowrap; }
+
+/* Official roster notices — collapsed below the search result */
+.roster-notice-group { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.roster-notice-group > summary { display: flex; align-items: center; gap: 8px; padding: 10px 13px; cursor: pointer; font-size: 12.5px; font-weight: 800; color: var(--text); list-style: none; }
+.roster-notice-group > summary::-webkit-details-marker { display: none; }
+.roster-notice-group > summary::before { content: "▸"; font-size: 11px; color: var(--text-muted); transition: transform .15s; }
+.roster-notice-group[open] > summary::before { transform: rotate(90deg); }
+.roster-notice-count { margin-left: auto; font-size: 10.5px; font-weight: 800; color: #fff; background: var(--primary); border-radius: 999px; padding: 1px 8px; }
+.roster-notice-list { border-top: 1px solid var(--border); }
+.roster-notice { display: flex; align-items: center; gap: 10px; padding: 9px 13px; border-bottom: 1px solid var(--border); }
+.roster-notice:last-child { border-bottom: none; }
+.roster-notice-title { font-size: 12.5px; font-weight: 800; color: var(--text); line-height: 1.3; }
+.roster-notice-meta { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 2px; line-height: 1.35; }
+.roster-notice-btn { flex-shrink: 0; background: var(--primary); color: #fff; border: none; border-radius: 9px; padding: 6px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer; }

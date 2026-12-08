@@ -1,6 +1,6 @@
 // sw.js — Service Worker with Offline Caching & Push Notifications
 
-const CACHE_NAME = 'mamc-intern-portal-v21';
+const CACHE_NAME = 'mamc-intern-portal-v22';
 
 // Local static assets required for complete offline access
 const ASSETS_TO_CACHE = [
@@ -58,19 +58,43 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const req = event.request;
+  const isNavigation =
+    req.mode === 'navigate' ||
+    (req.method === 'GET' && (req.url.endsWith('/') || req.url.includes('/index.html')));
+
+  // The page itself is network-first. Cache-first here meant a deploy only
+  // reached a visitor on their *second* load: the first served the old HTML
+  // from cache, which still pointed at the previous asset versions. Versioned
+  // assets below can stay cache-first because their URLs change per build.
+  if (isNavigation) {
+    event.respondWith(
+      fetch(req).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return networkResponse;
+      }).catch(() =>
+        caches.match(req).then((cached) => cached || caches.match('./index.html'))
+      )
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
+    caches.match(req).then((cachedResponse) => {
       if (cachedResponse) {
         // Background revalidate strategy
-        fetch(event.request).then((networkResponse) => {
+        fetch(req).then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, networkResponse));
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, networkResponse));
           }
         }).catch(() => {/* Maintain cached response when offline */});
 
         return cachedResponse;
       }
-      return fetch(event.request);
+      return fetch(req);
     })
   );
 });

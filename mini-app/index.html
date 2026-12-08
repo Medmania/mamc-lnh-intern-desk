@@ -540,6 +540,24 @@ const SCRIPT_URL="https://script.google.com/macros/s/AKfycbw9qjLCPhAXlJwDMas5ydr
 
 const _supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{detectSessionInUrl:true,flowType:'pkce',persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
 
+// HTML escaper for anything rendered through innerHTML. Profile fields
+// (full_name, designation, department) and batch descriptions are typed by
+// users, and the admin panel renders them — without this, one user can run
+// script in the admin's browser and read the JWT out of localStorage.
+function esc(v){
+  return String(v==null?'':v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+// For values inside a single-quoted JS string that sits in a double-quoted
+// HTML attribute, e.g. onclick="f('VALUE')". ' must become \' (not &#39;,
+// which the HTML parser would decode back to a quote and break the string).
+function escAttr(v){
+  return String(v==null?'':v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,"\\'");
+}
+
 let currentUser=null,currentProfile=null,rawRecords=[],capturedImages=[],activeWindowFilter="ALL",activeCategoryFilter="ALL",activeDateFilter="ALL",mediaStream=null,activeFeedBatch=null,selectedFeedPages=new Map(),swiperInstance=null;
 
 const WINDOW_CATEGORIES = {
@@ -699,7 +717,7 @@ async function loadAdminUsers(){
   tbody.innerHTML="";
   users.forEach(u=>{
     const isSelf=u.id===currentUser.id;
-    tbody.innerHTML+=`<tr><td><strong>${u.full_name||'No Name'}</strong><br><span style="color:var(--text-muted);font-size:11px;">${u.email}</span></td><td>${u.designation}<br><span style="color:var(--text-muted);font-size:11px;">${u.department}</span></td><td><span class="badge ${u.status==='approved'?'badge-w1':'badge-w2'}">${u.status} (${u.role})</span></td><td>${isSelf?'<span style="color:var(--text-muted);font-size:11px;">(You)</span>':`<button class="btn-table btn-approve-viewer" onclick="updateUserRole('${u.id}','approved','viewer')">Viewer</button><button class="btn-table btn-approve-editor" onclick="updateUserRole('${u.id}','approved','editor')">Editor</button><button class="btn-table btn-reject" onclick="updateUserRole('${u.id}','rejected','viewer')">Reject</button>`}</td></tr>`;
+    tbody.innerHTML+=`<tr><td><strong>${esc(u.full_name)||'No Name'}</strong><br><span style="color:var(--text-muted);font-size:11px;">${esc(u.email)}</span></td><td>${esc(u.designation)}<br><span style="color:var(--text-muted);font-size:11px;">${esc(u.department)}</span></td><td><span class="badge ${u.status==='approved'?'badge-w1':'badge-w2'}">${esc(u.status)} (${esc(u.role)})</span></td><td>${isSelf?'<span style="color:var(--text-muted);font-size:11px;">(You)</span>':`<button class="btn-table btn-approve-viewer" onclick="updateUserRole('${u.id}','approved','viewer')">Viewer</button><button class="btn-table btn-approve-editor" onclick="updateUserRole('${u.id}','approved','editor')">Editor</button><button class="btn-table btn-reject" onclick="updateUserRole('${u.id}','rejected','viewer')">Reject</button>`}</td></tr>`;
   });
 }
 
@@ -893,10 +911,10 @@ function applyFilters() {
     card.innerHTML = `
       <div>
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
-          <strong style="font-size:1.05rem;color:var(--primary);">${r.description || 'Routine Log'}</strong>
+          <strong style="font-size:1.05rem;color:var(--primary);">${esc(r.description) || 'Routine Log'}</strong>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-            <span class="badge ${badgeClass}">${r.windowType || r.window || '—'}</span>
-            ${categoryName ? `<span class="badge badge-cat">${categoryName}</span>` : ''}
+            <span class="badge ${badgeClass}">${esc(r.windowType || r.window) || '—'}</span>
+            ${categoryName ? `<span class="badge badge-cat">${esc(categoryName)}</span>` : ''}
           </div>
         </div>
         <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">📅 Date: <span style="color:var(--text-main);font-weight:600;">${formattedDate}</span></div>
@@ -907,7 +925,7 @@ function applyFilters() {
       
       <div style="display:flex;gap:6px;margin-top:4px;">
         ${isEditorOrAdmin ? `<button class="btn-action btn-edit" style="flex:1;" onclick="openEditModal(${r.rowIndex})"><i class="fa-solid fa-pen"></i> Edit Title</button>` : ''}
-        ${isAdmin ? `<button class="btn-action btn-del" onclick="deleteBatchRecord(${r.rowIndex}, '${String(r.description || 'Batch').replace(/'/g, "\\'")}')"><i class="fa-solid fa-trash"></i> Delete</button>` : ''}
+        ${isAdmin ? `<button class="btn-action btn-del" onclick="deleteBatchRecord(${r.rowIndex}, '${escAttr(r.description || 'Batch')}')"><i class="fa-solid fa-trash"></i> Delete</button>` : ''}
       </div>
     `;
     grid.appendChild(card);

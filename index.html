@@ -1510,6 +1510,28 @@ function closeLightbox() {
   let isAdmin = false;
   const ADMIN_EMAILS = ["ankitgarg8558@gmail.com"];
 
+  // Keep the session across reloads, tab closes and browser restarts until the
+  // user presses Logout. The web SDK already defaults to local persistence;
+  // setting it explicitly makes that a guarantee rather than an inherited
+  // default that a future SDK change could quietly alter.
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(err => {
+    console.warn('Auth persistence unavailable:', err.message);
+  });
+
+  // Registered here, not at the end of the script. Everything below this line
+  // is init code that can throw; if it did, a listener registered after it
+  // would never attach and a signed-in user would look logged out until the
+  // next reload.
+  auth.onAuthStateChanged(user => {
+    if (user) handleAuth(user);
+    else {
+      currentUser = null;
+      isAdmin = false;
+      window.isAdmin = false;
+      updateAuthUI();
+    }
+  });
+
   // FORCE CACHE / SW UPDATE
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js?v=' + APP_BUILD).then(reg => {
@@ -1995,6 +2017,16 @@ function closeLightbox() {
   // still waiting for data do not fill the table with empty rows.
   function unitPostedRowHtml(posted, unitKey, dateStr) {
     if (posted === null) return '';
+    if (!isLoggedIn()) {
+      return `
+      <tr>
+        <td colspan="3" style="border-top:none;background:rgba(2,132,199,0.05);padding-top:0">
+          <div style="font-size:11.5px;font-weight:700;color:var(--primary)">
+            🔒 Log in to see which interns are posted in this unit.
+          </div>
+        </td>
+      </tr>`;
+    }
     const names = posted.length
       ? posted.map(p => `<span class="partner-chip">${rosterEscapeHtml(p.name)}</span>`).join('')
       : '<span style="color:var(--text-muted);font-size:12.5px">Unit not entered yet</span>';
@@ -2932,15 +2964,6 @@ function closeLightbox() {
   initLabOverridesListener(); // corrections merge in when they arrive
   initLabPhotosListener();
 
-  auth.onAuthStateChanged(user => {
-    if (user) handleAuth(user);
-    else {
-      currentUser = null;
-      isAdmin = false;
-      window.isAdmin = false;
-      updateAuthUI();
-    }
-  });
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => {
       regs.forEach(r => r.update());

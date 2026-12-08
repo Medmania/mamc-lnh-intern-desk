@@ -118,6 +118,15 @@ function unitKeyFromTitle(title) {
   return m[1].replace(/\s+/g, ' ').replace(/^unit/i, 'Unit');
 }
 
+// Unit postings are for signed-in users only; the Schedule tab is public.
+function isLoggedIn() {
+  try {
+    return typeof currentUser !== 'undefined' && !!currentUser;
+  } catch (e) {
+    return false;
+  }
+}
+
 function rosterEscapeHtml(v) {
   return String(v == null ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -255,6 +264,7 @@ function executeSmartSearch() {
   if (!resDiv) return;
 
   const weekInfo = getSelectedWeek();
+  const unitsVisible = isLoggedIn();
   if (!personQuery && !deptQuery) {
     resDiv.innerHTML = '<p style="padding:16px;color:var(--text-muted);text-align:center">Type an intern name/S.No or select a department to see postings.</p>';
     return;
@@ -291,7 +301,7 @@ function executeSmartSearch() {
           <div class="result-card-body">`;
       
       matchingWeeks.forEach(w => {
-        const unitInfo = getSpecialUnitInfo(student.sno, w.start);
+        const unitInfo = unitsVisible ? getSpecialUnitInfo(student.sno, w.start) : null;
         const currentUnitName = unitInfo ? unitInfo.unit : null;
         const activeSubdivisions = [];
         ['A', 'B', 'C', 'D'].forEach(g => { 
@@ -310,7 +320,7 @@ function executeSmartSearch() {
                 <span style="font-weight:800;color:var(--primary);font-size:14.5px">🗓️ Week ${w.wk}</span>
                 <span style="font-size:12.5px;color:var(--text-muted);margin-left:6px">(${formatDateShort(w.start)} – ${formatDateShort(w.end)})</span>
               </div>
-              ${unitInfo ? `<span class="badge badge-unit">${unitInfo.unit} • ${unitInfo.incharge}</span>` : '<span class="badge badge-sub">General Duty</span>'}
+              ${!unitsVisible ? '' : (unitInfo ? `<span class="badge badge-unit">${rosterEscapeHtml(unitInfo.unit)} • ${rosterEscapeHtml(unitInfo.incharge)}</span>` : '<span class="badge badge-sub">General Duty</span>')}
             </div>`;
         
         if (sameUnitPartners.length > 0) {
@@ -371,7 +381,7 @@ function executeSmartSearch() {
     } else {
       html += `<div class="intern-compact-list">`;
       activeInterns.forEach(i => {
-        const unitInfo = getSpecialUnitInfo(i.sno, selectedDate);
+        const unitInfo = unitsVisible ? getSpecialUnitInfo(i.sno, selectedDate) : null;
         html += `
           <div class="intern-compact-card">
             <div class="intern-left">
@@ -383,9 +393,11 @@ function executeSmartSearch() {
             </div>
             <div class="intern-right">
               <span class="badge badge-sub">${i.batch}</span>
-              ${unitInfo
-                ? `<span class="badge badge-unit" title="${rosterEscapeHtml(unitInfo.incharge || '')}">${rosterEscapeHtml(unitInfo.unit)}${unitInfo.incharge ? ' • ' + rosterEscapeHtml(unitInfo.incharge) : ''}</span>`
-                : `<span class="badge badge-sub" style="opacity:0.7" title="No unit data for this date yet">Unit not entered yet</span>`}
+              ${!unitsVisible
+                ? ''
+                : (unitInfo
+                  ? `<span class="badge badge-unit" title="${rosterEscapeHtml(unitInfo.incharge || '')}">${rosterEscapeHtml(unitInfo.unit)}${unitInfo.incharge ? ' • ' + rosterEscapeHtml(unitInfo.incharge) : ''}</span>`
+                  : `<span class="badge badge-sub" style="opacity:0.7" title="No unit data for this date yet">Unit not entered yet</span>`)}
             </div>
           </div>
         `;
@@ -435,8 +447,9 @@ function executeSmartSearch() {
       else if (isPDO) displayDuty = `PSM - PDO (Post Duty Off)`;
       else if (peripheryInfo) displayDuty = `PSM (${peripheryInfo.toUpperCase()})`;
 
-      const unitInfo = getSpecialUnitInfo(student.sno, selectedDate);
-      const coInfo = getCoInternsFor(student.sno, selectedDate);
+      const unitInfo = unitsVisible ? getSpecialUnitInfo(student.sno, selectedDate) : null;
+      const coInfo = unitsVisible ? getCoInternsFor(student.sno, selectedDate)
+                                  : { unit: null, incharge: null, names: [], source: null };
       const coHtml = (!burariDutyInfo && coInfo.names.length) ? `
             <div class="unit-partner-section" style="margin-top:12px">
               <div style="font-size:12px;font-weight:700;color:#16a34a">
@@ -488,7 +501,7 @@ function executeSmartSearch() {
                       const post = getPostingForSubdivision(student.batch, w.wk);
                       const isSelected = w.wk === weekInfo.wk;
                       let timelineDisplay = post;
-                      const weekUnit = getSpecialUnitInfo(studentSno, w.start);
+                      const weekUnit = unitsVisible ? getSpecialUnitInfo(studentSno, w.start) : null;
                       if (weekUnit && weekUnit.dept.toLowerCase() === post.toLowerCase()) {
                         timelineDisplay = `<b>${post} (${weekUnit.unit})</b><br><span style="font-size:11px;color:var(--text-muted)">${weekUnit.incharge}</span>`;
                       }

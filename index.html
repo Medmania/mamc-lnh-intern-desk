@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=56">
+  <link rel="stylesheet" href="css/styles.css?v=57">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -782,19 +782,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=56"></script>
-<script src="data/data_burari.js?v=56"></script>
-<script src="data/data_burari_c.js?v=56"></script>
-<script src="data/data_periphery.js?v=56"></script>
-<script src="data/data_labs.js?v=56"></script>
-<script src="data/data_schedules.js?v=56"></script>
-<script src="data/data_units.js?v=56"></script>
-<script src="data/data_postings.js?v=56"></script>
+<script src="data/data_interns.js?v=57"></script>
+<script src="data/data_burari.js?v=57"></script>
+<script src="data/data_burari_c.js?v=57"></script>
+<script src="data/data_periphery.js?v=57"></script>
+<script src="data/data_labs.js?v=57"></script>
+<script src="data/data_schedules.js?v=57"></script>
+<script src="data/data_units.js?v=57"></script>
+<script src="data/data_postings.js?v=57"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=56"></script>
-<script src="js/guides.js?v=56"></script>
-<script src="js/pond.js?v=56"></script>
+<script src="js/roster.js?v=57"></script>
+<script src="js/guides.js?v=57"></script>
+<script src="js/pond.js?v=57"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -804,7 +804,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v60";
+  const APP_BUILD = "2026-12-08-v61";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -1561,11 +1561,16 @@ function closeLightbox() {
   }
 
   // SITE UPDATE (What's New)
-  let SITE_VERSION = "2026-11-21-v18";
+  let SITE_VERSION = "2026-12-08-v61";
   let SITE_CHANGELOG = [
-    "Added Multi-Photo Roster Upload & Gallery Viewer support",
-    "Redesigned Search Roster to modern, tight compact intern cards",
-    "Added real-time Roster Preview notice cards for active date ranges"
+    "Burari roster updated to the new block (21 Nov 2026 – 19 Feb 2027)",
+    "Casualty and Pulmonary Medicine duty rosters added, with morning, evening and night shifts",
+    "Orthopaedics and Paediatrics unit rosters added from the department orders",
+    "Paediatrics now shows the ward beside the consultant — the ward is the unit there",
+    "S.No written beside every name, so interns who share a name are no longer confused",
+    "Each roster opens on your current duty, with co-intern names for that day",
+    "Search results now appear above the official roster notices",
+    "Roster views are more compact — less scrolling to see who is posted where"
   ];
 
   async function loadRemoteWhatsNew() {

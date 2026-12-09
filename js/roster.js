@@ -545,6 +545,97 @@ function burariBlockSectionHtml(sno, selectedDate) {
     </div>`;
 }
 
+// A scrollable list of every day of a shift posting, the current one centred.
+// Casualty and Pulmonary Medicine change shift daily, so the intern wants the
+// fortnight, not just today. Unit-based departments are skipped: their posting
+// does not vary by day, so a list would just repeat one line.
+function shiftDutyTimelineHtml(sno, dateStr) {
+  if (!isLoggedIn()) return '';
+
+  const all = unitPostingIndex().filter(r =>
+    Number(r.sno) === Number(sno) && SHIFT_UNITS.has(String(r.unit)));
+  if (!all.length) return '';
+
+  // Consecutive duty days form one posting; a gap of more than ten days starts
+  // another, so Casualty's October order and its November order stay apart.
+  function blocksOf(rows) {
+    const sorted = rows.slice().sort((a, b) => a.start < b.start ? -1 : 1);
+    const out = [];
+    sorted.forEach(r => {
+      const last = out[out.length - 1];
+      const gap = last ? (new Date(r.start) - new Date(last.end)) / 86400000 : 0;
+      if (last && gap <= 10) {
+        if (r.end > last.end) last.end = r.end;
+      } else {
+        out.push({ dept: r.dept, start: r.start, end: r.end });
+      }
+    });
+    return out;
+  }
+
+  // The block covering the chosen date; otherwise the next to come, so an
+  // intern whose first shift is days away still sees the list.
+  const hisBlocks = blocksOf(all);
+  let win = hisBlocks.find(b => dateStr >= b.start && dateStr <= b.end);
+  if (!win) win = hisBlocks.filter(b => b.start > dateStr).sort((a, b) => a.start < b.start ? -1 : 1)[0];
+  if (!win) win = hisBlocks[hisBlocks.length - 1];
+  if (!win) return '';
+
+  // Show the department's posting period, not his own sparse days: he is in
+  // Pulm Med for the fortnight even if his first shift is on day four.
+  const deptBlocks = blocksOf(unitPostingIndex().filter(r => r.dept === win.dept));
+  const deptWin = deptBlocks.find(b => !(b.end < win.start || b.start > win.end));
+  const start = deptWin ? deptWin.start : win.start;
+  const end = deptWin ? deptWin.end : win.end;
+
+  const dayList = [];
+  const d = new Date(start + 'T00:00:00');
+  const stop = new Date(end + 'T00:00:00');
+  while (d <= stop) {
+    const iso = d.toISOString().slice(0, 10);
+    const shifts = getDutiesOn(sno, iso).filter(x => SHIFT_UNITS.has(String(x.unit)));
+    if (shifts.length) {
+      const co = new Set();
+      shifts.forEach(sh => getUnitInterns(sh.dept, sh.unit, iso).forEach(p => {
+        if (Number(p.sno) !== Number(sno)) co.add(p.name);
+      }));
+      dayList.push({ date: iso, label: shifts.map(x => x.unit).join(' + '), co: [...co] });
+    }
+    d.setDate(d.getDate() + 1);
+  }
+  if (!dayList.length) return '';
+
+  const rows = dayList.map(x => {
+    const isCur = x.date === dateStr;
+    const shown = x.co.slice(0, 3);
+    const extra = x.co.length - shown.length;
+    const coLine = x.co.length
+      ? `with ${shown.map(rosterEscapeHtml).join(', ')}${extra > 0 ? ` +${extra}` : ''}`
+      : 'alone';
+    return `<div class="duty-line${isCur ? ' is-current' : ''}" data-date="${x.date}"${isCur ? ' data-cur="1"' : ''}>
+      <div class="duty-line-top">
+        <span class="duty-line-date">${formatDateShort(x.date)}</span>
+        <span class="duty-line-dept">${rosterEscapeHtml(x.label)}</span>
+      </div>
+      <div class="duty-line-co">${coLine}</div>
+    </div>`;
+  }).join('');
+
+  const outside = (dateStr < start || dateStr > end);
+  const note = outside
+    ? `<div style="font-size:11px;color:var(--text-muted);font-weight:700;margin-top:4px">You are not on ${rosterEscapeHtml(win.dept)} on the chosen date — showing ${formatDateShort(start)} to ${formatDateShort(end)}.</div>`
+    : '';
+
+  return `<div style="margin-top:12px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div style="font-size:12.5px;font-weight:800;color:var(--text)">📅 ${rosterEscapeHtml(win.dept)} — your ${dayList.length} duty days</div>
+      <div style="font-size:11px;color:var(--text-muted)">${formatDateShort(start)} – ${formatDateShort(end)}</div>
+    </div>
+    ${note}
+    <div class="timeline-burari-days" style="display:block;position:relative;max-height:230px;overflow-y:auto;overscroll-behavior:contain;padding:8px;margin-top:8px;border:1px solid var(--border);border-radius:12px;background:var(--box-bg)">${rows}</div>
+  </div>`;
+}
+
 // Departments that roster SHIFTS instead of units (Casualty, Pulmonary
 // Medicine) get a shift-by-shift view for the chosen date. Returns null when
 // the department is not one of those, so the normal roster branch runs.
@@ -695,6 +786,23 @@ window.onload = async function() {
 };
 
 // ========== REDESIGNED COMPACT SMART SEARCH ==========
+// Centres the scroll box on the chosen day — or the next one coming up, so an
+// intern on periphery or a holiday still lands near "now".
+function scrollDutyBoxesIntoView(root, selectedDate) {
+  if (!root) return;
+  root.querySelectorAll('.timeline-burari-days').forEach(box => {
+    const cur = box.querySelector('.duty-line[data-cur="1"]')
+      || [...box.querySelectorAll('.duty-line')].find(el => el.dataset.date > selectedDate);
+    if (!cur) return;
+    // measured, not offsetTop: offsetTop is relative to the nearest positioned
+    // ancestor, which is not necessarily the scroll box
+    const boxRect = box.getBoundingClientRect();
+    const curRect = cur.getBoundingClientRect();
+    const delta = (curRect.top - boxRect.top) - (box.clientHeight - curRect.height) / 2;
+    box.scrollTop = Math.max(0, box.scrollTop + delta);
+  });
+}
+
 function executeSmartSearch() {
   const personQuery = document.getElementById('universalPersonInput')?.value.toLowerCase().trim() || "";
   const deptQuery = document.getElementById('universalDeptSelect')?.value || "";
@@ -920,6 +1028,7 @@ function executeSmartSearch() {
                 ${coInfo.names.map(n => `<span class="partner-chip">${rosterEscapeHtml(n)}</span>`).join('')}
               </div>
             </div>` : '';
+      const shiftTimeline = shiftDutyTimelineHtml(student.sno, selectedDate);
       const unitBadgeHtml = unitInfo
         ? `<span class="badge badge-unit" style="margin-left:8px">${rosterEscapeHtml(unitInfo.unit)}</span>`
           + (unitInfo.incharge ? `<span style="font-size:11.5px;color:var(--text-muted);margin-left:6px">(${rosterEscapeHtml(unitInfo.incharge)})</span>` : '')
@@ -945,6 +1054,7 @@ function executeSmartSearch() {
             </div>
             
             ${coHtml}
+            ${shiftTimeline}
 
             ${burariDutyInfo && !isBurariBlockDate(selectedDate)
               ? getCoInternsNames(burariDutyInfo.co_snos, burariDutyInfo.dept, selectedDate, studentSno)
@@ -997,19 +1107,7 @@ function executeSmartSearch() {
 
     // Open the duty list on the current duty rather than at the top of the
     // block — otherwise the row you care about is scrolled out of sight.
-    resDiv.querySelectorAll('.timeline-burari-days').forEach(box => {
-      // the duty for the chosen date; failing that, the next one coming up —
-      // an intern on periphery or a holiday still wants to land near "now"
-      const cur = box.querySelector('.duty-line[data-cur="1"]')
-        || [...box.querySelectorAll('.duty-line')].find(el => el.dataset.date > selectedDate);
-      if (!cur) return;
-      // measured, not offsetTop: offsetTop is relative to the nearest
-      // positioned ancestor, which is not necessarily the scroll box
-      const boxRect = box.getBoundingClientRect();
-      const curRect = cur.getBoundingClientRect();
-      const delta = (curRect.top - boxRect.top) - (box.clientHeight - curRect.height) / 2;
-      box.scrollTop = Math.max(0, box.scrollTop + delta);
-    });
+    scrollDutyBoxesIntoView(resDiv, selectedDate);
 
     resDiv.querySelectorAll('details.roster-timeline-details').forEach(det => {
       det.addEventListener('toggle', function() {

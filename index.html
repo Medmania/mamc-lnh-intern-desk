@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=69">
+  <link rel="stylesheet" href="css/styles.css?v=70">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -794,19 +794,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=69"></script>
-<script src="data/data_burari.js?v=69"></script>
-<script src="data/data_burari_c.js?v=69"></script>
-<script src="data/data_periphery.js?v=69"></script>
-<script src="data/data_labs.js?v=69"></script>
-<script src="data/data_schedules.js?v=69"></script>
-<script src="data/data_units.js?v=69"></script>
-<script src="data/data_postings.js?v=69"></script>
+<script src="data/data_interns.js?v=70"></script>
+<script src="data/data_burari.js?v=70"></script>
+<script src="data/data_burari_c.js?v=70"></script>
+<script src="data/data_periphery.js?v=70"></script>
+<script src="data/data_labs.js?v=70"></script>
+<script src="data/data_schedules.js?v=70"></script>
+<script src="data/data_units.js?v=70"></script>
+<script src="data/data_postings.js?v=70"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=69"></script>
-<script src="js/guides.js?v=69"></script>
-<script src="js/pond.js?v=69"></script>
+<script src="js/roster.js?v=70"></script>
+<script src="js/guides.js?v=70"></script>
+<script src="js/pond.js?v=70"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -816,7 +816,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v73";
+  const APP_BUILD = "2026-12-08-v74";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -2215,6 +2215,7 @@ function closeLightbox() {
     }
 
     const blockHtml = (typeof burariBlockSectionHtml === 'function') ? burariBlockSectionHtml(sno, dateStr) : '';
+    const shiftTimeline = (typeof shiftDutyTimelineHtml === 'function') ? shiftDutyTimelineHtml(sno, dateStr) : '';
 
     const fullName = me ? me.name : internNameFor(sno);
     const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
@@ -2232,9 +2233,12 @@ function closeLightbox() {
           </div>
         </div>
         ${nowHtml}
+        ${shiftTimeline}
         ${blockHtml}
         <button class="my-duty-search" onclick="openMyFullRoster()">🔍 Open my full roster in Search</button>
       </div>`;
+    // open the list on today rather than the top of the fortnight
+    if (typeof scrollDutyBoxesIntoView === 'function') scrollDutyBoxesIntoView(box, dateStr);
   }
 
   // Everything the Search tab does, for the linked intern, without retyping

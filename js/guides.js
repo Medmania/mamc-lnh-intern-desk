@@ -300,6 +300,9 @@ function openAdminModal() {
   document.getElementById("guideDeptFormSelect").value = "All Departments";
   document.getElementById("guideCategorySelect").value = "Referral";
   document.getElementById("currentFileHint").style.display = "none";
+  const fileInput = document.getElementById("guideFileInput");
+  if (fileInput) fileInput.multiple = true;
+  renderGuideFilePreview();
   document.getElementById("adminGuideModal")?.classList.remove("hidden");
 }
 
@@ -327,6 +330,9 @@ function openEditGuide(id) {
   }
 
   document.getElementById("guideFileInput").value = "";
+  const fi = document.getElementById("guideFileInput");
+  if (fi) fi.multiple = false;   // editing replaces one file
+  renderGuideFilePreview();
   document.getElementById("adminGuideModal")?.classList.remove("hidden");
 }
 
@@ -341,58 +347,117 @@ function closeAdminModal() {
 async function submitGuideUpload(e) {
   e.preventDefault();
   const btn = document.getElementById("uploadSubmitBtn");
-  btn.textContent = "Saving...";
-  btn.disabled = true;
-
   const fileInput = document.getElementById("guideFileInput");
-  let imageBytes = "", fileName = "", mimeType = "";
-
-  if (fileInput.files.length > 0) {
-    const file = fileInput.files[0];
-    fileName = file.name;
-    mimeType = file.type;
-    imageBytes = await new Promise((res) => {
-      const reader = new FileReader();
-      reader.onload = (evt) => res(evt.target.result);
-      reader.readAsDataURL(file);
-    });
-  }
-
   const isEdit = !!document.getElementById("editingGuideId").value;
-  const payload = {
+  const files = Array.from(fileInput.files || []);
+
+  // Editing touches one existing entry, so it only ever takes one file.
+  const queue = isEdit ? files.slice(0, 1) : files;
+  const baseTitle = document.getElementById("guideTitleInput").value.trim();
+  if (!queue.length && !baseTitle) return;
+
+  const readAsDataUrl = (file) => new Promise((res) => {
+    const reader = new FileReader();
+    reader.onload = (evt) => res(evt.target.result);
+    reader.readAsDataURL(file);
+  });
+
+  const shared = {
     action: isEdit ? "update" : "upload",
     pin: document.getElementById("adminPinInput").value,
-    title: document.getElementById("guideTitleInput").value,
     dept: document.getElementById("guideDeptFormSelect").value,
     category: document.getElementById("guideCategorySelect").value,
-    templateText: document.getElementById("guideTemplateInput").value,
-    imageBytes, fileName, mimeType
+    templateText: document.getElementById("guideTemplateInput").value
   };
+  if (isEdit) shared.id = document.getElementById("editingGuideId").value;
 
-  if (isEdit) {
-    payload.id = document.getElementById("editingGuideId").value;
-  }
+  // One POST per file. Nothing on the Apps Script side changes: each call is
+  // the same single-document upload it has always been.
+  const entries = queue.length
+    ? queue.map((file, i) => ({
+        ...shared,
+        // several files under one title would collide, so number them
+        title: queue.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle,
+        fileName: file.name,
+        mimeType: file.type,
+        file
+      }))
+    : [{ ...shared, title: baseTitle, fileName: "", mimeType: "", file: null }];
+
+  btn.disabled = true;
+  const original = isEdit ? "Save Changes" : "Publish Live";
+  const failures = [];
+  let done = 0;
 
   try {
-    const res = await fetch(APPS_SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify(payload)
-    });
-    const result = await res.json();
-    if (result.status === "success") {
-      alert(isEdit ? "Guide updated successfully!" : "Guide published!");
-      closeAdminModal();
-      document.getElementById("guideUploadForm").reset();
-      fetchClinicalGuides();
-    } else {
-      alert("Error: " + result.message);
+    for (const entry of entries) {
+      btn.textContent = entries.length > 1
+        ? `Uploading ${done + 1} of ${entries.length}...`
+        : "Saving...";
+      try {
+        const imageBytes = entry.file ? await readAsDataUrl(entry.file) : "";
+        const payload = {
+          ...shared,
+          title: entry.title,
+          imageBytes,
+          fileName: entry.fileName,
+          mimeType: entry.mimeType
+        };
+        const res = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+        const result = await res.json();
+        if (result.status !== "success") failures.push(`${entry.title}: ${result.message || "rejected"}`);
+      } catch (err) {
+        failures.push(`${entry.title}: ${err.message || "network error"}`);
+      }
+      done++;
     }
-  } catch (err) {
-    alert("Network error");
   } finally {
-    btn.textContent = isEdit ? "Save Changes" : "Publish Live";
+    btn.textContent = original;
     btn.disabled = false;
   }
+
+  if (!failures.length) {
+    alert(entries.length > 1
+      ? `${entries.length} guides published.`
+      : (isEdit ? "Guide updated successfully!" : "Guide published!"));
+    closeAdminModal();
+    document.getElementById("guideUploadForm").reset();
+    renderGuideFilePreview();
+    fetchClinicalGuides();
+  } else {
+    const ok = entries.length - failures.length;
+    alert(`${ok} of ${entries.length} saved.\n\nNot saved:\n` + failures.join("\n"));
+    if (ok > 0) {
+      closeAdminModal();
+      document.getElementById("guideUploadForm").reset();
+      renderGuideFilePreview();
+      fetchClinicalGuides();
+    }
+  }
+}
+
+/**
+ * Lists the files picked, so it is obvious how many entries will be created.
+ */
+function guideEsc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function renderGuideFilePreview() {
+  const box = document.getElementById("guideFilesPreview");
+  const input = document.getElementById("guideFileInput");
+  if (!box || !input) return;
+  const files = Array.from(input.files || []);
+  if (!files.length) { box.innerHTML = ""; return; }
+  const rows = files.map((f, i) => {
+    const kb = f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(f.size / 1024)) + " KB";
+    return `<div class="guide-file-row"><span class="gfr-n">${i + 1}</span><span class="gfr-name">${guideEsc(f.name)}</span><span class="gfr-size">${kb}</span></div>`;
+  }).join("");
+  box.innerHTML = rows + (files.length > 1
+    ? `<div style="font-size:11px;color:var(--text-muted);font-weight:700;margin-top:2px">${files.length} entries will be created, titled with (1), (2)… after the title above.</div>`
+    : "");
 }
 
 /**

@@ -861,3 +861,11 @@ mark.faq-highlight { background: rgba(56, 189, 248, 0.35); color: inherit; paddi
 .unit-body .unit-days { margin-top: 8px; }
 .unit-body .unit-loc { margin-top: 8px; font-size: 11.5px; color: var(--text-muted); background: var(--box-bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
 .unit-item.is-sunday > summary { background: rgba(2,132,199,0.08); }
+
+/* Guides: the files chosen for upload, before publishing */
+.guide-files-preview { margin-top: 7px; display: flex; flex-direction: column; gap: 4px; }
+.guide-files-preview:empty { display: none; }
+.guide-file-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; color: var(--text); background: var(--box-bg); border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; }
+.guide-file-row .gfr-n { flex-shrink: 0; font-size: 10px; font-weight: 800; color: #fff; background: var(--primary); border-radius: 999px; padding: 0 6px; }
+.guide-file-row .gfr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guide-file-row .gfr-size { flex-shrink: 0; color: var(--text-muted); font-weight: 600; }

@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=67">
+  <link rel="stylesheet" href="css/styles.css?v=68">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -783,8 +783,9 @@
       </div>
       <textarea id="guideTemplateInput" placeholder="Optional raw text template..." style="width:100%;height:75px;padding:10px;border-radius:12px;border:1.5px solid var(--border);font-family:inherit;font-size:13px;background:var(--input-bg);color:var(--text);box-sizing:border-box"></textarea>
       <div>
-        <label style="font-size:12px;margin-bottom:4px">File / Photo (Optional):</label>
-        <input type="file" id="guideFileInput" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx">
+        <label style="font-size:12px;margin-bottom:4px">File / Photo — pick several at once if you like:</label>
+        <input type="file" id="guideFileInput" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" multiple onchange="renderGuideFilePreview()">
+        <div id="guideFilesPreview" class="guide-files-preview"></div>
         <p id="currentFileHint" style="font-size:12px;color:var(--text-muted);margin:6px 0 0 0;display:none"></p>
       </div>
       <button type="submit" id="uploadSubmitBtn" style="padding:12px;border:none;background:var(--primary-gradient);color:white;font-weight:800;border-radius:12px;cursor:pointer">Publish Live</button>
@@ -793,19 +794,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=67"></script>
-<script src="data/data_burari.js?v=67"></script>
-<script src="data/data_burari_c.js?v=67"></script>
-<script src="data/data_periphery.js?v=67"></script>
-<script src="data/data_labs.js?v=67"></script>
-<script src="data/data_schedules.js?v=67"></script>
-<script src="data/data_units.js?v=67"></script>
-<script src="data/data_postings.js?v=67"></script>
+<script src="data/data_interns.js?v=68"></script>
+<script src="data/data_burari.js?v=68"></script>
+<script src="data/data_burari_c.js?v=68"></script>
+<script src="data/data_periphery.js?v=68"></script>
+<script src="data/data_labs.js?v=68"></script>
+<script src="data/data_schedules.js?v=68"></script>
+<script src="data/data_units.js?v=68"></script>
+<script src="data/data_postings.js?v=68"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=67"></script>
-<script src="js/guides.js?v=67"></script>
-<script src="js/pond.js?v=67"></script>
+<script src="js/roster.js?v=68"></script>
+<script src="js/guides.js?v=68"></script>
+<script src="js/pond.js?v=68"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -815,7 +816,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v71";
+  const APP_BUILD = "2026-12-08-v72";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {

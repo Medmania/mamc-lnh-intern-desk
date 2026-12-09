@@ -89,11 +89,75 @@ async function fetchClinicalGuides() {
     const data = await res.json();
     if (data.status === "success") {
       clinicalGuidesData = data.guides || [];
+      await mergeMultiPageGuides();
       renderClinicalGuides();
     }
   } catch (err) {
     if (container) container.innerHTML = `<p style="color:var(--text-muted);font-size:13px">Failed to load guides.</p>`;
   }
+}
+
+/**
+ * Multi-page guides live in Firestore, not the Apps Script: that script stores
+ * one Drive file per guide and has no notion of pages, so a four-photo document
+ * cannot be expressed there. These are folded into the same list so the grid,
+ * filters and search treat them like any other guide.
+ */
+async function mergeMultiPageGuides() {
+  try {
+    const snap = await db.collection('guidePages').orderBy('createdAt', 'desc').limit(60).get();
+    const extra = [];
+    for (const doc of snap.docs) {
+      const d = doc.data();
+      const pages = Array.isArray(d.pages) ? [...d.pages] : [];
+      if (d.hasOverflowPages) {
+        const sub = await doc.ref.collection('pages').orderBy('index', 'asc').get();
+        sub.forEach(p => pages.push(p.data().dataUrl));
+      }
+      if (!pages.length) continue;
+      extra.push({
+        id: 'fg_' + doc.id,
+        title: d.title || 'Untitled',
+        dept: d.dept || 'All Departments',
+        category: d.category || 'Others',
+        templateText: d.templateText || '',
+        imageUrl: pages[0],
+        fileUrl: '',
+        fileName: `${pages.length} pages`,
+        isImage: true,
+        isMultiPage: true,
+        pageCount: pages.length,
+        _pages: pages,
+        date: d.createdAt && d.createdAt.toDate ? d.createdAt.toDate().toLocaleDateString('en-GB') : ''
+      });
+    }
+    clinicalGuidesData = clinicalGuidesData.concat(extra);
+  } catch (e) {
+    // No guidePages collection yet, or rules not published — carry on with the
+    // Apps Script guides alone rather than emptying the tab.
+    console.warn('Multi-page guides unavailable:', e.message);
+  }
+}
+
+/**
+ * Opens a multi-page guide in the gallery viewer the roster uploads already use.
+ */
+function openGuideGallery(id) {
+  const g = clinicalGuidesData.find(x => String(x.id) === String(id));
+  if (!g || !g._pages || !g._pages.length) return;
+  const title = document.getElementById('menuGalleryTitle');
+  if (title) title.textContent = `📄 ${g.title} (${g._pages.length} Page${g._pages.length > 1 ? 's' : ''})`;
+  const container = document.getElementById('menuGalleryContent');
+  if (!container) return;
+  container.innerHTML = g._pages.map((src, i) => `
+    <div style="width:100%;flex-shrink:0;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.25);background:#0f172a">
+      <img src="${src}" onclick="openLightbox('${src}')" style="width:100%;height:auto;display:block;cursor:zoom-in">
+      <div style="padding:8px 12px;background:rgba(0,0,0,0.75);color:white;font-size:12px;font-weight:700;display:flex;justify-content:space-between">
+        <span>Page ${i + 1} of ${g._pages.length}</span>
+        <span style="color:#38bdf8;cursor:pointer" onclick="openLightbox('${src}')">🔍 Tap image to Zoom</span>
+      </div>
+    </div>`).join('');
+  document.getElementById('menuGalleryModal')?.classList.remove('hidden');
 }
 
 /**
@@ -246,12 +310,13 @@ function createGuideCardHtml(g, isPinned = false) {
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
       ${g.templateText ? `<button onclick="copyTemplateText('${encodeURIComponent(g.templateText)}',this)" style="flex:1;min-width:85px;padding:7px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:800;font-size:11px;border-radius:8px;cursor:pointer">📋 Copy Text</button>` : ''}
       
-      ${isImage && g.imageUrl ? `<button onclick="openLightbox('${g.imageUrl}')" style="flex:1;min-width:85px;padding:7px;border:1px solid var(--border);background:var(--card);color:var(--primary);font-weight:800;font-size:11px;border-radius:8px;cursor:pointer">🔍 View Photo</button>` : ''}
+      ${g.isMultiPage ? `<button onclick="openGuideGallery('${safeId}')" style="flex:1;min-width:85px;padding:7px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:800;font-size:11.5px;border-radius:8px;cursor:pointer">📄 ${g.pageCount} Pages</button>` : ''}
+      ${!g.isMultiPage && isImage && g.imageUrl ? `<button onclick="openLightbox('${g.imageUrl}')" style="flex:1;min-width:85px;padding:7px;border:1px solid var(--border);background:var(--card);color:var(--primary);font-weight:800;font-size:11px;border-radius:8px;cursor:pointer">🔍 View Photo</button>` : ''}
       
       ${!isImage && fileLink ? `<a href="${fileLink}" target="_blank" style="flex:1;min-width:85px;padding:7px;border:1px solid var(--border);background:var(--card);color:var(--primary);font-weight:800;font-size:11px;border-radius:8px;cursor:pointer;text-align:center;text-decoration:none">⬇️ Download</a>` : ''}
       
       ${window.isAdmin ? `
-        <button onclick="openEditGuide('${safeId}')" style="padding:7px 9px;border:1px solid var(--border);background:var(--box-bg);color:var(--text);font-weight:800;font-size:11px;border-radius:8px;cursor:pointer" title="Edit Document">✏️ Edit</button>
+        ${!g.isMultiPage ? `<button onclick="openEditGuide('${safeId}')" style="padding:7px 9px;border:1px solid var(--border);background:var(--box-bg);color:var(--text);font-weight:800;font-size:11px;border-radius:8px;cursor:pointer" title="Edit Document">✏️ Edit</button>` : ''}
         <button onclick="promptDeleteGuide('${safeId}')" style="padding:7px 9px;border:none;background:rgba(239,68,68,0.15);color:#ef4444;font-weight:800;font-size:11px;border-radius:8px;cursor:pointer" title="Delete Document">🗑️</button>
       ` : ''}
     </div>
@@ -356,6 +421,13 @@ async function submitGuideUpload(e) {
   const baseTitle = document.getElementById("guideTitleInput").value.trim();
   if (!queue.length && !baseTitle) return;
 
+  // Several files make ONE document with pages, stored in Firestore. The Apps
+  // Script has no concept of pages, so this is the only way to do it without
+  // changing the backend.
+  if (!isEdit && files.length > 1) {
+    return await submitMultiPageGuide(files, baseTitle);
+  }
+
   const readAsDataUrl = (file) => new Promise((res) => {
     const reader = new FileReader();
     reader.onload = (evt) => res(evt.target.result);
@@ -437,6 +509,71 @@ async function submitGuideUpload(e) {
 }
 
 /**
+ * Saves several photos as one guide with pages, in Firestore.
+ * Mirrors the roster upload: pages inline up to ~750 KB, the rest in a
+ * subcollection, because a Firestore document cannot exceed 1 MiB.
+ */
+async function submitMultiPageGuide(files, baseTitle) {
+  const btn = document.getElementById("uploadSubmitBtn");
+  const original = btn.textContent;
+  btn.disabled = true;
+  try {
+    const processed = [];
+    for (let i = 0; i < files.length; i++) {
+      btn.textContent = `Compressing ${i + 1} of ${files.length}...`;
+      const f = files[i];
+      const isPdf = f.type.includes("pdf");
+      const dataUrl = isPdf ? await readFileAsBase64(f) : await compressImage(f, 1200, 0.72);
+      if (dataUrl.length > 900000) {
+        throw new Error(`"${f.name}" is too large (${Math.round(dataUrl.length / 1024)} KB). Try a smaller photo.`);
+      }
+      processed.push(dataUrl);
+    }
+
+    const inlinePages = [];
+    const overflowPages = [];
+    let bytes = 0;
+    processed.forEach(url => {
+      if (bytes + url.length <= 750000) { inlinePages.push(url); bytes += url.length; }
+      else overflowPages.push(url);
+    });
+
+    btn.textContent = "Saving...";
+    const docRef = await db.collection('guidePages').add({
+      title: baseTitle,
+      dept: document.getElementById("guideDeptFormSelect").value,
+      category: document.getElementById("guideCategorySelect").value,
+      templateText: document.getElementById("guideTemplateInput").value,
+      pages: inlinePages,
+      totalPages: processed.length,
+      hasOverflowPages: overflowPages.length > 0,
+      uploadedBy: currentUser ? (currentUser.displayName || currentUser.email) : '',
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    if (overflowPages.length) {
+      const batch = db.batch();
+      overflowPages.forEach((url, idx) => {
+        const ref = docRef.collection('pages').doc(String(inlinePages.length + idx));
+        batch.set(ref, { index: inlinePages.length + idx, dataUrl: url });
+      });
+      await batch.commit();
+    }
+
+    alert(`"${baseTitle}" published with ${processed.length} pages.`);
+    closeAdminModal();
+    document.getElementById("guideUploadForm").reset();
+    renderGuideFilePreview();
+    fetchClinicalGuides();
+  } catch (e) {
+    alert('Upload error: ' + e.message);
+  } finally {
+    btn.textContent = original;
+    btn.disabled = false;
+  }
+}
+
+/**
  * Lists the files picked, so it is obvious how many entries will be created.
  */
 function guideEsc(v) {
@@ -456,7 +593,7 @@ function renderGuideFilePreview() {
     return `<div class="guide-file-row"><span class="gfr-n">${i + 1}</span><span class="gfr-name">${guideEsc(f.name)}</span><span class="gfr-size">${kb}</span></div>`;
   }).join("");
   box.innerHTML = rows + (files.length > 1
-    ? `<div style="font-size:11px;color:var(--text-muted);font-weight:700;margin-top:2px">${files.length} entries will be created, titled with (1), (2)… after the title above.</div>`
+    ? `<div style="font-size:11px;color:var(--text-muted);font-weight:700;margin-top:2px">These ${files.length} will be saved as ONE document with ${files.length} pages.</div>`
     : "");
 }
 
@@ -464,6 +601,19 @@ function renderGuideFilePreview() {
  * Admin Document Deletion Handler
  */
 async function promptDeleteGuide(id) {
+  // Multi-page guides live in Firestore, not the Apps Script, so the PIN flow
+  // and the delete endpoint do not apply to them.
+  if (String(id).startsWith('fg_')) {
+    if (!confirm('Delete this document? Its pages go with it.')) return;
+    try {
+      await db.collection('guidePages').doc(String(id).slice(3)).delete();
+      alert('Deleted.');
+      fetchClinicalGuides();
+    } catch (e) {
+      alert('Delete failed: ' + e.message);
+    }
+    return;
+  }
   const pin = prompt("Enter Admin PIN to delete:");
   if (!pin) return;
   try {

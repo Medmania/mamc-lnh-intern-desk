@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=70">
+  <link rel="stylesheet" href="css/styles.css?v=71">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -356,6 +356,7 @@
         <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
           <span id="themeIcon">🌙</span> <span>Theme</span>
         </button>
+        <a class="wa-btn hidden" id="waBtn" target="_blank" rel="noopener" title="Message the admin on WhatsApp">💬 Contact</a>
       </div>
     </div>
     <!-- the linked intern's name, top-right, so the app feels like theirs -->
@@ -365,6 +366,14 @@
     </div>
     <h1>MAMC-LNH Intern Portal</h1>
     <p class="subtitle">Roster • Labs • Hospital Directory</p>
+  </div>
+
+  <div id="linkPrompt" class="link-prompt hidden">
+    <div class="link-prompt-text">
+      <strong>You're logged in, but your account isn't linked yet.</strong>
+      <span id="linkPromptAsk">Ask the admin</span> to add your S.No — then My Duty, your unit roster and your co-interns appear here.
+    </div>
+    <button class="link-prompt-close" onclick="dismissLinkPrompt()" title="Dismiss">×</button>
   </div>
 
   <div class="tabs">
@@ -794,19 +803,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=70"></script>
-<script src="data/data_burari.js?v=70"></script>
-<script src="data/data_burari_c.js?v=70"></script>
-<script src="data/data_periphery.js?v=70"></script>
-<script src="data/data_labs.js?v=70"></script>
-<script src="data/data_schedules.js?v=70"></script>
-<script src="data/data_units.js?v=70"></script>
-<script src="data/data_postings.js?v=70"></script>
+<script src="data/data_interns.js?v=71"></script>
+<script src="data/data_burari.js?v=71"></script>
+<script src="data/data_burari_c.js?v=71"></script>
+<script src="data/data_periphery.js?v=71"></script>
+<script src="data/data_labs.js?v=71"></script>
+<script src="data/data_schedules.js?v=71"></script>
+<script src="data/data_units.js?v=71"></script>
+<script src="data/data_postings.js?v=71"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=70"></script>
-<script src="js/guides.js?v=70"></script>
-<script src="js/pond.js?v=70"></script>
+<script src="js/roster.js?v=71"></script>
+<script src="js/guides.js?v=71"></script>
+<script src="js/pond.js?v=71"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -816,7 +825,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v74";
+  const APP_BUILD = "2026-12-08-v75";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -1538,6 +1547,10 @@ function closeLightbox() {
   let isAdmin = false;
   const ADMIN_EMAILS = ["ankitgarg8558@gmail.com", "dr.ankitraj8558@gmail.com"];
 
+  // WhatsApp contact for the admin. Digits only, with the country code and no
+  // plus sign — e.g. "919876543210". Left empty, the buttons stay hidden.
+  const ADMIN_WHATSAPP = "";
+
   // Keep the session across reloads, tab closes and browser restarts until the
   // user presses Logout. The web SDK already defaults to local persistence;
   // setting it explicitly makes that a guarantee rather than an inherited
@@ -1705,6 +1718,7 @@ function closeLightbox() {
 
     renderUserHistory();
     updateMyDutyTab();
+    setupWhatsApp();
     if (!document.getElementById('guides-tab').classList.contains('hidden')) renderClinicalGuides();
     initPushNotifications();
     initFoodContactsListener();
@@ -2128,6 +2142,40 @@ function closeLightbox() {
     btn.style.display = linked ? '' : 'none';
     renderHeaderNamePlate(linked ? currentUserSno : null);
     if (!linked) document.getElementById('myduty-tab')?.classList.add('hidden');
+    updateLinkPrompt(linked);
+  }
+
+  // A newly signed-in intern sees nothing until an S.No is attached, and has no
+  // way of knowing why. This says so, once, until dismissed.
+  function updateLinkPrompt(linked) {
+    const box = document.getElementById('linkPrompt');
+    if (!box) return;
+    const dismissed = localStorage.getItem('mamc_link_prompt_dismissed') === '1';
+    const show = !!currentUser && !linked && !dismissed;
+    box.classList.toggle('hidden', !show);
+  }
+
+  function setupWhatsApp() {
+    const btn = document.getElementById('waBtn');
+    const ask = document.getElementById('linkPromptAsk');
+    if (!ADMIN_WHATSAPP) {
+      if (btn) btn.classList.add('hidden');
+      return;
+    }
+    const url = 'https://wa.me/' + ADMIN_WHATSAPP +
+      '?text=' + encodeURIComponent("Hi, I need my S.No linked on the MAMC Intern Portal. My login email is: ");
+    if (btn) {
+      btn.href = url;
+      btn.classList.remove('hidden');
+    }
+    if (ask) {
+      ask.innerHTML = '<a href="' + url + '" target="_blank" rel="noopener" style="color:#b45309;font-weight:800;text-decoration:underline">Message the admin on WhatsApp</a>';
+    }
+  }
+
+  function dismissLinkPrompt() {
+    localStorage.setItem('mamc_link_prompt_dismissed', '1');
+    document.getElementById('linkPrompt')?.classList.add('hidden');
   }
 
   function renderHeaderNamePlate(sno) {

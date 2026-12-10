@@ -9,9 +9,14 @@
   <meta http-equiv="Expires" content="0">
   
   <link rel="manifest" href="./manifest.json">
+  <!-- iOS home-screen: Safari ignores the manifest for these -->
+  <link rel="apple-touch-icon" href="./logo-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=74">
+  <link rel="stylesheet" href="css/styles.css?v=75">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -806,19 +811,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=74"></script>
-<script src="data/data_burari.js?v=74"></script>
-<script src="data/data_burari_c.js?v=74"></script>
-<script src="data/data_periphery.js?v=74"></script>
-<script src="data/data_labs.js?v=74"></script>
-<script src="data/data_schedules.js?v=74"></script>
-<script src="data/data_units.js?v=74"></script>
-<script src="data/data_postings.js?v=74"></script>
+<script src="data/data_interns.js?v=75"></script>
+<script src="data/data_burari.js?v=75"></script>
+<script src="data/data_burari_c.js?v=75"></script>
+<script src="data/data_periphery.js?v=75"></script>
+<script src="data/data_labs.js?v=75"></script>
+<script src="data/data_schedules.js?v=75"></script>
+<script src="data/data_units.js?v=75"></script>
+<script src="data/data_postings.js?v=75"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=74"></script>
-<script src="js/guides.js?v=74"></script>
-<script src="js/pond.js?v=74"></script>
+<script src="js/roster.js?v=75"></script>
+<script src="js/guides.js?v=75"></script>
+<script src="js/pond.js?v=75"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -828,7 +833,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-08-v78";
+  const APP_BUILD = "2026-12-10-v79";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {

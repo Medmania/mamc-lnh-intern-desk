@@ -281,43 +281,48 @@ function createGuideCardHtml(g, isPinned = false) {
   const deptText = g.dept || "All Departments";
   const categoryBadge = getCategoryBadgeHtml(g.category);
 
+  // One shared button style: these cards are read in a long list, so the
+  // controls should not out-weigh the document they belong to.
+  const btn = 'flex:1;min-width:74px;padding:5px 4px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:800;font-size:10.5px;border-radius:7px;cursor:pointer';
+  const iconBtn = 'padding:5px 7px;border:1px solid var(--border);background:var(--box-bg);color:var(--text);font-weight:800;font-size:10.5px;border-radius:7px;cursor:pointer';
+
   return `
-  <div id="${cardDomId}" class="result-card" style="padding:14px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow-sm);border:1.5px solid var(--border);position:relative">
+  <div id="${cardDomId}" class="result-card guide-card" style="padding:10px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow-sm);border:1.5px solid var(--border);position:relative">
     <div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
-        <span class="badge badge-sub" style="font-size:11px;font-weight:700">🏥 ${deptText}</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px">
+        <span class="badge badge-sub" style="font-size:10px;font-weight:700">🏥 ${deptText}</span>
         ${categoryBadge}
       </div>
 
-      <h4 style="margin:0 0 8px 0;font-size:14.5px;font-weight:800;color:var(--text);line-height:1.35">${g.title}</h4>
-      
+      <h4 style="margin:0 0 6px 0;font-size:13px;font-weight:800;color:var(--text);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${g.title}</h4>
+
       ${isImage && g.imageUrl ? `
-        <div style="border-radius:10px;overflow:hidden;height:120px;margin-bottom:10px;background:var(--box-bg);cursor:pointer;border:1px solid var(--border)" onclick="openLightbox('${g.imageUrl}')">
+        <div style="border-radius:8px;overflow:hidden;height:74px;margin-bottom:6px;background:var(--box-bg);cursor:pointer;border:1px solid var(--border)" onclick="openLightbox('${g.imageUrl}')">
           <img src="${g.imageUrl}" style="width:100%;height:100%;object-fit:cover" loading="lazy" alt="${g.title}">
         </div>
       ` : fileLink ? `
-        <div style="padding:10px;background:var(--box-bg);border-radius:10px;margin-bottom:10px;border:1px dashed var(--border);text-align:center">
-          <div style="font-size:24px;margin-bottom:2px">📄</div>
-          <div style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.fileName || "Document File"}</div>
+        <div style="padding:7px;background:var(--box-bg);border-radius:8px;margin-bottom:6px;border:1px dashed var(--border);text-align:center">
+          <div style="font-size:17px;margin-bottom:1px">📄</div>
+          <div style="font-size:10.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.fileName || "Document File"}</div>
         </div>
       ` : ''}
 
       ${g.templateText ? `
-        <div style="background:var(--box-bg);padding:8px 10px;border-radius:8px;font-size:11.5px;color:var(--text);border:1px dashed var(--border);max-height:65px;overflow-y:auto;white-space:pre-wrap;margin-bottom:10px;font-family:monospace;line-height:1.3">${g.templateText}</div>
+        <div style="background:var(--box-bg);padding:6px 8px;border-radius:7px;font-size:10.5px;color:var(--text);border:1px dashed var(--border);max-height:44px;overflow-y:auto;white-space:pre-wrap;line-height:1.4">${g.templateText}</div>
       ` : ''}
     </div>
 
-    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-      ${g.templateText ? `<button onclick="copyTemplateText('${encodeURIComponent(g.templateText)}',this)" style="flex:1;min-width:85px;padding:7px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:800;font-size:11px;border-radius:8px;cursor:pointer">📋 Copy Text</button>` : ''}
-      
-      ${g.isMultiPage ? `<button onclick="openGuideGallery('${safeId}')" style="flex:1;min-width:85px;padding:7px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:800;font-size:11.5px;border-radius:8px;cursor:pointer">📄 ${g.pageCount} Pages</button>` : ''}
-      ${!g.isMultiPage && isImage && g.imageUrl ? `<button onclick="openLightbox('${g.imageUrl}')" style="flex:1;min-width:85px;padding:7px;border:1px solid var(--border);background:var(--card);color:var(--primary);font-weight:800;font-size:11px;border-radius:8px;cursor:pointer">🔍 View Photo</button>` : ''}
-      
-      ${!isImage && fileLink ? `<a href="${fileLink}" target="_blank" style="flex:1;min-width:85px;padding:7px;border:1px solid var(--border);background:var(--card);color:var(--primary);font-weight:800;font-size:11px;border-radius:8px;cursor:pointer;text-align:center;text-decoration:none">⬇️ Download</a>` : ''}
-      
+    <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap">
+      ${g.templateText ? `<button onclick="copyTemplateText('${encodeURIComponent(g.templateText)}',this)" style="${btn}">📋 Copy</button>` : ''}
+
+      ${g.isMultiPage ? `<button onclick="openGuideGallery('${safeId}')" style="${btn}">📄 ${g.pageCount} Pages</button>` : ''}
+      ${!g.isMultiPage && isImage && g.imageUrl ? `<button onclick="openLightbox('${g.imageUrl}')" style="${btn}">🔍 View Photo</button>` : ''}
+
+      ${!isImage && fileLink ? `<a href="${fileLink}" target="_blank" style="flex:1;min-width:74px;padding:5px 4px;border:1px solid var(--border);background:var(--card);color:var(--primary);font-weight:800;font-size:10.5px;border-radius:7px;cursor:pointer;text-align:center;text-decoration:none">📄 Open File</a>` : ''}
+
       ${window.isAdmin ? `
-        ${!g.isMultiPage ? `<button onclick="openEditGuide('${safeId}')" style="padding:7px 9px;border:1px solid var(--border);background:var(--box-bg);color:var(--text);font-weight:800;font-size:11px;border-radius:8px;cursor:pointer" title="Edit Document">✏️ Edit</button>` : ''}
-        <button onclick="promptDeleteGuide('${safeId}')" style="padding:7px 9px;border:none;background:rgba(239,68,68,0.15);color:#ef4444;font-weight:800;font-size:11px;border-radius:8px;cursor:pointer" title="Delete Document">🗑️</button>
+        ${!g.isMultiPage ? `<button onclick="openEditGuide('${safeId}')" style="${iconBtn}" title="Edit Document">✏️</button>` : ''}
+        <button onclick="promptDeleteGuide('${safeId}')" style="${iconBtn};border:none;background:rgba(239,68,68,0.15);color:#ef4444" title="Delete Document">🗑️</button>
       ` : ''}
     </div>
   </div>`;

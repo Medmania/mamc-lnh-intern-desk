@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=75">
+  <link rel="stylesheet" href="css/styles.css?v=76">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -638,19 +638,19 @@
     </div>
 
     <!-- PINNED / CRITICAL SECTION -->
-    <div id="pinnedGuidesSection" style="margin-bottom:20px;display:none">
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px">
-        <span style="font-size:16px">📌</span>
-        <h4 style="margin:0;font-size:14.5px;font-weight:800;color:var(--text)">Pinned / Critical Documents</h4>
+    <div id="pinnedGuidesSection" style="margin-bottom:12px;display:none">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:7px">
+        <span style="font-size:14px">📌</span>
+        <h4 style="margin:0;font-size:13px;font-weight:800;color:var(--text)">Pinned / Critical Documents</h4>
       </div>
-      <div id="pinnedGuidesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px"></div>
-      <hr style="border:none;border-top:1px dashed var(--border);margin:20px 0 16px 0">
+      <div id="pinnedGuidesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px"></div>
+      <hr style="border:none;border-top:1px dashed var(--border);margin:12px 0 10px 0">
     </div>
 
     <!-- MAIN DOCUMENTS GRID -->
     <div>
-      <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;letter-spacing:0.5px">📁 All Documents</div>
-      <div id="guidesResultsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px">
+      <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:7px;letter-spacing:0.5px">📁 All Documents</div>
+      <div id="guidesResultsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px">
         <p style="color:var(--text-muted);font-size:13px">Loading documentation formats...</p>
       </div>
     </div>
@@ -811,19 +811,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=75"></script>
-<script src="data/data_burari.js?v=75"></script>
-<script src="data/data_burari_c.js?v=75"></script>
-<script src="data/data_periphery.js?v=75"></script>
-<script src="data/data_labs.js?v=75"></script>
-<script src="data/data_schedules.js?v=75"></script>
-<script src="data/data_units.js?v=75"></script>
-<script src="data/data_postings.js?v=75"></script>
+<script src="data/data_interns.js?v=76"></script>
+<script src="data/data_burari.js?v=76"></script>
+<script src="data/data_burari_c.js?v=76"></script>
+<script src="data/data_periphery.js?v=76"></script>
+<script src="data/data_labs.js?v=76"></script>
+<script src="data/data_schedules.js?v=76"></script>
+<script src="data/data_units.js?v=76"></script>
+<script src="data/data_postings.js?v=76"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=75"></script>
-<script src="js/guides.js?v=75"></script>
-<script src="js/pond.js?v=75"></script>
+<script src="js/roster.js?v=76"></script>
+<script src="js/guides.js?v=76"></script>
+<script src="js/pond.js?v=76"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -833,7 +833,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-10-v79";
+  const APP_BUILD = "2026-12-12-v80";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {

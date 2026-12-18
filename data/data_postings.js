@@ -471,6 +471,26 @@ const unitPostings = [
   // ENT
   // ==========================================================
 
+  // ==========================================================
+  // ENT — B11 and B12, 19/12/2026 to 01/01/2027
+  //
+  // "LIST OF INTERNS POSTED IN ENT dept.", effective 19/12/26 to 1/1/27,
+  // signed 17/12/26. Three groups, Roman numerals on the sheet.
+  // Matches the rotation: B11 and B12 are in ENT for weeks 31-32.
+  // ==========================================================
+
+  { sno: 92, start: "2026-12-19", end: "2027-01-01", dept: "ENT", unit: "Unit 1" },
+  { sno: 93, start: "2026-12-19", end: "2027-01-01", dept: "ENT", unit: "Unit 1" },
+  { sno: 94, start: "2026-12-19", end: "2027-01-01", dept: "ENT", unit: "Unit 1" },
+  { sno: 224, start: "2026-12-19", end: "2027-01-01", dept: "ENT", unit: "Unit 1" },
+
+  { sno: 95, start: "2026-12-19", end: "2027-01-01", dept: "ENT", unit: "Unit 2" },
+  { sno: 223, start: "2026-12-19", end: "2027-01-01", dept: "ENT", unit: "Unit 2" },
+  { sno: 96, start: "2026-12-19", end: "2027-01-01", dept: "ENT", unit: "Unit 2" },
+
+  { sno: 97, start: "2026-12-19", end: "2027-01-01", dept: "ENT", unit: "Unit 3" },
+  { sno: 98, start: "2026-12-19", end: "2027-01-01", dept: "ENT", unit: "Unit 3" },
+  { sno: 99, start: "2026-12-19", end: "2027-01-01", dept: "ENT", unit: "Unit 3" },
   // ENT — 24/10/2026 to 06/11/2026
   // Unit 1
   { sno: 11, start: "2026-10-24", end: "2026-11-06", dept: "ENT", unit: "Unit 1" },

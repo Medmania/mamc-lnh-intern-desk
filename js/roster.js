@@ -306,6 +306,43 @@ function resolveRosterDept(deptId, deptName) {
 // Each person counts once: their winning posting for the date is resolved
 // first, so someone mid-transition between two departments appears only in
 // the unit they have actually moved to.
+// Only ObsGynae's posting rows carry an incharge. Every other department
+// already has the consultant in its schedule title ("Unit 2 (Dr. H.C. Taneja)"),
+// so read it from there instead of leaving the badge bare.
+const DEPT_TO_SCHEDULE = {
+  Medicine: 'medicine',
+  Surgery: 'surgery',
+  ENT: 'ent',
+  Ortho: 'ortho',
+  ObsGynae: 'gynae',
+  Paediatrics: 'peds_med',
+  Anaesthesia: 'anaesthesia'
+};
+
+function inchargeFromSchedule(dept, unit) {
+  if (!dept || !unit) return '';
+  const catId = DEPT_TO_SCHEDULE[dept];
+  if (!catId || typeof deptSchedules === 'undefined' || !Array.isArray(deptSchedules)) return '';
+  const cat = deptSchedules.find(c => c.id === catId);
+  if (!cat) return '';
+
+  for (let i = 0; i < cat.units.length; i++) {
+    const u = cat.units[i];
+    const key = unitKeyFromTitle(u.title) || unitKeyFromWard(u.location);
+    if (key !== unit) continue;
+
+    const plain = String(u.title).replace(/<[^>]*>/g, ' ');
+    const m = plain.match(/\(([^)]+)\)/);
+    if (!m) continue;
+
+    // Anaesthesia lists six consultants per unit; keep the badge short.
+    const names = m[1].split(',').map(x => x.trim()).filter(Boolean);
+    if (names.length > 1) return names[0] + ' +' + (names.length - 1);
+    return names[0];
+  }
+  return '';
+}
+
 function getUnitInterns(deptKey, unitLabel, dateStr) {
   if (!deptKey || !unitLabel || !dateStr) return [];
   const bySno = new Map();
@@ -332,7 +369,7 @@ function getUnitInterns(deptKey, unitLabel, dateStr) {
       const alt = postingsFor(sno, dateStr).some(x => x.dept === want);
       if (alt) return;                          // the rotation has a roster elsewhere
     }
-    out.push({ sno, name: internNameFor(sno), incharge: hit.incharge || '' });
+    out.push({ sno, name: internNameFor(sno), incharge: hit.incharge || inchargeFromSchedule(hit.dept, hit.unit) });
   });
   return out.sort((a, b) => a.sno - b.sno);
 }
@@ -347,7 +384,7 @@ function getCoInternsFor(sno, dateStr) {
   if (Array.isArray(me.co_snos) && me.co_snos.length) {
     return {
       unit: me.unit || null,
-      incharge: me.incharge || null,
+      incharge: me.incharge || inchargeFromSchedule(me.dept, me.unit) || null,
       names: me.co_snos.filter(x => Number(x) !== Number(sno)).map(internNameFor),
       source: 'data'
     };

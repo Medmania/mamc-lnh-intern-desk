@@ -37,15 +37,6 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // A signed-in user whose own profile has been linked to an intern record.
-    // Keeps roster photos out of the open while still letting the interns who
-    // actually need them read them.
-    function isLinkedIntern() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.internSno is int;
-    }
-
     // Admin identity comes from the signed ID token, which the client cannot
     // forge. The email must also be verified, so a password-based account
     // created with the admin address cannot be used before verification.
@@ -134,9 +125,10 @@ service cloud.firestore {
     // overflow pages into the subcollection, so the caps below match the
     // client's own budget rather than fighting it.
     match /rosterUploads/{docId} {
-      // Was public: anyone holding the project key could read all ten roster
-      // photo documents without signing in.
-      allow read: if isAdmin() || isLinkedIntern();
+      // Was public: anyone holding the project key could read the roster photos
+      // without signing in. Signed-in is enough — an account that has not been
+      // linked to a S.No still needs to know who is posted where.
+      allow read: if signedIn();
 
       allow create, update: if isAdmin()
         && docId.size() <= 200
@@ -166,7 +158,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
 
       match /pages/{pageId} {
-        allow read: if isAdmin() || isLinkedIntern();
+        allow read: if signedIn();
 
         allow create, update: if isAdmin()
           && request.resource.data.keys().hasAll(['index', 'dataUrl'])

@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=83">
+  <link rel="stylesheet" href="css/styles.css?v=84">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -814,19 +814,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=83"></script>
-<script src="data/data_burari.js?v=83"></script>
-<script src="data/data_burari_c.js?v=83"></script>
-<script src="data/data_periphery.js?v=83"></script>
-<script src="data/data_labs.js?v=83"></script>
-<script src="data/data_schedules.js?v=83"></script>
-<script src="data/data_units.js?v=83"></script>
-<script src="data/data_postings.js?v=83"></script>
+<script src="data/data_interns.js?v=84"></script>
+<script src="data/data_burari.js?v=84"></script>
+<script src="data/data_burari_c.js?v=84"></script>
+<script src="data/data_periphery.js?v=84"></script>
+<script src="data/data_labs.js?v=84"></script>
+<script src="data/data_schedules.js?v=84"></script>
+<script src="data/data_units.js?v=84"></script>
+<script src="data/data_postings.js?v=84"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=83"></script>
-<script src="js/guides.js?v=83"></script>
-<script src="js/pond.js?v=83"></script>
+<script src="js/roster.js?v=84"></script>
+<script src="js/guides.js?v=84"></script>
+<script src="js/pond.js?v=84"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -836,7 +836,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-19-v87";
+  const APP_BUILD = "2026-12-20-v88";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -1574,16 +1574,6 @@ function closeLightbox() {
   // is init code that can throw; if it did, a listener registered after it
   // would never attach and a signed-in user would look logged out until the
   // next reload.
-  // Returning from a redirect sign-in
-  auth.getRedirectResult().then(res => {
-    if (res && res.user) handleAuth(res.user);
-  }).catch(err => {
-    if (err && err.code && err.code !== 'auth/no-auth-event') {
-      setLoginError('Sign-in failed. Please try again.');
-      console.warn('Redirect result:', err);
-    }
-  });
-
   auth.onAuthStateChanged(user => {
     if (user) handleAuth(user);
     else {
@@ -1700,42 +1690,60 @@ function closeLightbox() {
   })();
 
   // AUTH
-  // Popups are blocked in every in-app browser (Instagram, WhatsApp, Facebook)
-  // and often on iOS Safari, so a popup-only sign-in locks those interns out
-  // entirely. Try a popup, fall back to a full redirect when it is blocked.
-  function isPopupHostile() {
+  // Firebase's own guidance is that signInWithRedirect does NOT work on Chrome
+  // M115+, Firefox 109+ or Safari 16.1+ unless the auth handler is served from
+  // the app's own origin (a custom domain, or a reverse proxy for /__/auth).
+  // This app is on github.io with authDomain medmania.firebaseapp.com, which is
+  // cross-origin, so redirect would fail silently after the user signed in.
+  // Popup is Firebase's recommended option for an app not hosted on Firebase —
+  // it is the path that actually works here.
+  function inAppBrowserName() {
     const ua = navigator.userAgent || '';
-    const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|WhatsApp|Twitter/i.test(ua);
-    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    return ios || inApp || standalone;
+    if (/Instagram/i.test(ua)) return 'Instagram';
+    if (/FBAN|FBAV|FB_IAB|FB4A/i.test(ua)) return 'Facebook';
+    if (/WhatsApp/i.test(ua)) return 'WhatsApp';
+    if (/LinkedInApp/i.test(ua)) return 'LinkedIn';
+    if (/Twitter/i.test(ua)) return 'Twitter';
+    if (/Line\//i.test(ua)) return 'Line';
+    return null;
   }
 
   function setLoginError(msg) {
     const box = document.getElementById('loginError');
     if (!box) return;
-    if (!msg) { box.classList.add('hidden'); box.textContent = ''; return; }
-    box.textContent = msg;
+    if (!msg) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    box.innerHTML = msg;
     box.classList.remove('hidden');
   }
 
+  // A blocked popup in an in-app browser cannot be worked around from inside the
+  // page. Send them to a real browser instead of failing quietly.
+  function showOpenInBrowserHelp(reason) {
+    const url = location.href;
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    let link = '';
+    if (isAndroid) {
+      const u = new URL(url);
+      const intent = 'intent://' + u.host + u.pathname + '#Intent;scheme=https;package=com.android.chrome;end';
+      link = ` <a href="${intent}" style="color:#fff;text-decoration:underline;font-weight:800">Open in Chrome</a>`;
+    }
+    setLoginError(
+      (reason ? reason + ' ' : '') +
+      'Open this page in Chrome or Safari, then sign in there.' + link
+    );
+  }
+
   function loginWithGoogle() {
+    const inApp = inAppBrowserName();
+    if (inApp) {
+      showOpenInBrowserHelp(`You are inside ${inApp}, which blocks Google sign-in.`);
+      return;
+    }
+
     const provider = new firebase.auth.GoogleAuthProvider();
     setLoginError('');
     const btn = document.getElementById('loginBtn');
     if (btn) btn.disabled = true;
-
-    const useRedirect = () => {
-      auth.signInWithRedirect(provider).catch(err => {
-        if (btn) btn.disabled = false;
-        setLoginError('Could not open Google sign-in. Open this page in Chrome or Safari, not inside an app.');
-        console.warn('Redirect sign-in failed:', err);
-      });
-    };
-
-    // A redirect is a full page load; on iOS and in-app browsers the popup is
-    // almost always refused, so do not even try.
-    if (isPopupHostile()) return useRedirect();
 
     auth.signInWithPopup(provider).then(res => {
       if (btn) btn.disabled = false;
@@ -1743,16 +1751,16 @@ function closeLightbox() {
     }).catch(err => {
       if (btn) btn.disabled = false;
       const code = err && err.code ? err.code : '';
-      const blocked = code === 'auth/popup-blocked'
-        || code === 'auth/operation-not-supported-in-this-environment'
-        || code === 'auth/cancelled-popup-request'
-        || /popup/i.test(err && err.message ? err.message : '');
-      if (blocked) return useRedirect();
-      if (code === 'auth/popup-closed-by-user') return;   // they changed their mind
-      setLoginError('Sign-in failed. Please try again, or open the site in Chrome or Safari.');
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        showOpenInBrowserHelp('Your browser blocked the sign-in window.');
+        return;
+      }
+      setLoginError('Sign-in failed. Please try again.');
       console.warn('Sign-in failed:', err);
     });
   }
+
   function logoutUser() {
     auth.signOut().then(() => {
       currentUser = null; isAdmin = false; updateAuthUI();

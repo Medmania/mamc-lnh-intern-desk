@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=99">
+  <link rel="stylesheet" href="css/styles.css?v=100">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -819,18 +819,18 @@
      this file, which anyone could open. The array stays as the slot the
      loader fills once there is a session. -->
 <script>var interns = [];</script>
-<script src="data/data_burari.js?v=99"></script>
-<script src="data/data_burari_c.js?v=99"></script>
-<script src="data/data_periphery.js?v=99"></script>
-<script src="data/data_labs.js?v=99"></script>
-<script src="data/data_schedules.js?v=99"></script>
-<script src="data/data_units.js?v=99"></script>
-<script src="data/data_postings.js?v=99"></script>
+<script src="data/data_burari.js?v=100"></script>
+<script src="data/data_burari_c.js?v=100"></script>
+<script src="data/data_periphery.js?v=100"></script>
+<script src="data/data_labs.js?v=100"></script>
+<script src="data/data_schedules.js?v=100"></script>
+<script src="data/data_units.js?v=100"></script>
+<script src="data/data_postings.js?v=100"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=99"></script>
-<script src="js/guides.js?v=99"></script>
-<script src="js/pond.js?v=99"></script>
+<script src="js/roster.js?v=100"></script>
+<script src="js/guides.js?v=100"></script>
+<script src="js/pond.js?v=100"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -840,7 +840,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-21-v103";
+  const APP_BUILD = "2026-12-21-v104";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -2785,30 +2785,38 @@ function closeLightbox() {
   function isSundayEmergencyUnit(title, location, emUnit) {
     if (emUnit == null) return false;
 
-    const t = (title || '').toLowerCase();
-    const loc = (location || '').toLowerCase();
     const u = String(emUnit).toLowerCase();
+    const t = String(title || '').toLowerCase();
 
-    // Medicine / ENT → "Unit 1", "Unit 2" ...
-    if (t.startsWith(`unit ${u}`) || t.startsWith(`unit ${u} `)) return true;
+    // The "Wards & Units" row is a directory that lists every ward, so it
+    // would always match. It is not a unit on duty.
+    if (/^wards?\s*&\s*units$/.test(t.trim())) return false;
+    const plainLoc = String(location || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
 
-    // Surgery → "Surgery Unit 1"
-    if (t.startsWith(`surgery unit ${u}`)) return true;
+    // Matches only when nothing alphanumeric follows, so "Unit 4" does not
+    // match "Unit 4B" and "Ward 4" does not match "Ward 4A".
+    const isExactly = (str, prefix) => {
+      if (!str.startsWith(prefix)) return false;
+      const rest = str.slice(prefix.length);
+      return rest === '' || !/[0-9a-z]/.test(rest[0]);
+    };
 
+    // Medicine / ENT → "Unit 1"; Surgery → "Surgery Unit 1";
     // Ortho → "Orthopedics Unit 1"
-    if (t.startsWith(`orthopedics unit ${u}`)) return true;
+    if (isExactly(t, 'unit ' + u)) return true;
+    if (isExactly(t, 'surgery unit ' + u)) return true;
+    if (isExactly(t, 'orthopedics unit ' + u)) return true;
 
-    // Gynae → Roman numerals (Unit I, Unit II ... Unit VI)
+    // Gynae → Roman numerals (Unit I ... Unit VI)
     const roman = { '1': 'i', '2': 'ii', '3': 'iii', '4': 'iv', '5': 'v', '6': 'vi' };
-    if (roman[u] && (t.startsWith(`unit ${roman[u]}`) || t.startsWith(`unit ${roman[u]} `))) return true;
+    if (roman[u] && isExactly(t, 'unit ' + roman[u])) return true;
 
-    // Peds Medicine → ward codes live in location ("Ward 13B", "Ward 19A" ...)
-    if (
-      loc.includes(`ward ${u}`) ||
-      loc.includes(`ward: ${u}`) ||
-      loc.includes(`ward:</b> ward ${u}`) ||
-      loc.includes(`ward:</b>ward ${u}`)
-    ) return true;
+    // Paeds → the ward code lives in the location ("Ward 13B", "Ward: Ward 26").
+    // Boundary-anchored: Surgery's "Ward 4A" and "Ward 4B" both used to match
+    // a plain substring search for "ward 4", putting the badge on three units.
+    const esc = u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const wardRe = new RegExp('ward\\s*:?\\s*' + esc + '(?![0-9a-z])');
+    if (wardRe.test(plainLoc)) return true;
 
     return false;
   }
@@ -2940,8 +2948,12 @@ function closeLightbox() {
           <div class="schedule-header">${category.name}</div>
           <div class="unit-hint">👆 Tap a unit to see the interns posted there, the OT timings and the room numbers.</div>
           <div class="unit-list">
-              ${category.units.map(u => {
-                const isSundayUnit = emInfo && emInfo.isSunday && isSundayEmergencyUnit(u.title, u.location, emInfo.unit);
+              ${(() => { let emPlaced = false; return category.units.map(u => {
+                // Paediatrics has two entries sharing one ward, so the ward
+                // test can hit both. The banner names one unit; badge one row.
+                const matchesEm = emInfo && emInfo.isSunday && isSundayEmergencyUnit(u.title, u.location, emInfo.unit);
+                const isSundayUnit = matchesEm && !emPlaced;
+                if (isSundayUnit) emPlaced = true;
                 const rowStyle = isSundayUnit ? 'background-color: rgba(2, 132, 199, 0.08); font-weight: bold;' : '';
                 const dutyBadge = isSundayUnit ? '<span class="badge badge-urgent" style="margin-left:6px;font-size:10.5px;">🚨 Sunday Emergency Duty</span>' : '';
 
@@ -2969,7 +2981,7 @@ function closeLightbox() {
                       <div class="unit-loc">${u.location}</div>
                     </div>
                   </details>`;
-              }).join('')}
+              }).join(''); })()}
           </div>
         </div>`;
       return;

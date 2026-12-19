@@ -1122,3 +1122,81 @@ button[onclick*="searchLabTests"], .lab-admin-btn, .btn-got-it {
 ::-webkit-scrollbar-thumb { background: rgba(14, 165, 233, 0.35); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(14, 165, 233, 0.55); }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* ============================================================
+   SCHEDULE — emergency card, unit rows, pills.
+   Built on the app's own variables so dark mode follows.
+   ============================================================ */
+
+.sunday-em-banner {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  background: var(--primary-gradient);
+  color: #fff;
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 10px 26px -10px rgba(2, 132, 199, 0.6);
+}
+.sunday-em-icon {
+  width: 42px; height: 42px; flex-shrink: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.18);
+  display: flex; align-items: center; justify-content: center;
+}
+.sunday-em-icon svg { width: 21px; height: 21px; }
+.sunday-em-body { flex: 1; min-width: 0; }
+.sunday-em-eyebrow {
+  display: block;
+  font-size: 10px; font-weight: 800;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+.sunday-em-title { font-size: 16px; font-weight: 800; margin: 2px 0 8px; line-height: 1.2; }
+.sunday-em-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.sunday-em-unit {
+  background: #fff; color: #0369a1;
+  font-size: 12.5px; font-weight: 800;
+  padding: 4px 11px; border-radius: 999px;
+}
+.sunday-em-date {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 11.5px; font-weight: 700;
+  padding: 4px 10px; border-radius: 999px;
+}
+.sunday-em-date svg { width: 12px; height: 12px; }
+.sunday-em-arrow { width: 17px; height: 17px; flex-shrink: 0; opacity: 0.75; }
+
+/* Ward becomes a pill, matching the rest of the UI */
+.unit-ward {
+  background: rgba(2, 132, 199, 0.10);
+  border: 1px solid rgba(2, 132, 199, 0.22);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 10.5px; font-weight: 800;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+/* The emergency row reads as a tinted panel, not a bold row */
+.unit-item.is-sunday > summary {
+  background: var(--tint-blue-bg);
+  box-shadow: inset 3px 0 0 #0ea5e9;
+}
+.duty-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--tint-red-bg);
+  border: 1px solid var(--tint-red-br);
+  color: #b91c1c;
+  font-size: 10.5px; font-weight: 800;
+  padding: 2px 8px; border-radius: 999px;
+  white-space: nowrap;
+}
+.duty-badge svg { width: 11px; height: 11px; }
+[data-theme="dark"] .duty-badge { color: #fca5a5; }
+
+/* The unit chevron becomes an SVG-free, lighter glyph */
+.unit-item .unit-head::before { font-size: 13px; }

@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=97">
+  <link rel="stylesheet" href="css/styles.css?v=98">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -819,18 +819,18 @@
      this file, which anyone could open. The array stays as the slot the
      loader fills once there is a session. -->
 <script>var interns = [];</script>
-<script src="data/data_burari.js?v=97"></script>
-<script src="data/data_burari_c.js?v=97"></script>
-<script src="data/data_periphery.js?v=97"></script>
-<script src="data/data_labs.js?v=97"></script>
-<script src="data/data_schedules.js?v=97"></script>
-<script src="data/data_units.js?v=97"></script>
-<script src="data/data_postings.js?v=97"></script>
+<script src="data/data_burari.js?v=98"></script>
+<script src="data/data_burari_c.js?v=98"></script>
+<script src="data/data_periphery.js?v=98"></script>
+<script src="data/data_labs.js?v=98"></script>
+<script src="data/data_schedules.js?v=98"></script>
+<script src="data/data_units.js?v=98"></script>
+<script src="data/data_postings.js?v=98"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=97"></script>
-<script src="js/guides.js?v=97"></script>
-<script src="js/pond.js?v=97"></script>
+<script src="js/roster.js?v=98"></script>
+<script src="js/guides.js?v=98"></script>
+<script src="js/pond.js?v=98"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -840,7 +840,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-21-v101";
+  const APP_BUILD = "2026-12-21-v102";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -1628,6 +1628,79 @@ function closeLightbox() {
     } catch (e) {}
   }
 
+  // ---------- WHO ARE YOU ----------
+  // Signing up with Google gives us an email and a display name, neither of
+  // which is the name on the roster or the S.No the admin needs. Ask once, on
+  // the first sign-in, and let the admin confirm it.
+  function askWhoYouAre(user) {
+    if (document.getElementById('whoBox')) return;
+    if (!user || !user.uid) return;
+
+    const box = document.createElement('div');
+    box.id = 'whoBox';
+    box.style.cssText = 'position:fixed;inset:0;z-index:10070;background:rgba(6,18,32,0.55);display:flex;align-items:center;justify-content:center;padding:16px';
+    box.innerHTML = `
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;max-width:360px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,0.35)">
+        <div style="font-size:16px;font-weight:800;color:var(--text)">👋 One thing before you start</div>
+        <div style="font-size:12.5px;color:var(--text-muted);margin:6px 0 14px;line-height:1.5">
+          Your Google account only gives us an email. Tell us your name and S.No so the admin can connect your login to your intern record.
+        </div>
+
+        <label style="display:block;font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:4px">Your name</label>
+        <input id="whoName" type="text" value="${String(user.displayName || '').replace(/"/g, '&quot;')}"
+               placeholder="e.g. Ankit Raj" autocomplete="name"
+               style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:10px;font-size:14px;box-sizing:border-box;margin-bottom:12px">
+
+        <label style="display:block;font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:4px">Your S.No</label>
+        <input id="whoSno" type="number" inputmode="numeric" placeholder="e.g. 29"
+               style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:10px;font-size:14px;box-sizing:border-box">
+
+        <div id="whoErr" style="display:none;font-size:11.5px;font-weight:700;color:#dc2626;margin-top:8px"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px">
+          <button onclick="closeWhoBox()" style="background:none;border:none;color:var(--text-muted);font-weight:800;font-size:12px;cursor:pointer;padding:4px">Later</button>
+          <button onclick="saveWhoYouAre()" style="padding:9px 18px;border:none;background:var(--primary-gradient);color:#fff;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer">Save</button>
+        </div>
+      </div>`;
+    document.body.appendChild(box);
+    setTimeout(() => { const el = document.getElementById('whoName'); if (el) el.focus(); }, 80);
+  }
+
+  function closeWhoBox() {
+    const box = document.getElementById('whoBox');
+    if (box) box.remove();
+    setTimeout(() => {
+      if (!localStorage.getItem('mamc_tour_v1') && typeof startTour === 'function') startTour(false);
+    }, 500);
+  }
+
+  async function saveWhoYouAre() {
+    const name = (document.getElementById('whoName').value || '').trim();
+    const sno = Number(document.getElementById('whoSno').value);
+    const err = document.getElementById('whoErr');
+    const fail = (m) => { if (err) { err.textContent = m; err.style.display = 'block'; } };
+
+    if (name.length < 2) return fail('Please type your name.');
+    if (!sno || sno < 1) return fail('Please type your S.No.');
+    if (typeof interns !== 'undefined' && interns.length && !interns.some(i => Number(i.sno) === sno)) {
+      return fail('There is no intern with S.No ' + sno + '. Check the number, or ask the admin.');
+    }
+    if (!currentUser) return;
+
+    try {
+      await db.collection('users').doc(currentUser.uid).set({
+        displayName: name,
+        requestedSno: sno,
+        requestedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      closeWhoBox();
+      if (typeof updateAuthUI === 'function') updateAuthUI();
+    } catch (e) {
+      fail('Could not save. Ask the admin to link your account instead.');
+      console.warn('who-are-you save failed:', e);
+    }
+  }
+
   // ---------- GUIDED TOUR ----------
   // Opens the relevant panel and points at it, rather than only describing it.
   const TOUR_KEY = 'mamc_tour_v1';
@@ -1785,7 +1858,11 @@ function closeLightbox() {
   }
 
   // first visit only
-  setTimeout(() => { if (!localStorage.getItem(TOUR_KEY)) startTour(false); }, 1400);
+  setTimeout(() => {
+    // The first-sign-in prompt owns the screen; the tour follows it.
+    if (document.getElementById('whoBox')) return;
+    if (!localStorage.getItem(TOUR_KEY)) startTour(false);
+  }, 1400);
 
   function showWhatsNew(force) {
     const lastSeen = localStorage.getItem("mamc_last_seen_version");
@@ -1951,9 +2028,15 @@ function closeLightbox() {
       try {
         // createdAt only on the first write, so it keeps meaning "signed up on"
         const snap = await userRef.get();
+        const data = snap.exists ? (snap.data() || {}) : null;
         currentUserSno = snap.exists ? (Number(snap.data().internSno) || null) : null;
         const payload = snap.exists ? base : { ...base, createdAt: firebase.firestore.FieldValue.serverTimestamp() };
         await userRef.set(payload, { merge: true });
+
+        // First time here, or never told us who they are: ask once.
+        if (!data || (!data.internSno && !data.requestedSno)) {
+          setTimeout(() => askWhoYouAre(user), 700);
+        }
       } catch (e) {
         // Rules that predate createdAt reject the extra field. Fall back to the
         // original write so the profile still lands and nothing regresses.
@@ -2303,17 +2386,26 @@ function closeLightbox() {
         const first = p._first ? formatDisplayDate(new Date(p._first).toISOString().slice(0, 10)) : '—';
         const last = p._last ? formatDisplayDate(new Date(p._last).toISOString().slice(0, 10)) : '—';
         const linked = p.internSno ? `✓ Linked to ${labEscapeHtml(internNameFor(p.internSno))} · S.No ${p.internSno}` : '';
+        // What they told us when they signed up, so the admin is confirming a
+        // claim rather than typing a number from scratch.
+        const claimed = (!p.internSno && p.requestedSno)
+          ? `<div class="roster-notice-meta" style="color:#b45309;font-weight:800">
+               🙋 Asked for S.No ${labEscapeHtml(String(p.requestedSno))} — ${labEscapeHtml(internNameFor(p.requestedSno))}
+             </div>`
+          : '';
         return `
           <div class="roster-notice">
             <div style="flex:1;min-width:0">
               <div class="roster-notice-title">${labEscapeHtml(p.displayName || 'Doctor')}${isNew ? ' <span style="font-size:9.5px;font-weight:800;color:#fff;background:#16a34a;border-radius:999px;padding:1px 6px;vertical-align:middle">NEW</span>' : ''}</div>
               <div class="roster-notice-meta">${labEscapeHtml(p.email || '')}</div>
               <div class="roster-notice-meta">Joined ${first} • Last seen ${last}</div>
+              ${claimed}
               ${linked
                 ? `<div class="user-link-row"><span class="user-link-ok">${linked}</span><button class="user-link-btn" onclick="clearInternSno('${p.id}')">Clear</button></div>`
                 : `<div class="user-link-row">
-                     <input class="user-link-input" id="sno-${p.id}" type="number" inputmode="numeric" placeholder="S.No">
-                     <button class="user-link-btn" onclick="assignInternSno('${p.id}')">Assign</button>
+                     <input class="user-link-input" id="sno-${p.id}" type="number" inputmode="numeric" placeholder="S.No"
+                            value="${p.requestedSno ? labEscapeHtml(String(p.requestedSno)) : ''}">
+                     <button class="user-link-btn" onclick="assignInternSno('${p.id}')">${p.requestedSno ? 'Confirm' : 'Assign'}</button>
                    </div>`}
             </div>
           </div>`;

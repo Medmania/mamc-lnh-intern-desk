@@ -305,7 +305,7 @@ service cloud.firestore {
       allow create, update: if isOwner(userId)
         && request.resource.data.keys().hasOnly([
              'uid', 'email', 'displayName', 'emailNotifications', 'lastLogin',
-             'createdAt'
+             'createdAt', 'requestedSno', 'requestedAt'
            ])
         && request.resource.data.uid == userId
         && request.resource.data.email is string
@@ -313,7 +313,14 @@ service cloud.firestore {
         && (!('displayName' in request.resource.data)
             || request.resource.data.displayName.size() <= 120)
         && (!('emailNotifications' in request.resource.data)
-            || request.resource.data.emailNotifications is bool);
+            || request.resource.data.emailNotifications is bool)
+        // A new account may claim a S.No for the admin to confirm. It is only a
+        // request: internSno stays admin-only, so nobody can grant themselves
+        // an intern record through this path.
+        && (!('requestedSno' in request.resource.data)
+            || (request.resource.data.requestedSno is int
+                && request.resource.data.requestedSno > 0
+                && request.resource.data.requestedSno <= 9999));
 
       // The admin links an account to an intern record. Only these three keys
       // may be touched this way, so an admin cannot edit someone's profile

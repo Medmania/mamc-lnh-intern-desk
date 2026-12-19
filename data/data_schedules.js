@@ -511,7 +511,7 @@ const deptSchedules = [
     id: "clinic_pulm",
     name: "Pulmonary Medicine Clinic (09:00 AM - 01:00 PM)",
     units: [
-      { title: 'Pulmonary Clinic <span style="font-weight: normal;">(Dr. Naresh Kumar — HOD, Dr. Shipra, Dr. Amitesh)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Tue / Thu / Sat (Morning)</span></div>', location: "<b>OPD</b> (Rooms 111, 112, 113)<br><b>Ward:</b> Ward 26" }
+      { title: 'Pulmonary Clinic <span style="font-weight: normal;">(Dr. Naresh Kumar — HOD, Dr. Shipra, Dr. Amitesh)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ <b>Tue / Thu / Sat:</b> Ward 26</span></div>', location: "<b>OPD</b> (Rooms 111, 112, 113)<br><b>Ward:</b> Ward 26" }
     ]
   },
   {

@@ -869,12 +869,21 @@ function scrollDutyBoxesIntoView(root, selectedDate) {
 // exists it is empty, and "no intern matching X" would be misleading.
 function internsUnavailableNotice() {
   if (typeof interns !== 'undefined' && interns.length) return '';
+  const wrap = (msg, sub) => '<p style="padding:16px;color:var(--text-muted);text-align:center">' + msg
+    + (sub ? '<br><span style="font-size:12px">' + sub + '</span>' : '') + '</p>';
+
   if (typeof isLoggedIn === 'function' && isLoggedIn()) {
-    return '<p style="padding:16px;color:var(--text-muted);text-align:center">Loading the intern list…</p>';
+    // Signed in but the list did not arrive: saying "loading" forever is the
+    // one thing worse than saying nothing, because it never resolves.
+    if (window.internsLoadFailed) {
+      return wrap('⚠️ Could not load the intern list.',
+                  'Check your connection and reload. If it keeps happening, tell the admin.');
+    }
+    return wrap('Loading the intern list…');
   }
-  return '<p style="padding:16px;color:var(--text-muted);text-align:center">'
-    + '🔒 Sign in to see names, rosters and duty details.<br>'
-    + '<span style="font-size:12px">The list is only available to signed-in interns.</span></p>';
+
+  return wrap('🔒 Sign in to see names, rosters and duty details.',
+              'The list is only available to signed-in interns.');
 }
 
 function executeSmartSearch() {

@@ -1200,3 +1200,126 @@ button[onclick*="searchLabTests"], .lab-admin-btn, .btn-got-it {
 
 /* The unit chevron becomes an SVG-free, lighter glyph */
 .unit-item .unit-head::before { font-size: 13px; }
+
+/* ============================================================
+   DEPARTMENT PICKER SHEET
+   Replaces the native select on touch devices: Android renders
+   <select> + <optgroup> as a full-screen radio list.
+   ============================================================ */
+
+.native-select-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  opacity: 0; pointer-events: none;
+  margin: 0; padding: 0; border: 0;
+}
+
+.picker-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.picker-trigger:active { border-color: rgba(14, 165, 233, 0.6); box-shadow: var(--ring); }
+.picker-trigger .picker-trigger-label {
+  flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.picker-trigger.is-empty .picker-trigger-label { color: var(--text-muted); font-weight: 600; }
+.picker-trigger .picker-chev { width: 16px; height: 16px; flex-shrink: 0; color: var(--text-muted); }
+
+.picker-overlay {
+  position: fixed; inset: 0; z-index: 10080;
+  background: rgba(6, 18, 32, 0.5);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; transition: opacity .18s ease;
+}
+.picker-overlay.open { opacity: 1; }
+
+.picker-sheet {
+  width: 100%; max-width: 560px;
+  background: var(--card);
+  border-radius: 20px 20px 0 0;
+  max-height: 82vh;
+  display: flex; flex-direction: column;
+  transform: translateY(14px);
+  transition: transform .2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 -12px 40px rgba(6, 18, 32, 0.3);
+}
+.picker-overlay.open .picker-sheet { transform: translateY(0); }
+
+.picker-grip { width: 38px; height: 4px; border-radius: 999px; background: var(--border); margin: 8px auto 0; flex-shrink: 0; }
+
+.picker-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 16px 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.picker-head h3 { margin: 0; font-size: 15px; font-weight: 800; color: var(--text); }
+.picker-close {
+  width: 30px; height: 30px; flex-shrink: 0;
+  border: none; border-radius: 50%;
+  background: var(--box-bg); color: var(--text-muted);
+  font-size: 17px; font-weight: 800; line-height: 1; cursor: pointer;
+}
+
+.picker-search-wrap { padding: 10px 16px 6px; flex-shrink: 0; }
+.picker-search {
+  width: 100%; box-sizing: border-box;
+  padding: 9px 12px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--box-bg); color: var(--text);
+  font-size: 13px; font-family: inherit;
+}
+.picker-search:focus { outline: none; border-color: rgba(14, 165, 233, 0.6); box-shadow: var(--ring); }
+
+.picker-list { overflow-y: auto; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); }
+.picker-group-label {
+  position: sticky; top: 0; z-index: 1;
+  padding: 8px 16px 6px;
+  font-size: 10.5px; font-weight: 800;
+  letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--box-bg);
+  border-bottom: 1px solid var(--border);
+}
+.picker-row {
+  display: flex; align-items: center; gap: 11px;
+  width: 100%; min-height: 50px;
+  padding: 8px 16px;
+  background: transparent; border: none;
+  border-bottom: 1px solid var(--border);
+  text-align: left; cursor: pointer;
+  font-family: inherit;
+}
+.picker-row:active { background: var(--box-bg); }
+.picker-row.is-selected { background: rgba(14, 165, 233, 0.09); }
+.picker-icon {
+  width: 32px; height: 32px; flex-shrink: 0;
+  border-radius: 9px;
+  background: rgba(14, 165, 233, 0.12);
+  color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+}
+.picker-icon svg { width: 17px; height: 17px; }
+.picker-label {
+  flex: 1; min-width: 0;
+  font-size: 13.5px; font-weight: 700; color: var(--text);
+  line-height: 1.3;
+}
+.picker-check { width: 18px; height: 18px; flex-shrink: 0; color: var(--primary); opacity: 0; }
+.picker-row.is-selected .picker-check { opacity: 1; }
+.picker-empty { padding: 22px 16px; text-align: center; font-size: 13px; color: var(--text-muted); }
+
+[data-theme="dark"] .picker-icon { background: rgba(56, 189, 248, 0.16); }

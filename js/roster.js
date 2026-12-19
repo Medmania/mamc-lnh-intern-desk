@@ -246,12 +246,15 @@ function unitKeyFromWard(text) {
 
 function unitKeyFromTitle(title) {
   const text = String(title || '').replace(/<[^>]*>/g, ' ');
-  const m = text.match(/\bUnit\s*([0-9]{1,2}|[IVX]{1,4})\b/i);
+  const m = text.match(/\bUnit\s*([0-9]{1,2}|[IVX]{1,4}|[A-Z])\b/i);
   if (!m) return null;
   const token = m[1];
   let n;
   if (/^[0-9]+$/.test(token)) {
     n = parseInt(token, 10);
+  } else if (/^[A-Z]$/i.test(token) && !/^[IVX]$/i.test(token)) {
+    // Psychiatry names its units A and B rather than 1 and 2
+    return 'Unit ' + token.toUpperCase();
   } else {
     const value = { I: 1, V: 5, X: 10 };
     const up = token.toUpperCase();
@@ -320,7 +323,8 @@ const DEPT_TO_SCHEDULE = {
   Ortho: 'ortho',
   ObsGynae: 'gynae',
   Paediatrics: 'peds_med',
-  Anaesthesia: 'anaesthesia'
+  Anaesthesia: 'anaesthesia',
+  Psychiatry: 'gbp_psychiatry'
 };
 
 function inchargeFromSchedule(dept, unit) {

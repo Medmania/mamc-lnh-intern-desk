@@ -3,7 +3,7 @@
 //
 // One entry = one intern, in one unit, for one date range:
 //
-//   { sno: 149,                                  // S.No from data_interns.js
+//   { sno: 149,                                  // S.No from the intern list
 //     start: "2026-08-22", end: "2026-10-09",    // inclusive, YYYY-MM-DD
 //     dept: "ObsGynae",                          // see the note on dept below
 //     unit: "Unit 1",

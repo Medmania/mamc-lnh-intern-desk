@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=93">
+  <link rel="stylesheet" href="css/styles.css?v=94">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -814,19 +814,22 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=93"></script>
-<script src="data/data_burari.js?v=93"></script>
-<script src="data/data_burari_c.js?v=93"></script>
-<script src="data/data_periphery.js?v=93"></script>
-<script src="data/data_labs.js?v=93"></script>
-<script src="data/data_schedules.js?v=93"></script>
-<script src="data/data_units.js?v=93"></script>
-<script src="data/data_postings.js?v=93"></script>
+<!-- The intern list lives in Firestore now, behind sign-in. It used to be
+     this file, which anyone could open. The array stays as the slot the
+     loader fills once there is a session. -->
+<script>var interns = [];</script>
+<script src="data/data_burari.js?v=94"></script>
+<script src="data/data_burari_c.js?v=94"></script>
+<script src="data/data_periphery.js?v=94"></script>
+<script src="data/data_labs.js?v=94"></script>
+<script src="data/data_schedules.js?v=94"></script>
+<script src="data/data_units.js?v=94"></script>
+<script src="data/data_postings.js?v=94"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=93"></script>
-<script src="js/guides.js?v=93"></script>
-<script src="js/pond.js?v=93"></script>
+<script src="js/roster.js?v=94"></script>
+<script src="js/guides.js?v=94"></script>
+<script src="js/pond.js?v=94"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -836,7 +839,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-21-v97";
+  const APP_BUILD = "2026-12-21-v98";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -1601,16 +1604,16 @@ function closeLightbox() {
   // SITE UPDATE (What's New)
   let currentUserSno = null;   // the S.No this account is linked to, if any
 
-  let SITE_VERSION = "2026-12-08-v61";
+  let SITE_VERSION = "2026-12-21-v62";
   let SITE_CHANGELOG = [
-    "Burari roster updated to the new block (21 Nov 2026 – 19 Feb 2027)",
-    "Casualty and Pulmonary Medicine duty rosters added, with morning, evening and night shifts",
-    "Orthopaedics and Paediatrics unit rosters added from the department orders",
-    "Paediatrics now shows the ward beside the consultant — the ward is the unit there",
-    "S.No written beside every name, so interns who share a name are no longer confused",
-    "Each roster opens on your current duty, with co-intern names for that day",
-    "Search results now appear above the official roster notices",
-    "Roster views are more compact — less scrolling to see who is posted where"
+    "🔒 The intern list now loads after sign-in, so it is no longer a file anyone can open",
+    "👥 Admin → Users shows all 244 interns with a search, and which ones have linked an account",
+    "🛏️ Wards & Units for every department — GB Pant and LNJP — with floors and blocks",
+    "🩺 Unit heads now show for every department, not just Gynae",
+    "🧠 Psychiatry is two units, A and B, with its daily duty roster",
+    "📌 Admins can pin or hide lab tests, so the ones you actually order come first",
+    "🔍 Lab photos, guides and the roster now only load for signed-in users",
+    "🛠️ Fixed: My Duty kept showing a posting that had already finished"
   ];
 
   async function loadRemoteWhatsNew() {

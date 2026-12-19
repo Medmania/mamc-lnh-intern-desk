@@ -1107,41 +1107,39 @@ const unitPostings = [
   { sno: 201, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "16" },
   { sno: 202, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "HDU" },
 
-  // ---- B5+B6 — 2026-12-19 to 2027-01-08 (10 interns) ----
-  // week 1: 2026-12-19 to 2026-12-25
+  // ---- B5+B6 — from the department order, 19/12/2026 to 08/01/2027 ----
+  // Dispatch no. 634, dated 04/12/26, signed Dr. Monica Juneja.
+  // Transcribed exactly; the weekly pattern here matches it 30 rows for 30.
   { sno: 68, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "13A" },
-  { sno: 69, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "PICU" },
-  { sno: 70, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "13B" },
-  { sno: 71, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "NSY(38)" },
-  { sno: 72, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "15" },
-  { sno: 73, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "17" },
-  { sno: 74, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "19A" },
-  { sno: 75, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "19B" },
-  { sno: 217, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "HDU" },
-  { sno: 218, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "16" },
-  // week 2: 2026-12-26 to 2027-01-01
   { sno: 68, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "13A" },
-  { sno: 69, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "PICU" },
-  { sno: 70, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "13B" },
-  { sno: 71, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "NSY(38)" },
-  { sno: 72, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "15" },
-  { sno: 73, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "17" },
-  { sno: 74, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "19A" },
-  { sno: 75, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "19B" },
-  { sno: 217, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "HDU" },
-  { sno: 218, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "16" },
-  // week 3: 2027-01-02 to 2027-01-08
   { sno: 68, start: "2027-01-02", end: "2027-01-08", dept: "Paediatrics", unit: "PICU" },
+  { sno: 69, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "PICU" },
+  { sno: 69, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "PICU" },
   { sno: 69, start: "2027-01-02", end: "2027-01-08", dept: "Paediatrics", unit: "13A" },
+  { sno: 70, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "13B" },
+  { sno: 70, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "13B" },
   { sno: 70, start: "2027-01-02", end: "2027-01-08", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 71, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "NSY(38)" },
+  { sno: 71, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "NSY(38)" },
   { sno: 71, start: "2027-01-02", end: "2027-01-08", dept: "Paediatrics", unit: "13B" },
+  { sno: 72, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "15" },
+  { sno: 72, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "15" },
   { sno: 72, start: "2027-01-02", end: "2027-01-08", dept: "Paediatrics", unit: "17" },
+  { sno: 73, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "17" },
+  { sno: 73, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "17" },
   { sno: 73, start: "2027-01-02", end: "2027-01-08", dept: "Paediatrics", unit: "15" },
+  { sno: 74, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "19A" },
+  { sno: 74, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "19A" },
   { sno: 74, start: "2027-01-02", end: "2027-01-08", dept: "Paediatrics", unit: "19B" },
+  { sno: 75, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "19B" },
+  { sno: 75, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "19B" },
   { sno: 75, start: "2027-01-02", end: "2027-01-08", dept: "Paediatrics", unit: "19A" },
+  { sno: 217, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "HDU" },
+  { sno: 217, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "HDU" },
   { sno: 217, start: "2027-01-02", end: "2027-01-08", dept: "Paediatrics", unit: "16" },
+  { sno: 218, start: "2026-12-19", end: "2026-12-25", dept: "Paediatrics", unit: "16" },
+  { sno: 218, start: "2026-12-26", end: "2027-01-01", dept: "Paediatrics", unit: "16" },
   { sno: 218, start: "2027-01-02", end: "2027-01-08", dept: "Paediatrics", unit: "HDU" },
-
   // ---- B7+B8 — 2027-01-02 to 2027-01-22 (10 interns) ----
   // week 1: 2027-01-02 to 2027-01-08
   { sno: 76, start: "2027-01-02", end: "2027-01-08", dept: "Paediatrics", unit: "13A" },

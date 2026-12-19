@@ -559,6 +559,7 @@ const deptSchedules = [
     id: "gbp_cardio",
     name: "Cardiology OPD & Special Clinics (Rooms 431, 433, 434, 435)",
     units: [
+      { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ward 20 (1st Floor, Amir Chand Block)<br>Ward 31 (1st Floor, Arrhythmia Block)<br>Ward 32 (3rd Floor, Arrhythmia Block)<br>Ward 35 (6th Floor, D Block / OPD Block)<br>Paediatric — Ward 26 (1st Floor, Amir Chand Block)<br>CCU & Heart Failure — Ward 28 & 28B (6th Floor, Amir Chand Block)<br>Ward 11 (3rd Floor, A Block)<br>Cath Lab — 6th Floor (D Block)<br>Cath Lab — 2nd Floor (Arrhythmia Block)" },
       { title: "Cardiology OPD <span style='font-weight:normal;'>(Dr. Jamal Yusuf)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Mon & Thu</span></div>', location: "Room 431 & 433" },
       { title: "Cardiology OPD <span style='font-weight:normal;'>(Dr. Sumod Kurian)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Tue & Fri</span></div>', location: "Room 431" },
       { title: "Cardiology OPD <span style='font-weight:normal;'>(Dr. Vimal Mehta)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Wed & Sat</span></div>', location: "Room 431" },
@@ -583,6 +584,7 @@ const deptSchedules = [
     id: "gbp_ctvs",
     name: "CTVS OPD & Special Clinics (Rooms 409-410, 412)",
     units: [
+      { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ward 27 & 30 (7th Floor, B Block)<br>Ward 21 (2nd Floor, B Block / Master Amir Chand Block)<br>ICU — Ward 29 (5th Floor, B Block)<br>ICU — Ward 22 (2nd Floor, B Block)<br>OT — 2nd & 5th Floor, B Block (Master Amir Chand Block)<br><i>96 total beds · 32 ICU beds</i>" },
       { title: "CTVS OPD <span style='font-weight:normal;'>(Dr. Subodh Satyarthi)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Mon & Fri</span></div>', location: "Rooms 409-410" },
       { title: "CTVS OPD <span style='font-weight:normal;'>(Dr. Vithal M. Betigeri)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Tue & Wed</span></div>', location: "Rooms 409-410" },
       { title: "CTVS OPD <span style='font-weight:normal;'>(Dr. Harpreet Singh)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Thu & Sat</span></div>', location: "Rooms 409-410" },
@@ -598,6 +600,7 @@ const deptSchedules = [
     id: "gbp_gastro",
     name: "Gastroenterology OPD & Liver Clinic (Rooms 238, 239, 240)",
     units: [
+      { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ward 23 (3rd Floor, B Block)<br>Ward 7B (3rd Floor, A Block)<br><i>56 total beds · 8 ICU beds</i>" },
       { title: "Gastroenterology OPD <span style='font-weight:normal;'>(Dr. Ujjwal Sonika)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Mon & Thu</span></div>', location: "Rooms 238, 239, 240" },
       { title: "Gastroenterology OPD <span style='font-weight:normal;'>(Dr. Sanjeev Sachdeva)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Tue & Fri</span></div>', location: "Rooms 238, 239, 240" },
       { title: "Gastroenterology OPD <span style='font-weight:normal;'>(Dr. Siddharth Srivastava)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Wed & Sat</span></div>', location: "Rooms 238, 239, 240" },
@@ -610,6 +613,7 @@ const deptSchedules = [
     id: "gbp_gisurg",
     name: "GI Surgery OPD & Specialty Clinics (Rooms 211, 212, 214, 215)",
     units: [
+      { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ward 8 (42 beds)<br>Ward 18 (6-bed Liver Transplant ICU/HDU)<br>Ward 24 (12-bed GI Surgery ICU)<br>Ward 25A (6 HDU + 6 post-op recovery beds)<br>Ward 25B (6 liver disease beds)<br>OT — OT 3 (4th Floor, Amir Chand Block)<br>OT — Liver OT (3rd Floor, A Block)<br><i>78 total beds</i>" },
       { title: "GI Surgery OPD <span style='font-weight:normal;'>(Dr. H.H. Nag)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Mon, Wed, Fri</span></div>', location: "Rooms 211-212" },
       { title: "GI Surgery OPD <span style='font-weight:normal;'>(Dr. S.S. Saluja)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Tue, Thu, Sat</span></div>', location: "Rooms 211-212" },
       { title: "Minimally Invasive Surgery Clinic <span style='font-weight:normal;'>(Dr. H.H. Nag)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Mon & Sat</span></div>', location: "Rooms 214-215" },
@@ -642,6 +646,7 @@ const deptSchedules = [
     id: "gbp_neurosurg",
     name: "Neurosurgery OPD (Rooms 309-310)",
     units: [
+      { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ward 3 (1st Floor, A Block)<br>Ward 4 (1st Floor, A Block)<br>ICU — ICU 16 (1st Floor, A Block)<br>ICU — ICU 17 (2nd Floor, A Block)<br>OT — 6 Modular OTs (1st & 2nd Floor, A Block)<br><i>83 general beds · 22 ICU beds · 12 HDU beds</i>" },
       { title: "Neurosurgery Unit NS-1 <span style='font-weight:normal;'>(Dr. Wajid Nazir)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Monday</span></div>', location: "Rooms 309-310" },
       { title: "Neurosurgery Unit NS-2 <span style='font-weight:normal;'>(Dr. Anita Jagetia)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Tuesday</span></div>', location: "Rooms 309-310" },
       { title: "Neurosurgery NS-1 Unit Head <span style='font-weight:normal;'>(Dr. Hukum Singh / Dr. Binita Dholakia)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Wednesday</span></div>', location: "Rooms 309-310" },
@@ -654,6 +659,7 @@ const deptSchedules = [
     id: "gbp_psychiatry",
     name: "Psychiatry OPD & Special Clinics (Rooms 04A, 4, 6, 8, 15)",
     units: [
+      { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ward 2 (Ground Floor)<br><i>36 total beds</i>" },
       { title: "Psychiatry Unit A <span style='font-weight:normal;'>(Dr. P.S. Biswas — HOD, Dr. Arunlata Agarwal, Dr. Mahima Malhotra)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">🔹 <b>OPD:</b> Mon / Wed / Fri</span></div>', location: "Rooms 4, 6, 15" },
       { title: "Psychiatry Unit B <span style='font-weight:normal;'>(Dr. S. Jena, Dr. Anurag Jhanjee, Dr. Amandeep Goyal)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">🔹 <b>OPD:</b> Tue / Thu / Sat</span></div>', location: "Rooms 4, 6, 8" },
       { title: "Child Psychiatry Clinic <span style='font-weight:normal;'>(Dr. S. Jena / Dr. Anurag Jhangee / Dr. Amandeep Goyal)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Tuesday</span></div>', location: "Room 04A" },

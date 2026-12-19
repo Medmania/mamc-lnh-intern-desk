@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=100">
+  <link rel="stylesheet" href="css/styles.css?v=101">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -660,6 +660,9 @@
 
 <footer style="text-align:center;margin-top:30px;padding:16px;border-top:1px solid var(--border);color:var(--text-muted);font-size:13px">
   <p style="margin:4px 0 0 0;font-size:16px"><strong>Batch-2021</strong></p>
+  <!-- So "is this the new version?" stops being guesswork. Tap to copy. -->
+  <p id="buildStamp" style="margin:6px 0 0 0;font-size:10.5px;font-weight:700;letter-spacing:.3px;opacity:.75;cursor:pointer"
+     title="Tap to copy the build number" onclick="copyBuildStamp()">build …</p>
 </footer>
 
 <!-- LIGHTBOX -->
@@ -819,18 +822,18 @@
      this file, which anyone could open. The array stays as the slot the
      loader fills once there is a session. -->
 <script>var interns = [];</script>
-<script src="data/data_burari.js?v=100"></script>
-<script src="data/data_burari_c.js?v=100"></script>
-<script src="data/data_periphery.js?v=100"></script>
-<script src="data/data_labs.js?v=100"></script>
-<script src="data/data_schedules.js?v=100"></script>
-<script src="data/data_units.js?v=100"></script>
-<script src="data/data_postings.js?v=100"></script>
+<script src="data/data_burari.js?v=101"></script>
+<script src="data/data_burari_c.js?v=101"></script>
+<script src="data/data_periphery.js?v=101"></script>
+<script src="data/data_labs.js?v=101"></script>
+<script src="data/data_schedules.js?v=101"></script>
+<script src="data/data_units.js?v=101"></script>
+<script src="data/data_postings.js?v=101"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=100"></script>
-<script src="js/guides.js?v=100"></script>
-<script src="js/pond.js?v=100"></script>
+<script src="js/roster.js?v=101"></script>
+<script src="js/guides.js?v=101"></script>
+<script src="js/pond.js?v=101"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -840,7 +843,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-21-v104";
+  const APP_BUILD = "2026-12-21-v105";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -1628,6 +1631,22 @@ function closeLightbox() {
     } catch (e) {}
   }
 
+  // A visible build number: when a fix "does not show", the first question is
+  // whether the device is even running the new build.
+  function paintBuildStamp() {
+    const el = document.getElementById('buildStamp');
+    if (el) el.textContent = 'build ' + APP_BUILD;
+  }
+
+  function copyBuildStamp() {
+    const el = document.getElementById('buildStamp');
+    if (navigator.clipboard) navigator.clipboard.writeText(APP_BUILD);
+    if (el) {
+      el.textContent = 'build ' + APP_BUILD + ' — copied';
+      setTimeout(paintBuildStamp, 1600);
+    }
+  }
+
   // ---------- WHO ARE YOU ----------
   // Signing up with Google gives us an email and a display name, neither of
   // which is the name on the roster or the S.No the admin needs. Ask once, on
@@ -2049,6 +2068,7 @@ function closeLightbox() {
     updateMyDutyTab();
     setupWhatsApp();
     placeDateCard('roster');
+    paintBuildStamp();
     loadLabLayout();
     loadInternsFromFirestore();
     if (!document.getElementById('guides-tab').classList.contains('hidden')) renderClinicalGuides();

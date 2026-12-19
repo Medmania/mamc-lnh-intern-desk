@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=87">
+  <link rel="stylesheet" href="css/styles.css?v=88">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -814,19 +814,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=87"></script>
-<script src="data/data_burari.js?v=87"></script>
-<script src="data/data_burari_c.js?v=87"></script>
-<script src="data/data_periphery.js?v=87"></script>
-<script src="data/data_labs.js?v=87"></script>
-<script src="data/data_schedules.js?v=87"></script>
-<script src="data/data_units.js?v=87"></script>
-<script src="data/data_postings.js?v=87"></script>
+<script src="data/data_interns.js?v=88"></script>
+<script src="data/data_burari.js?v=88"></script>
+<script src="data/data_burari_c.js?v=88"></script>
+<script src="data/data_periphery.js?v=88"></script>
+<script src="data/data_labs.js?v=88"></script>
+<script src="data/data_schedules.js?v=88"></script>
+<script src="data/data_units.js?v=88"></script>
+<script src="data/data_postings.js?v=88"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=87"></script>
-<script src="js/guides.js?v=87"></script>
-<script src="js/pond.js?v=87"></script>
+<script src="js/roster.js?v=88"></script>
+<script src="js/guides.js?v=88"></script>
+<script src="js/pond.js?v=88"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -836,7 +836,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-20-v91";
+  const APP_BUILD = "2026-12-20-v92";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -2366,6 +2366,7 @@ function closeLightbox() {
           </div>
         </div>
         ${nowHtml}
+        ${(typeof psychiatryDutyHtml === 'function') ? psychiatryDutyHtml(sno, dateStr) : ''}
         ${shiftTimeline}
         ${blockHtml}
         <button class="my-duty-search" onclick="openMyFullRoster()">🔍 Open my full roster in Search</button>

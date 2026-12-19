@@ -654,12 +654,8 @@ const deptSchedules = [
     id: "gbp_psychiatry",
     name: "Psychiatry OPD & Special Clinics (Rooms 04A, 4, 6, 8, 15)",
     units: [
-      { title: "Psychiatry Morning OPD <span style='font-weight:normal;'>(Dr. Mahima Malhotra)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Mon, Wed, Fri (09:00 AM)</span></div>', location: "Room 4" },
-      { title: "Psychiatry Morning OPD <span style='font-weight:normal;'>(Dr. S. Jena)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Tue, Thu, Sat (09:00 AM)</span></div>', location: "Room 4" },
-      { title: "Psychiatry OPD <span style='font-weight:normal;'>(Dr. P.S. Biswas)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Mon, Wed, Fri</span></div>', location: "Room 6" },
-      { title: "Psychiatry OPD <span style='font-weight:normal;'>(Dr. Anurag Jhangee)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Tue, Thu, Sat</span></div>', location: "Room 6" },
-      { title: "Psychiatry OPD <span style='font-weight:normal;'>(Dr. Arunlata Agarwal)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Mon, Wed, Fri</span></div>', location: "Room 15" },
-      { title: "Psychiatry OPD <span style='font-weight:normal;'>(Dr. Amandeep Goyal)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Tue, Thu, Sat</span></div>', location: "Room 8" },
+      { title: "Psychiatry Unit A <span style='font-weight:normal;'>(Dr. P.S. Biswas — HOD, Dr. Arunlata Agarwal, Dr. Mahima Malhotra)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">🔹 <b>OPD:</b> Mon / Wed / Fri</span></div>', location: "Rooms 4, 6, 15" },
+      { title: "Psychiatry Unit B <span style='font-weight:normal;'>(Dr. S. Jena, Dr. Anurag Jhanjee, Dr. Amandeep Goyal)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">🔹 <b>OPD:</b> Tue / Thu / Sat</span></div>', location: "Rooms 4, 6, 8" },
       { title: "Child Psychiatry Clinic <span style='font-weight:normal;'>(Dr. S. Jena / Dr. Anurag Jhangee / Dr. Amandeep Goyal)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Tuesday</span></div>', location: "Room 04A" },
       { title: "De-addiction Clinic <span style='font-weight:normal;'>(Dr. P.S. Biswas / Dr. Mahima Malhotra)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Wednesday</span></div>', location: "Room 6" }
     ]

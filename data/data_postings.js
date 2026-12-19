@@ -1973,6 +1973,25 @@ const unitPostings = [
   { sno: 14, start: "2026-10-23", end: "2026-10-23", dept: "Casualty", unit: "Night" },
 
   // ==========================================================
+  // ==========================================================
+  // ORTHOPAEDICS — B7 and B8, 19/12/2026 to 01/01/2027
+  //
+  // Signed 19/12/26. Three units, Roman numerals on the sheet.
+  // Matches the rotation: B7 and B8 are in Ortho for weeks 31-32.
+  // ==========================================================
+
+  { sno: 76, start: "2026-12-19", end: "2027-01-01", dept: "Ortho", unit: "Unit 1" },
+  { sno: 77, start: "2026-12-19", end: "2027-01-01", dept: "Ortho", unit: "Unit 1" },
+  { sno: 78, start: "2026-12-19", end: "2027-01-01", dept: "Ortho", unit: "Unit 1" },
+  { sno: 79, start: "2026-12-19", end: "2027-01-01", dept: "Ortho", unit: "Unit 1" },
+
+  { sno: 80, start: "2026-12-19", end: "2027-01-01", dept: "Ortho", unit: "Unit 2" },
+  { sno: 81, start: "2026-12-19", end: "2027-01-01", dept: "Ortho", unit: "Unit 2" },
+  { sno: 82, start: "2026-12-19", end: "2027-01-01", dept: "Ortho", unit: "Unit 2" },
+
+  { sno: 83, start: "2026-12-19", end: "2027-01-01", dept: "Ortho", unit: "Unit 3" },
+  { sno: 219, start: "2026-12-19", end: "2027-01-01", dept: "Ortho", unit: "Unit 3" },
+  { sno: 220, start: "2026-12-19", end: "2027-01-01", dept: "Ortho", unit: "Unit 3" },
   // ORTHOPAEDICS — A7 and A8, 19/09/2026 to 02/10/2026
   //
   // Handwritten unit allocation, Dr. Lalit Maini, order dated 19/09/2026.

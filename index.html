@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=91">
+  <link rel="stylesheet" href="css/styles.css?v=92">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -814,19 +814,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=91"></script>
-<script src="data/data_burari.js?v=91"></script>
-<script src="data/data_burari_c.js?v=91"></script>
-<script src="data/data_periphery.js?v=91"></script>
-<script src="data/data_labs.js?v=91"></script>
-<script src="data/data_schedules.js?v=91"></script>
-<script src="data/data_units.js?v=91"></script>
-<script src="data/data_postings.js?v=91"></script>
+<script src="data/data_interns.js?v=92"></script>
+<script src="data/data_burari.js?v=92"></script>
+<script src="data/data_burari_c.js?v=92"></script>
+<script src="data/data_periphery.js?v=92"></script>
+<script src="data/data_labs.js?v=92"></script>
+<script src="data/data_schedules.js?v=92"></script>
+<script src="data/data_units.js?v=92"></script>
+<script src="data/data_postings.js?v=92"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=91"></script>
-<script src="js/guides.js?v=91"></script>
-<script src="js/pond.js?v=91"></script>
+<script src="js/roster.js?v=92"></script>
+<script src="js/guides.js?v=92"></script>
+<script src="js/pond.js?v=92"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -836,7 +836,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-21-v95";
+  const APP_BUILD = "2026-12-21-v96";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -1773,6 +1773,9 @@ function closeLightbox() {
     window.isAdmin = isAdmin;
     updateAuthUI();
 
+    // Now that there is a session, the intern list can be read from Firestore.
+    loadInternsFromFirestore();
+
     if (user && user.email) {
       const userRef = db.collection('users').doc(user.uid);
       const base = {
@@ -1801,6 +1804,7 @@ function closeLightbox() {
     setupWhatsApp();
     placeDateCard('roster');
     loadLabLayout();
+    loadInternsFromFirestore();
     if (!document.getElementById('guides-tab').classList.contains('hidden')) renderClinicalGuides();
     initPushNotifications();
     initFoodContactsListener();
@@ -1998,6 +2002,15 @@ function closeLightbox() {
           </p>
           <div id="adminUsersSummary" style="font-size:13px;color:var(--text-muted)">Loading…</div>
           <div id="adminUsersList" style="margin-top:10px"></div>
+
+          <div style="margin-top:16px;padding:12px;border:1px dashed var(--border);border-radius:12px;background:var(--box-bg)">
+            <div style="font-size:12.5px;font-weight:800;color:var(--text)">Intern list — move to Firestore</div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin:4px 0 8px">
+              The names currently come from a static file that anyone can open. Copying them into Firestore puts them behind sign-in.
+              Run this once; after that the file can be deleted.
+            </div>
+            <button onclick="importInternsToFirestore()" style="padding:8px 14px;border:none;border-radius:10px;background:var(--primary-gradient);color:#fff;font-weight:800;font-size:12px;cursor:pointer">📥 Copy intern list to Firestore</button>
+          </div>
         </div>`;
       loadAdminUsers();
     } else {
@@ -2886,6 +2899,52 @@ function closeLightbox() {
     else return '';
     if (!d || isNaN(d.getTime())) return '';
     return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+  }
+
+  // The intern list used to be a static file, readable by anyone who opened its
+  // URL. It now lives in Firestore behind sign-in. Until the import has been
+  // run once, the built-in array is still there as the seed.
+  async function loadInternsFromFirestore() {
+    try {
+      const snap = await db.collection('interns').get();
+      if (snap.empty) return false;
+      const rows = [];
+      snap.forEach(d => {
+        const x = d.data() || {};
+        if (x.sno == null) return;
+        rows.push({ sno: Number(x.sno), roll: String(x.roll || ''), name: String(x.name || ''), batch: String(x.batch || '') });
+      });
+      if (!rows.length) return false;
+      rows.sort((a, b) => a.sno - b.sno);
+      interns.length = 0;
+      interns.push(...rows);
+      if (typeof executeSmartSearch === 'function') executeSmartSearch();
+      return true;
+    } catch (e) {
+      return false;   // signed out, or the rules are not published yet
+    }
+  }
+
+  async function importInternsToFirestore() {
+    if (!isAdmin) return;
+    const list = (typeof interns !== 'undefined' && interns.length) ? interns.slice() : [];
+    if (!list.length) { alert('Nothing to import — the list is empty.'); return; }
+    if (!confirm('Copy ' + list.length + ' interns into Firestore? Run this once.')) return;
+    try {
+      let batch = db.batch(), n = 0, done = 0;
+      for (const i of list) {
+        batch.set(db.collection('interns').doc(String(i.sno)), {
+          sno: Number(i.sno), roll: String(i.roll || ''), name: String(i.name || ''), batch: String(i.batch || '')
+        });
+        n++; done++;
+        if (n === 450) { await batch.commit(); batch = db.batch(); n = 0; }
+      }
+      if (n) await batch.commit();
+      alert('Imported ' + done + ' interns. The static file can now be removed.');
+    } catch (e) {
+      alert('Import failed: ' + (e && e.message ? e.message : 'unknown error') +
+            '\n\nPublish the updated firestore.rules first.');
+    }
   }
 
   // Admin-chosen ordering for the Labs tab. Pinned tests sit at the top; hidden

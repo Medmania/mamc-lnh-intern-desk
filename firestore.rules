@@ -217,6 +217,28 @@ service cloud.firestore {
       }
     }
 
+    // ========== INTERN LIST ==========
+    // Names, rolls and batches for the whole cohort. Signed-in only: the static
+    // data/data_interns.js that used to serve these was readable by anyone who
+    // opened the URL, signed in or not.
+    match /interns/{sno} {
+      allow read: if signedIn();
+
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasAll(['sno', 'roll', 'name', 'batch'])
+        && request.resource.data.sno is int
+        && request.resource.data.sno > 0
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.roll is string
+        && request.resource.data.roll.size() <= 40
+        && request.resource.data.batch is string
+        && request.resource.data.batch.size() <= 20;
+
+      allow delete: if isAdmin();
+    }
+
     // ========== CANTEEN & MESS CONTACTS ==========
     match /canteenContacts/{docId} {
       allow read: if true;

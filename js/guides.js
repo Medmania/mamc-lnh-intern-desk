@@ -84,16 +84,28 @@ function syncCategoryChipsUI() {
  */
 async function fetchClinicalGuides() {
   const container = document.getElementById("guidesResultsGrid");
+  // The Apps Script call takes a couple of seconds. Without a flag the first
+  // render shows "No matching guides found", which reads as an empty library
+  // rather than one still loading.
+  guidesLoading = true;
+  if (container) {
+    container.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-weight:600">Loading documents…</p>`;
+  }
   try {
     const res = await fetch(APPS_SCRIPT_URL);
     const data = await res.json();
     if (data.status === "success") {
       clinicalGuidesData = data.guides || [];
       await mergeMultiPageGuides();
+      guidesLoading = false;
       renderClinicalGuides();
+    } else {
+      guidesLoading = false;
+      if (container) container.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-size:13px">Could not load documents. Pull down to retry.</p>`;
     }
   } catch (err) {
-    if (container) container.innerHTML = `<p style="color:var(--text-muted);font-size:13px">Failed to load guides.</p>`;
+    guidesLoading = false;
+    if (container) container.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-size:13px">Could not load documents. Check your connection and try again.</p>`;
   }
 }
 
@@ -263,6 +275,11 @@ function renderClinicalGuides() {
 
   // Render Main Grid
   if (normalDocs.length === 0 && pinnedDocs.length === 0) {
+    if (guidesLoading) {
+      mainContainer.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-weight:600">Loading documents…</p>`;
+      if (pinnedSection) pinnedSection.style.display = "none";
+      return;
+    }
     mainContainer.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-weight:600">No matching guides found.</p>`;
     return;
   }
@@ -273,6 +290,8 @@ function renderClinicalGuides() {
 /**
  * Renders individual document card HTML
  */
+let guidesLoading = true;
+
 function createGuideCardHtml(g, isPinned = false) {
   const isImage = g.isImage || (g.imageUrl && g.imageUrl.includes("lh3.googleusercontent"));
   const fileLink = g.fileUrl || g.imageUrl || "";
@@ -342,6 +361,24 @@ function copyTemplateText(encodedText, btn) {
 /**
  * Lightbox modal control
  */
+let lightboxZoomStep = 0;   // 0 = fit, then 1.6x, then 2.4x
+
+function applyLightboxZoom() {
+  const stage = document.getElementById("lightboxStage");
+  const img = document.getElementById("lightboxImg");
+  if (!stage || !img) return;
+  const widths = ["100%", "160%", "240%"];
+  img.style.width = widths[lightboxZoomStep] || "100%";
+  img.style.maxHeight = lightboxZoomStep === 0 ? "82vh" : "none";
+  stage.scrollTop = 0;
+  stage.scrollLeft = 0;
+}
+
+function toggleLightboxZoom() {
+  lightboxZoomStep = (lightboxZoomStep + 1) % 3;
+  applyLightboxZoom();
+}
+
 function openLightbox(url) {
   const modal = document.getElementById("imageLightboxModal");
   const img = document.getElementById("lightboxImg");
@@ -349,12 +386,15 @@ function openLightbox(url) {
   if (modal && img) {
     img.src = url;
     if (dload) dload.href = url;
+    lightboxZoomStep = 0;
+    applyLightboxZoom();
     modal.classList.remove("hidden");
   }
 }
 
 function closeLightbox() {
   document.getElementById("imageLightboxModal")?.classList.add("hidden");
+  lightboxZoomStep = 0;
 }
 
 /**

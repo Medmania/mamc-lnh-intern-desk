@@ -77,6 +77,12 @@ body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans
 .header-banner::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 55%); pointer-events: none; }
 #pondCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; cursor: pointer; pointer-events: auto; }
 .header-banner h1, .header-banner .subtitle { position: relative; z-index: 5; }
+/* The koi canvas draws straight behind the title: white on bright teal, with
+   fish crossing the words. A soft scrim under the text keeps it readable
+   without hiding the pond at the edges. */
+.header-banner h1 { text-shadow: 0 2px 14px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.45); }
+.header-banner .subtitle { text-shadow: 0 1px 10px rgba(0,0,0,0.55), 0 1px 2px rgba(0,0,0,0.45); }
+.header-scrim { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(760px, 96%); height: 62%; pointer-events: none; z-index: 4; background: radial-gradient(ellipse at center, rgba(4,28,48,0.66) 0%, rgba(4,28,48,0.46) 45%, rgba(4,28,48,0) 74%); border-radius: 50%; }
 
 .header-top-bar { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; z-index: 20; flex-wrap: wrap; pointer-events: none; }
 .header-top-bar > * { pointer-events: auto; }
@@ -892,3 +898,16 @@ mark.faq-highlight { background: rgba(56, 189, 248, 0.35); color: inherit; paddi
 .wa-fab svg { width: 27px; height: 27px; display: block; }
 .wa-fab:hover { filter: brightness(1.07); transform: translateY(-1px); }
 .wa-fab:active { transform: scale(0.96); }
+
+/* Sign-in error, shown under the button instead of an alert() */
+/* Sign-in error: a toast at the bottom, not inline in the absolutely
+   positioned top bar, where it would push into the title. */
+.login-error { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; z-index: 10050; max-width: min(92vw, 380px); font-size: 12.5px; font-weight: 700; line-height: 1.45; color: #fecaca; background: rgba(127,29,29,0.95); border: 1px solid rgba(248,113,113,0.6); border-radius: 12px; padding: 10px 14px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+.login-error.hidden { display: none !important; }
+
+/* The floating buttons sit over the page; leave room so they never cover the
+   last line of content or the footer. */
+.container { padding-bottom: 86px; }
+
+/* One line under the hero saying what to do first */
+.header-hint { position: relative; z-index: 5; margin: 8px auto 0; max-width: 460px; font-size: 12.5px; font-weight: 700; color: #e0f2fe; background: rgba(4,28,48,0.42); border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 5px 14px; display: inline-block; text-shadow: 0 1px 3px rgba(0,0,0,0.4); }

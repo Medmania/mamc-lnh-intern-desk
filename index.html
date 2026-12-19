@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=77">
+  <link rel="stylesheet" href="css/styles.css?v=78">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -353,6 +353,7 @@
     <div class="header-top-bar">
       <div class="auth-area" id="authArea">
         <button class="auth-btn" id="loginBtn" onclick="loginWithGoogle()">🔐 Login with Google</button>
+        <div id="loginError" class="login-error hidden" role="alert"></div>
         <button class="auth-btn admin hidden" id="adminBtn" onclick="toggleAdminPanel()">⚙️ Admin Panel</button>
         <button class="auth-btn hidden" id="logoutBtn" onclick="logoutUser()">Logout</button>
       </div>
@@ -368,8 +369,10 @@
       <div class="hnp-name" id="hnpName"></div>
       <div class="hnp-sub" id="hnpSub"></div>
     </div>
+    <div class="header-scrim" aria-hidden="true"></div>
     <h1>MAMC-LNH Intern Portal</h1>
     <p class="subtitle">Roster • Labs • Hospital Directory</p>
+    <p class="header-hint">Type your name or S.No to see today's posting.</p>
   </div>
 
   <div id="linkPrompt" class="link-prompt hidden">
@@ -406,8 +409,9 @@
     <div id="adminContent"></div>
   </div>
 
-  <!-- DATE SELECTOR -->
-  <div class="card" style="margin-bottom:16px;padding:14px">
+  <!-- DATE SELECTOR (moved below the search box on the Roster tab) -->
+  <div id="dateCardAnchor"></div>
+  <div class="card" id="dateCardWrap" style="margin-bottom:16px;padding:14px">
     <div id="date-card" class="date-row" style="margin-bottom:0">
       <div style="flex:1">
         <label for="dutyDate" style="margin-bottom:4px">📅 Select Date to Check Posting:</label>
@@ -430,7 +434,7 @@
       </div>
       <div class="history-chips" id="historyChips"></div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px">
+    <div id="rosterSearchBlock" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px">
       <div>
         <label for="universalPersonInput">👤 Search Person (Name, Roll, S.No, Batch):</label>
         <input type="text" id="universalPersonInput" placeholder="e.g. Ankit, S.No 33, A7..." oninput="onPersonInput()">
@@ -664,7 +668,10 @@
 <!-- LIGHTBOX -->
 <div id="imageLightboxModal" class="hidden" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);z-index:10002;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-sizing:border-box" onclick="closeLightbox()">
   <span style="position:absolute;top:20px;right:24px;color:white;font-size:32px;font-weight:800;cursor:pointer">&times;</span>
-  <img id="lightboxImg" src="" style="max-width:95%;max-height:85vh;border-radius:12px;object-fit:contain" onclick="event.stopPropagation()">
+  <div id="lightboxStage" onclick="event.stopPropagation()" ondblclick="toggleLightboxZoom()" style="max-width:96vw;max-height:82vh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pinch-zoom;display:flex;align-items:flex-start;justify-content:center;border-radius:12px">
+    <img id="lightboxImg" src="" style="max-width:100%;max-height:82vh;border-radius:12px;object-fit:contain;transform-origin:center top;transition:width .15s" alt="Document">
+  </div>
+  <button onclick="event.stopPropagation();toggleLightboxZoom()" style="position:absolute;bottom:74px;right:20px;background:rgba(255,255,255,0.92);color:#0f172a;border:none;border-radius:50%;width:46px;height:46px;font-size:19px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.35)" title="Zoom in / out" aria-label="Zoom in or out">🔍</button>
   <a id="lightboxDownloadBtn" href="" target="_blank" download style="margin-top:14px;background:white;color:#0f172a;padding:8px 16px;border-radius:20px;font-weight:800;font-size:13px;text-decoration:none" onclick="event.stopPropagation()">⬇️ Open Full Resolution</a>
 </div>
 
@@ -811,19 +818,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=77"></script>
-<script src="data/data_burari.js?v=77"></script>
-<script src="data/data_burari_c.js?v=77"></script>
-<script src="data/data_periphery.js?v=77"></script>
-<script src="data/data_labs.js?v=77"></script>
-<script src="data/data_schedules.js?v=77"></script>
-<script src="data/data_units.js?v=77"></script>
-<script src="data/data_postings.js?v=77"></script>
+<script src="data/data_interns.js?v=78"></script>
+<script src="data/data_burari.js?v=78"></script>
+<script src="data/data_burari_c.js?v=78"></script>
+<script src="data/data_periphery.js?v=78"></script>
+<script src="data/data_labs.js?v=78"></script>
+<script src="data/data_schedules.js?v=78"></script>
+<script src="data/data_units.js?v=78"></script>
+<script src="data/data_postings.js?v=78"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=77"></script>
-<script src="js/guides.js?v=77"></script>
-<script src="js/pond.js?v=77"></script>
+<script src="js/roster.js?v=78"></script>
+<script src="js/guides.js?v=78"></script>
+<script src="js/pond.js?v=78"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -833,7 +840,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-18-v81";
+  const APP_BUILD = "2026-12-19-v82";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -1571,6 +1578,16 @@ function closeLightbox() {
   // is init code that can throw; if it did, a listener registered after it
   // would never attach and a signed-in user would look logged out until the
   // next reload.
+  // Returning from a redirect sign-in
+  auth.getRedirectResult().then(res => {
+    if (res && res.user) handleAuth(res.user);
+  }).catch(err => {
+    if (err && err.code && err.code !== 'auth/no-auth-event') {
+      setLoginError('Sign-in failed. Please try again.');
+      console.warn('Redirect result:', err);
+    }
+  });
+
   auth.onAuthStateChanged(user => {
     if (user) handleAuth(user);
     else {
@@ -1650,8 +1667,10 @@ function closeLightbox() {
     const lastSeen = localStorage.getItem("mamc_last_seen_version");
     const btn = document.getElementById("whatsNewBtn");
     if (lastSeen !== SITE_VERSION) {
+      // A dot on the button, not a modal over the page. The changelog used to
+      // open itself 900ms after paint, landing on top of the search box and
+      // shifting the layout under the reader's thumb.
       if (btn) btn.classList.add("has-new");
-      setTimeout(() => showWhatsNew(false), 900);
     } else if (btn) btn.classList.remove("has-new");
   }
 
@@ -1685,9 +1704,58 @@ function closeLightbox() {
   })();
 
   // AUTH
+  // Popups are blocked in every in-app browser (Instagram, WhatsApp, Facebook)
+  // and often on iOS Safari, so a popup-only sign-in locks those interns out
+  // entirely. Try a popup, fall back to a full redirect when it is blocked.
+  function isPopupHostile() {
+    const ua = navigator.userAgent || '';
+    const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|WhatsApp|Twitter/i.test(ua);
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    return ios || inApp || standalone;
+  }
+
+  function setLoginError(msg) {
+    const box = document.getElementById('loginError');
+    if (!box) return;
+    if (!msg) { box.classList.add('hidden'); box.textContent = ''; return; }
+    box.textContent = msg;
+    box.classList.remove('hidden');
+  }
+
   function loginWithGoogle() {
     const provider = new firebase.auth.GoogleAuthProvider();
-    auth.signInWithPopup(provider).then(res => handleAuth(res.user)).catch(err => alert("Login failed: " + err.message));
+    setLoginError('');
+    const btn = document.getElementById('loginBtn');
+    if (btn) btn.disabled = true;
+
+    const useRedirect = () => {
+      auth.signInWithRedirect(provider).catch(err => {
+        if (btn) btn.disabled = false;
+        setLoginError('Could not open Google sign-in. Open this page in Chrome or Safari, not inside an app.');
+        console.warn('Redirect sign-in failed:', err);
+      });
+    };
+
+    // A redirect is a full page load; on iOS and in-app browsers the popup is
+    // almost always refused, so do not even try.
+    if (isPopupHostile()) return useRedirect();
+
+    auth.signInWithPopup(provider).then(res => {
+      if (btn) btn.disabled = false;
+      handleAuth(res.user);
+    }).catch(err => {
+      if (btn) btn.disabled = false;
+      const code = err && err.code ? err.code : '';
+      const blocked = code === 'auth/popup-blocked'
+        || code === 'auth/operation-not-supported-in-this-environment'
+        || code === 'auth/cancelled-popup-request'
+        || /popup/i.test(err && err.message ? err.message : '');
+      if (blocked) return useRedirect();
+      if (code === 'auth/popup-closed-by-user') return;   // they changed their mind
+      setLoginError('Sign-in failed. Please try again, or open the site in Chrome or Safari.');
+      console.warn('Sign-in failed:', err);
+    });
   }
   function logoutUser() {
     auth.signOut().then(() => {
@@ -1727,6 +1795,7 @@ function closeLightbox() {
     renderUserHistory();
     updateMyDutyTab();
     setupWhatsApp();
+    placeDateCard('roster');
     if (!document.getElementById('guides-tab').classList.contains('hidden')) renderClinicalGuides();
     initPushNotifications();
     initFoodContactsListener();
@@ -1743,6 +1812,9 @@ function closeLightbox() {
       logoutBtn.textContent = `Logout (${currentUser.displayName || 'User'})`;
       if (isAdmin) adminBtn.classList.remove('hidden');
       else adminBtn.classList.add('hidden');
+      // the Guides tab's upload button was visible to everyone
+      const uploadBtn = document.getElementById('adminUploadBtn');
+      if (uploadBtn) uploadBtn.classList.toggle('hidden', !isAdmin);
       if (histBox) histBox.classList.remove('hidden');
     } else {
       loginBtn.classList.remove('hidden');
@@ -2305,7 +2377,23 @@ function closeLightbox() {
     switchTab('roster');
   }
 
+  // On the Roster tab the date picker sat above the search box, so the first
+  // control did nothing on its own and the thing people came for was below the
+  // fold. Put the search first there; the Schedule tab still needs the date.
+  function placeDateCard(tab) {
+    const wrap = document.getElementById('dateCardWrap');
+    const anchor = document.getElementById('dateCardAnchor');
+    const searchBlock = document.getElementById('rosterSearchBlock');
+    if (!wrap || !anchor) return;
+    if (tab === 'roster' && searchBlock) {
+      searchBlock.parentNode.insertBefore(wrap, searchBlock.nextSibling);
+    } else {
+      anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+    }
+  }
+
   function switchTab(tab) {
+    placeDateCard(tab);
     ['myduty','roster','schedule','lab','guides'].forEach(t => {
       const el = document.getElementById(t + '-tab');
       if (el) el.classList.add('hidden');

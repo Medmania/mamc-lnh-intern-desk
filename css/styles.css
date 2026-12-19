@@ -946,3 +946,7 @@ mark.faq-highlight { background: rgba(56, 189, 248, 0.35); color: inherit; paddi
 
 /* One line under the hero saying what to do first */
 .header-hint { position: relative; z-index: 5; margin: 8px auto 0; max-width: 460px; font-size: 12.5px; font-weight: 700; color: #e0f2fe; background: rgba(4,28,48,0.42); border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 5px 14px; display: inline-block; text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+
+/* Labs: pinned / hidden group headings */
+.lab-group-head { margin: 14px 2px 6px; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--text-muted); }
+.lab-group-head:first-child { margin-top: 2px; }

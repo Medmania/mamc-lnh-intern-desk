@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=85">
+  <link rel="stylesheet" href="css/styles.css?v=86">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -814,19 +814,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=85"></script>
-<script src="data/data_burari.js?v=85"></script>
-<script src="data/data_burari_c.js?v=85"></script>
-<script src="data/data_periphery.js?v=85"></script>
-<script src="data/data_labs.js?v=85"></script>
-<script src="data/data_schedules.js?v=85"></script>
-<script src="data/data_units.js?v=85"></script>
-<script src="data/data_postings.js?v=85"></script>
+<script src="data/data_interns.js?v=86"></script>
+<script src="data/data_burari.js?v=86"></script>
+<script src="data/data_burari_c.js?v=86"></script>
+<script src="data/data_periphery.js?v=86"></script>
+<script src="data/data_labs.js?v=86"></script>
+<script src="data/data_schedules.js?v=86"></script>
+<script src="data/data_units.js?v=86"></script>
+<script src="data/data_postings.js?v=86"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=85"></script>
-<script src="js/guides.js?v=85"></script>
-<script src="js/pond.js?v=85"></script>
+<script src="js/roster.js?v=86"></script>
+<script src="js/guides.js?v=86"></script>
+<script src="js/pond.js?v=86"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -836,7 +836,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-20-v89";
+  const APP_BUILD = "2026-12-20-v90";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -1800,6 +1800,7 @@ function closeLightbox() {
     updateMyDutyTab();
     setupWhatsApp();
     placeDateCard('roster');
+    loadLabLayout();
     if (!document.getElementById('guides-tab').classList.contains('hidden')) renderClinicalGuides();
     initPushNotifications();
     initFoodContactsListener();
@@ -2886,6 +2887,55 @@ function closeLightbox() {
     return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
   }
 
+  // Admin-chosen ordering for the Labs tab. Pinned tests sit at the top; hidden
+  // ones drop out of the list entirely except for the admin, who needs to see
+  // them in order to bring them back. Stored in Firestore so every visitor sees
+  // the same arrangement.
+  let labLayout = { pinned: [], hidden: [] };
+
+  async function loadLabLayout() {
+    try {
+      const snap = await db.collection('siteConfig').doc('labLayout').get();
+      if (snap.exists) {
+        const d = snap.data() || {};
+        labLayout = {
+          pinned: Array.isArray(d.pinned) ? d.pinned : [],
+          hidden: Array.isArray(d.hidden) ? d.hidden : []
+        };
+      }
+    } catch (e) {
+      // rules not published yet, or offline — fall back to no arrangement
+    }
+    searchLabTests();
+  }
+
+  async function saveLabLayout() {
+    try {
+      await db.collection('siteConfig').doc('labLayout').set({
+        pinned: labLayout.pinned,
+        hidden: labLayout.hidden,
+        updatedBy: currentUser ? currentUser.email : '',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    } catch (e) {
+      alert('Could not save. The Firestore rules for labLayout may not be published yet.');
+    }
+  }
+
+  function toggleLabPin(id) {
+    const i = labLayout.pinned.indexOf(id);
+    if (i === -1) labLayout.pinned.push(id); else labLayout.pinned.splice(i, 1);
+    saveLabLayout();
+    searchLabTests();
+  }
+
+  function toggleLabHide(id) {
+    const i = labLayout.hidden.indexOf(id);
+    if (i === -1) labLayout.hidden.push(id); else labLayout.hidden.splice(i, 1);
+    saveLabLayout();
+    searchLabTests();
+  }
+
   function searchLabTests() {
     const resDiv = document.getElementById('labResults');
     const select = document.getElementById('labHospitalSelect');
@@ -2920,7 +2970,37 @@ function closeLightbox() {
       return;
     }
 
-    resDiv.innerHTML = rows.map(labRowHtml).join('');
+    const hiddenSet = new Set(labLayout.hidden);
+    const pinnedSet = new Set(labLayout.pinned);
+
+    // A search or a category filter is an explicit request: show everything
+    // that matches, hidden or not, rather than silently omitting it.
+    const filtering = !!q || (cat && cat !== 'all');
+
+    let shown = rows;
+    let hiddenRows = [];
+    if (!filtering && !isAdmin) shown = rows.filter(r => !hiddenSet.has(r._id));
+    if (!filtering && isAdmin) {
+      hiddenRows = rows.filter(r => hiddenSet.has(r._id));
+      shown = rows.filter(r => !hiddenSet.has(r._id));
+    }
+
+    const pinned = shown.filter(r => pinnedSet.has(r._id));
+    const rest = shown.filter(r => !pinnedSet.has(r._id));
+
+    let html = '';
+    if (pinned.length) {
+      html += `<div class="lab-group-head">📌 Pinned</div>` + pinned.map(labRowHtml).join('');
+    }
+    if (rest.length) {
+      html += (pinned.length ? `<div class="lab-group-head">All tests (${rest.length})</div>` : '')
+        + rest.map(labRowHtml).join('');
+    }
+    if (hiddenRows.length) {
+      html += `<div class="lab-group-head">🙈 Hidden — only you can see these</div>` + hiddenRows.map(labRowHtml).join('');
+    }
+
+    resDiv.innerHTML = html;
     renderLabPhotos();
   }
 
@@ -2975,6 +3055,8 @@ function closeLightbox() {
         ${isAdmin ? `<div class="lab-admin-bar">
           <button class="lab-admin-btn" onclick="openLabEditor('${labEscapeHtml(id)}')">✏️ Edit</button>
           <button class="lab-admin-btn" onclick="verifyLab('${labEscapeHtml(id)}')">✔ Mark verified</button>
+          <button class="lab-admin-btn" onclick="toggleLabPin('${labEscapeHtml(id)}')">${labLayout.pinned.indexOf(id) === -1 ? '📌 Pin to top' : '📌 Unpin'}</button>
+          <button class="lab-admin-btn" onclick="toggleLabHide('${labEscapeHtml(id)}')">${labLayout.hidden.indexOf(id) === -1 ? '🙈 Hide' : '👁 Unhide'}</button>
           <button class="lab-admin-btn danger" onclick="retireLab('${labEscapeHtml(id)}')">🗑 Retire</button>
           ${row._edited ? `<button class="lab-admin-btn" onclick="revertLab('${labEscapeHtml(id)}')">↺ Restore original</button>` : ''}
         </div>` : ''}

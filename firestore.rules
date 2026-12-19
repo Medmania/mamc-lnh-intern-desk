@@ -37,13 +37,25 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // A signed-in user whose own profile has been linked to an intern record.
+    // Keeps roster photos out of the open while still letting the interns who
+    // actually need them read them.
+    function isLinkedIntern() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.internSno is int;
+    }
+
     // Admin identity comes from the signed ID token, which the client cannot
     // forge. The email must also be verified, so a password-based account
     // created with the admin address cannot be used before verification.
     function isAdmin() {
       return signedIn()
         && request.auth.token.email_verified == true
-        && request.auth.token.email == "ankitgarg8558@gmail.com";
+        && request.auth.token.email in [
+             "ankitgarg8558@gmail.com",
+             "dr.ankitraj8558@gmail.com"
+           ];
     }
 
     function isOwner(uid) {
@@ -122,7 +134,9 @@ service cloud.firestore {
     // overflow pages into the subcollection, so the caps below match the
     // client's own budget rather than fighting it.
     match /rosterUploads/{docId} {
-      allow read: if true;
+      // Was public: anyone holding the project key could read all ten roster
+      // photo documents without signing in.
+      allow read: if isAdmin() || isLinkedIntern();
 
       allow create, update: if isAdmin()
         && docId.size() <= 200
@@ -152,12 +166,52 @@ service cloud.firestore {
       allow delete: if isAdmin();
 
       match /pages/{pageId} {
-        allow read: if true;
+        allow read: if isAdmin() || isLinkedIntern();
 
         allow create, update: if isAdmin()
           && request.resource.data.keys().hasAll(['index', 'dataUrl'])
           && request.resource.data.index is int
           && isBlobPayload(request.resource.data.dataUrl);
+
+        allow delete: if isAdmin();
+      }
+    }
+
+    // ========== MULTI-PAGE GUIDE DOCUMENTS ==========
+    // Guides with several photos are stored here, because the Apps Script that
+    // holds the rest has no notion of pages. Public read; admin-only writes.
+    match /guidePages/{docId} {
+      allow read: if true;
+
+      allow create, update: if isAdmin()
+        && docId.size() <= 200
+        && request.resource.data.keys().hasAll(['title', 'dept', 'category', 'pages', 'totalPages', 'uploadedBy'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.dept is string
+        && request.resource.data.dept.size() <= 60
+        && request.resource.data.category is string
+        && request.resource.data.category.size() <= 60
+        && request.resource.data.pages is list
+        && request.resource.data.pages.size() <= 6
+        && request.resource.data.totalPages is int
+        && request.resource.data.totalPages <= 20
+        && request.resource.data.uploadedBy is string
+        && request.resource.data.uploadedBy.size() <= 120
+        && (!('templateText' in request.resource.data) || request.resource.data.templateText.size() <= 4000)
+        && (!('hasOverflowPages' in request.resource.data) || request.resource.data.hasOverflowPages is bool);
+
+      allow delete: if isAdmin();
+
+      match /pages/{pageId} {
+        allow read: if true;
+
+        allow create, update: if isAdmin()
+          && request.resource.data.keys().hasAll(['index', 'dataUrl'])
+          && request.resource.data.index is int
+          && request.resource.data.dataUrl is string
+          && request.resource.data.dataUrl.size() < 950000;
 
         allow delete: if isAdmin();
       }
@@ -185,16 +239,26 @@ service cloud.firestore {
     match /siteConfig/{doc} {
       allow read: if true;
 
-      allow create, update: if isAdmin()
-        && doc == 'whatsNew'
-        && request.resource.data.keys().hasAll(['version', 'changelog'])
-        && request.resource.data.version is string
-        && request.resource.data.version.size() > 0
-        && request.resource.data.version.size() <= 40
-        && request.resource.data.changelog is list
-        && request.resource.data.changelog.size() > 0
-        && request.resource.data.changelog.size() <= 30
-        && (!('updatedBy' in request.resource.data) || request.resource.data.updatedBy.size() <= 120);
+      allow create, update: if isAdmin() && (
+        // What's New
+        (doc == 'whatsNew'
+          && request.resource.data.keys().hasAll(['version', 'changelog'])
+          && request.resource.data.version is string
+          && request.resource.data.version.size() > 0
+          && request.resource.data.version.size() <= 40
+          && request.resource.data.changelog is list
+          && request.resource.data.changelog.size() > 0
+          && request.resource.data.changelog.size() <= 30
+          && (!('updatedBy' in request.resource.data) || request.resource.data.updatedBy.size() <= 120))
+        ||
+        // Labs tab arrangement: which tests the admin pinned or hid
+        (doc == 'labLayout'
+          && request.resource.data.keys().hasAll(['pinned', 'hidden'])
+          && request.resource.data.pinned is list
+          && request.resource.data.pinned.size() <= 200
+          && request.resource.data.hidden is list
+          && request.resource.data.hidden.size() <= 200)
+      );
 
       allow delete: if isAdmin();
     }
@@ -217,14 +281,17 @@ service cloud.firestore {
     }
 
     // ========== USER PROFILES & PREFERENCES ==========
-    // Owner only, and only the five fields the app actually writes.
+    // Owner writes, admin reads. Only the six fields the app actually writes.
     // uid must match the document id so a profile cannot be repointed.
     match /users/{userId} {
-      allow read: if isOwner(userId);
+      // Admin reads the whole collection to see who has signed up; everyone
+      // else sees only their own profile.
+      allow read: if isOwner(userId) || isAdmin();
 
       allow create, update: if isOwner(userId)
         && request.resource.data.keys().hasOnly([
-             'uid', 'email', 'displayName', 'emailNotifications', 'lastLogin'
+             'uid', 'email', 'displayName', 'emailNotifications', 'lastLogin',
+             'createdAt'
            ])
         && request.resource.data.uid == userId
         && request.resource.data.email is string
@@ -233,6 +300,13 @@ service cloud.firestore {
             || request.resource.data.displayName.size() <= 120)
         && (!('emailNotifications' in request.resource.data)
             || request.resource.data.emailNotifications is bool);
+
+      // The admin links an account to an intern record. Only these three keys
+      // may be touched this way, so an admin cannot edit someone's profile
+      // through the same path, and an owner can never set their own internSno.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['internSno', 'linkedBy', 'linkedAt']);
 
       allow delete: if isOwner(userId);
     }

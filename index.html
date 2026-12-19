@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=96">
+  <link rel="stylesheet" href="css/styles.css?v=97">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -819,18 +819,18 @@
      this file, which anyone could open. The array stays as the slot the
      loader fills once there is a session. -->
 <script>var interns = [];</script>
-<script src="data/data_burari.js?v=96"></script>
-<script src="data/data_burari_c.js?v=96"></script>
-<script src="data/data_periphery.js?v=96"></script>
-<script src="data/data_labs.js?v=96"></script>
-<script src="data/data_schedules.js?v=96"></script>
-<script src="data/data_units.js?v=96"></script>
-<script src="data/data_postings.js?v=96"></script>
+<script src="data/data_burari.js?v=97"></script>
+<script src="data/data_burari_c.js?v=97"></script>
+<script src="data/data_periphery.js?v=97"></script>
+<script src="data/data_labs.js?v=97"></script>
+<script src="data/data_schedules.js?v=97"></script>
+<script src="data/data_units.js?v=97"></script>
+<script src="data/data_postings.js?v=97"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=96"></script>
-<script src="js/guides.js?v=96"></script>
-<script src="js/pond.js?v=96"></script>
+<script src="js/roster.js?v=97"></script>
+<script src="js/guides.js?v=97"></script>
+<script src="js/pond.js?v=97"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -840,7 +840,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-21-v100";
+  const APP_BUILD = "2026-12-21-v101";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -2512,7 +2512,9 @@ function closeLightbox() {
     }
     if (!currentUserSno) {
       box.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:13px">
-        Your account isn’t linked to an intern record yet. Ask the admin for your S.No.</div>`;
+        Your account isn’t linked to an intern record yet, so there is no “my duty” to show.
+        Ask the admin for your S.No.<br>
+        <span style="font-size:12px">You can still see who is posted where in the <b>Roster</b> tab.</span></div>`;
       return;
     }
     const sno = currentUserSno;

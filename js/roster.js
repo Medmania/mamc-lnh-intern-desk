@@ -246,15 +246,19 @@ function unitKeyFromWard(text) {
 
 function unitKeyFromTitle(title) {
   const text = String(title || '').replace(/<[^>]*>/g, ' ');
-  const m = text.match(/\bUnit\s*([0-9]{1,2}|[IVX]{1,4}|[A-Z])\b/i);
+  // The letter form needs a real space and a capital: without that, "Wards &
+  // Units" matches as "Unit" + "s" and every ward row claims "Unit S".
+  const mLetter = text.match(/\bUnit\s+([A-Z])\b/);
+  if (mLetter && !/^[IVX]$/.test(mLetter[1])) {
+    // Psychiatry names its units A and B rather than 1 and 2
+    return 'Unit ' + mLetter[1];
+  }
+  const m = text.match(/\bUnit\s*([0-9]{1,2}|[IVX]{1,4})\b/i);
   if (!m) return null;
   const token = m[1];
   let n;
   if (/^[0-9]+$/.test(token)) {
     n = parseInt(token, 10);
-  } else if (/^[A-Z]$/i.test(token) && !/^[IVX]$/i.test(token)) {
-    // Psychiatry names its units A and B rather than 1 and 2
-    return 'Unit ' + token.toUpperCase();
   } else {
     const value = { I: 1, V: 5, X: 10 };
     const up = token.toUpperCase();

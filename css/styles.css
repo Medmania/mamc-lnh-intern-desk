@@ -258,7 +258,42 @@ tr:hover td { background: var(--table-hover) !important; }
   gap: 6px;
   flex-wrap: wrap;
   justify-content: flex-end;
-  flex-shrink: 0;
+  /* Was flex-shrink: 0, so the long "Unit 1 • Dr. Latika Sahu" badge took
+     whatever it needed and the student's name absorbed the entire squeeze.
+     The name is what people are scanning for, so the badge gives way. */
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+/* the unit badge truncates before the name does */
+.intern-right .badge-unit {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  /* On a phone there is not enough width for name and unit on one line.
+     Stack them: the name gets the full row, the badges sit underneath. */
+  .intern-compact-card {
+    flex-wrap: wrap;
+    padding: 7px 11px;
+    gap: 5px;
+  }
+  .intern-left {
+    flex: 1 1 100%;
+  }
+  .intern-right {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    margin-top: 0;
+  }
+  .intern-right .badge-sub,
+  .intern-right .badge-unit {
+    font-size: 10.5px;
+    padding: 2px 8px;
+  }
 }
 
 @media (max-width: 520px) {

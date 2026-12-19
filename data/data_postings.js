@@ -2013,4 +2013,46 @@ const unitPostings = [
   { sno: 30, start: "2026-09-19", end: "2026-10-02", dept: "Ortho", unit: "Unit 3" },
   { sno: 212, start: "2026-09-19", end: "2026-10-02", dept: "Ortho", unit: "Unit 3" },
 
+
+  // ==========================================================
+  // PSYCHIATRY — A7 and A8, 19/12/2026 to 01/01/2027
+  //
+  // Two teams on alternating days. The sheet's S.Nos did not match its own
+  // names: they were shifted by two, and four of them (35-38) belong to A9,
+  // whose Psychiatry fortnight is weeks 27-28, not this one. Encoded from the
+  // NAMES, which resolve onto A7 + A8 - exactly the pair on Psychiatry in
+  // weeks 31-32. Unit A's Ankit Kumar confirmed as S.No 27.
+  // ==========================================================
+
+  { sno: 27, start: "2026-12-19", end: "2027-01-01", dept: "Psychiatry", unit: "Unit A" },
+  { sno: 29, start: "2026-12-19", end: "2027-01-01", dept: "Psychiatry", unit: "Unit A" },
+  { sno: 31, start: "2026-12-19", end: "2027-01-01", dept: "Psychiatry", unit: "Unit A" },
+  { sno: 33, start: "2026-12-19", end: "2027-01-01", dept: "Psychiatry", unit: "Unit A" },
+  { sno: 212, start: "2026-12-19", end: "2027-01-01", dept: "Psychiatry", unit: "Unit A" },
+
+  { sno: 28, start: "2026-12-19", end: "2027-01-01", dept: "Psychiatry", unit: "Unit B" },
+  { sno: 30, start: "2026-12-19", end: "2027-01-01", dept: "Psychiatry", unit: "Unit B" },
+  { sno: 32, start: "2026-12-19", end: "2027-01-01", dept: "Psychiatry", unit: "Unit B" },
+  { sno: 34, start: "2026-12-19", end: "2027-01-01", dept: "Psychiatry", unit: "Unit B" },
+  { sno: 211, start: "2026-12-19", end: "2027-01-01", dept: "Psychiatry", unit: "Unit B" },
+
 ];
+
+// Psychiatry also runs a one-intern-per-day duty roster, separate from which
+// unit you are posted in. Keyed by date, then unit letter.
+const psychiatryDuty = {
+  "2026-12-19": { A: 212, B: 28 },
+  "2026-12-20": { A: 29,  B: 28 },
+  "2026-12-21": { A: 31,  B: 28 },
+  "2026-12-22": { A: 29,  B: 32 },
+  "2026-12-23": { A: 27,  B: 32 },
+  "2026-12-24": { A: 27,  B: 34 },
+  "2026-12-25": { A: 33,  B: 34 },
+  "2026-12-26": { A: 27,  B: 34 },
+  "2026-12-27": { A: 31,  B: 211 },
+  "2026-12-28": { A: 31,  B: 30 },
+  "2026-12-29": { A: 33,  B: 30 },
+  "2026-12-30": { A: 212, B: 30 },
+  "2026-12-31": { A: 29,  B: 211 },
+  "2027-01-01": { A: 33,  B: 211 }
+};

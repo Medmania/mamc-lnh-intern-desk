@@ -594,6 +594,25 @@ function burariBlockSectionHtml(sno, selectedDate) {
 // Casualty and Pulmonary Medicine change shift daily, so the intern wants the
 // fortnight, not just today. Unit-based departments are skipped: their posting
 // does not vary by day, so a list would just repeat one line.
+// Psychiatry puts one intern from each unit on duty each day, which is not the
+// same as the unit they are posted in. Reads the separate roster and says who
+// has it.
+function psychiatryDutyHtml(sno, dateStr) {
+  if (typeof psychiatryDuty === 'undefined' || !psychiatryDuty) return '';
+  const day = psychiatryDuty[dateStr];
+  if (!day) return '';
+  const me = getSpecialUnitInfo(sno, dateStr);
+  if (!me || me.dept !== 'Psychiatry') return '';
+  const letter = String(me.unit || '').replace(/^Unit\s*/i, '').trim().toUpperCase();
+  const dutySno = day[letter];
+  if (!dutySno) return '';
+  const mine = Number(dutySno) === Number(sno);
+  return `<div style="margin-top:8px;background:${mine ? 'rgba(34,197,94,0.12)' : 'var(--box-bg)'};border:1px solid ${mine ? 'rgba(34,197,94,0.45)' : 'var(--border)'};border-radius:11px;padding:8px 11px">
+    <div style="font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--text-muted)">🩺 ${rosterEscapeHtml(me.unit)} duty · ${formatDateShort(dateStr)}</div>
+    <div style="font-size:13px;font-weight:800;color:var(--text);margin-top:2px">${rosterEscapeHtml(internNameFor(dutySno))}${mine ? ' <span style="color:#16a34a">— that\'s you</span>' : ''}</div>
+  </div>`;
+}
+
 function shiftDutyTimelineHtml(sno, dateStr) {
   if (!isLoggedIn()) return '';
 
@@ -1099,6 +1118,7 @@ function executeSmartSearch() {
             </div>
             
             ${coHtml}
+            ${psychiatryDutyHtml(student.sno, selectedDate)}
             ${shiftTimeline}
 
             ${burariDutyInfo && !isBurariBlockDate(selectedDate)

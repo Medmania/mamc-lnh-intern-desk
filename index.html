@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=92">
+  <link rel="stylesheet" href="css/styles.css?v=93">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -814,19 +814,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=92"></script>
-<script src="data/data_burari.js?v=92"></script>
-<script src="data/data_burari_c.js?v=92"></script>
-<script src="data/data_periphery.js?v=92"></script>
-<script src="data/data_labs.js?v=92"></script>
-<script src="data/data_schedules.js?v=92"></script>
-<script src="data/data_units.js?v=92"></script>
-<script src="data/data_postings.js?v=92"></script>
+<script src="data/data_interns.js?v=93"></script>
+<script src="data/data_burari.js?v=93"></script>
+<script src="data/data_burari_c.js?v=93"></script>
+<script src="data/data_periphery.js?v=93"></script>
+<script src="data/data_labs.js?v=93"></script>
+<script src="data/data_schedules.js?v=93"></script>
+<script src="data/data_units.js?v=93"></script>
+<script src="data/data_postings.js?v=93"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=92"></script>
-<script src="js/guides.js?v=92"></script>
-<script src="js/pond.js?v=92"></script>
+<script src="js/roster.js?v=93"></script>
+<script src="js/guides.js?v=93"></script>
+<script src="js/pond.js?v=93"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -836,7 +836,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-21-v96";
+  const APP_BUILD = "2026-12-21-v97";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -2002,6 +2002,7 @@ function closeLightbox() {
           </p>
           <div id="adminUsersSummary" style="font-size:13px;color:var(--text-muted)">Loading…</div>
           <div id="adminUsersList" style="margin-top:10px"></div>
+          <div id="adminInternRoster" style="margin-top:16px"></div>
 
           <div style="margin-top:16px;padding:12px;border:1px dashed var(--border);border-radius:12px;background:var(--box-bg)">
             <div style="font-size:12.5px;font-weight:800;color:var(--text)">Intern list — move to Firestore</div>
@@ -2016,6 +2017,54 @@ function closeLightbox() {
     } else {
       content.innerHTML = `<p style="color:var(--text-muted)">Notes / future tools will appear here.</p>`;
     }
+  }
+
+  // The accounts list shows people who have signed in, which is not the same as
+  // the cohort. This shows the other half: every intern, and whether an account
+  // has been linked to them yet.
+  function renderAdminInternRoster(people) {
+    const box = document.getElementById('adminInternRoster');
+    if (!box) return;
+    const linked = {};
+    (people || []).forEach(p => { if (p.internSno) linked[Number(p.internSno)] = p.email || 'linked'; });
+    window.__adminLinked = linked;
+
+    const list = (typeof interns !== 'undefined' && interns) ? interns : [];
+    const count = list.filter(i => linked[Number(i.sno)]).length;
+
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+        <div style="font-size:12.5px;font-weight:800;color:var(--text)">📋 Intern roster</div>
+        <div style="font-size:11px;color:var(--text-muted)">${count} of ${list.length} linked</div>
+      </div>
+      <input id="adminInternFilter" type="text" placeholder="Filter by name, S.No or batch…" oninput="filterAdminInternRoster(this.value)"
+             style="width:100%;margin:8px 0;padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:13px;box-sizing:border-box">
+      <div id="adminInternList" style="max-height:320px;overflow-y:auto"></div>`;
+    filterAdminInternRoster('');
+  }
+
+  function filterAdminInternRoster(q) {
+    const box = document.getElementById('adminInternList');
+    if (!box) return;
+    const linked = window.__adminLinked || {};
+    const needle = String(q || '').toLowerCase().trim();
+    const list = (typeof interns !== 'undefined' && interns ? interns : []).filter(i =>
+      !needle
+      || String(i.name).toLowerCase().includes(needle)
+      || String(i.sno) === needle
+      || String(i.batch).toLowerCase() === needle);
+
+    if (!list.length) {
+      box.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:8px">No match.</div>';
+      return;
+    }
+    box.innerHTML = list.map(i => {
+      const acct = linked[Number(i.sno)];
+      return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px solid var(--border);font-size:12px">
+        <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>#${i.sno}</b> ${labEscapeHtml(i.name)} <span style="color:var(--text-muted)">· ${labEscapeHtml(i.batch)}</span></span>
+        <span style="flex-shrink:0;font-weight:700;color:${acct ? '#16a34a' : 'var(--text-muted)'}">${acct ? '✓ linked' : '—'}</span>
+      </div>`;
+    }).join('');
   }
 
   // Links a signed-in account to an intern record. Only an admin can do this —
@@ -2076,6 +2125,9 @@ function closeLightbox() {
       people.forEach(p => { p._first = stamp(p.createdAt); p._last = stamp(p.lastLogin); });
       people.sort((a, b) => (b._first || b._last) - (a._first || a._last));
 
+      // the other half of this tab: the cohort itself, not just who has signed in
+      renderAdminInternRoster(people);
+
       const now = Date.now();
       const week = people.filter(p => p._first && now - p._first < 7 * 864e5).length;
       const unlinked = people.filter(p => !p.internSno).length;
@@ -2112,6 +2164,7 @@ function closeLightbox() {
           Publish the updated rules that let <code>isAdmin()</code> read <code>users</code>, then reload.<br>
           <span style="color:var(--text-muted);font-size:12px">(${labEscapeHtml(e.message || 'permission denied')})</span>
         </div>`;
+      renderAdminInternRoster([]);
     }
   }
 

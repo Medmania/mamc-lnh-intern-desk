@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=103">
+  <link rel="stylesheet" href="css/styles.css?v=104">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -477,7 +477,6 @@
       <label for="scheduleSearch">🔍 Search Facility, Clinic, Room or Day:</label>
       <input type="text" id="scheduleSearch" placeholder="Type e.g., Diabetes, Room 310..." oninput="onScheduleSearchInput()">
     </div>
-    <div style="text-align:center;color:var(--text-muted);font-size:12px;margin:-6px 0 10px 0">— OR SELECT CATEGORY —</div>
     <div class="input-group">
       <label for="deptScheduleSelect">Select Department or Special Clinic:</label>
       <select id="deptScheduleSelect" onchange="onScheduleSelectChange()">
@@ -822,18 +821,18 @@
      this file, which anyone could open. The array stays as the slot the
      loader fills once there is a session. -->
 <script>var interns = [];</script>
-<script src="data/data_burari.js?v=103"></script>
-<script src="data/data_burari_c.js?v=103"></script>
-<script src="data/data_periphery.js?v=103"></script>
-<script src="data/data_labs.js?v=103"></script>
-<script src="data/data_schedules.js?v=103"></script>
-<script src="data/data_units.js?v=103"></script>
-<script src="data/data_postings.js?v=103"></script>
+<script src="data/data_burari.js?v=104"></script>
+<script src="data/data_burari_c.js?v=104"></script>
+<script src="data/data_periphery.js?v=104"></script>
+<script src="data/data_labs.js?v=104"></script>
+<script src="data/data_schedules.js?v=104"></script>
+<script src="data/data_units.js?v=104"></script>
+<script src="data/data_postings.js?v=104"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=103"></script>
-<script src="js/guides.js?v=103"></script>
-<script src="js/pond.js?v=103"></script>
+<script src="js/roster.js?v=104"></script>
+<script src="js/guides.js?v=104"></script>
+<script src="js/pond.js?v=104"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -843,7 +842,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-21-v107";
+  const APP_BUILD = "2026-12-21-v108";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -3145,7 +3144,7 @@ function closeLightbox() {
         ${sundayBannerHtml}
         <div class="result-card" style="overflow:hidden;margin-bottom:0">
           <div class="schedule-header">${category.name}</div>
-          <div class="unit-hint">👆 Tap a unit to see the interns posted there, the OT timings and the room numbers.</div>
+          <div class="unit-hint">👆 Tap a unit to see who is posted there, the days and the room numbers.</div>
           <div class="unit-list">
               ${(() => { let emPlaced = false; return category.units.map(u => {
                 // Paediatrics has two entries sharing one ward, so the ward
@@ -3167,7 +3166,7 @@ function closeLightbox() {
                 const opdBrief = opdMatch ? opdMatch[1].trim() : '';
 
                 return `
-                  <details class="unit-item${isSundayUnit ? ' is-sunday' : ''}"${isSundayUnit ? ' open' : ''}>
+                  <details class="unit-item${isSundayUnit ? ' is-sunday' : ''}${/^wards?\s*&\s*units$/i.test(String(u.title).trim()) ? ' is-directory' : ''}"${isSundayUnit ? ' open' : ''}>
                     <summary>
                       <span class="unit-head">
                         <b class="unit-title">${u.title}</b>${wardKey ? `<span class="unit-ward">Ward ${wardKey}</span>` : ''}${dutyBadge}

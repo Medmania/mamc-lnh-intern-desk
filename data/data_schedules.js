@@ -670,7 +670,7 @@ const deptSchedules = [
       { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ward 2 (Ground Floor)<br><i>36 total beds</i>" },
       { title: "Psychiatry Unit A <span style='font-weight:normal;'>(Dr. P.S. Biswas — HOD, Dr. Arunlata Agarwal, Dr. Mahima Malhotra)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">🔹 <b>OPD:</b> Mon / Wed / Fri</span></div>', location: "Rooms 4, 6, 15" },
       { title: "Psychiatry Unit B <span style='font-weight:normal;'>(Dr. S. Jena, Dr. Anurag Jhanjee, Dr. Amandeep Goyal)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">🔹 <b>OPD:</b> Tue / Thu / Sat</span></div>', location: "Rooms 4, 6, 8" },
-      { title: "Child Psychiatry Clinic <span style='font-weight:normal;'>(Dr. S. Jena / Dr. Anurag Jhangee / Dr. Amandeep Goyal)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Tuesday</span></div>', location: "Room 04A" },
+      { title: "Child Psychiatry Clinic <span style='font-weight:normal;'>(Dr. S. Jena / Dr. Anurag Jhanjee / Dr. Amandeep Goyal)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Tuesday</span></div>', location: "Room 04A" },
       { title: "De-addiction Clinic <span style='font-weight:normal;'>(Dr. P.S. Biswas / Dr. Mahima Malhotra)</span>", days: '<div class="opd-badges-container"><span class="opd-badge">Wednesday</span></div>', location: "Room 6" }
     ]
   },

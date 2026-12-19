@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=80">
+  <link rel="stylesheet" href="css/styles.css?v=81">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -481,13 +481,9 @@
       <label for="deptScheduleSelect">Select Department or Special Clinic:</label>
       <select id="deptScheduleSelect" onchange="onScheduleSelectChange()">
         <option value="">✨ -- Select Department or Specialty --</option>
-        <optgroup label="🛏️ WARD / DUTY ROSTERS">
-          <option value="roster:Pulm Med">🫁 Pulmonary Medicine — duty roster</option>
-          <option value="roster:Casualty">🚑 Casualty / Emergency — duty roster</option>
-          <option value="roster:Burari">🏥 Burari Hospital (PSM) — duty roster</option>
-        </optgroup>
         <optgroup label="🏥 MAIN OPD DEPARTMENTS">
           <option value="medicine">💊 General Medicine</option>
+          <option value="clinic_pulm">🫁 Pulmonary Medicine Clinic</option>
           <option value="surgery">🔪 General Surgery</option>
           <option value="gynae">👶 Gynecology & ANC</option>
           <option value="ophtha">👁️ Ophthalmology (GNEC)</option>
@@ -818,19 +814,19 @@
 </div>
 
 <!-- DATA SCRIPTS -->
-<script src="data/data_interns.js?v=80"></script>
-<script src="data/data_burari.js?v=80"></script>
-<script src="data/data_burari_c.js?v=80"></script>
-<script src="data/data_periphery.js?v=80"></script>
-<script src="data/data_labs.js?v=80"></script>
-<script src="data/data_schedules.js?v=80"></script>
-<script src="data/data_units.js?v=80"></script>
-<script src="data/data_postings.js?v=80"></script>
+<script src="data/data_interns.js?v=81"></script>
+<script src="data/data_burari.js?v=81"></script>
+<script src="data/data_burari_c.js?v=81"></script>
+<script src="data/data_periphery.js?v=81"></script>
+<script src="data/data_labs.js?v=81"></script>
+<script src="data/data_schedules.js?v=81"></script>
+<script src="data/data_units.js?v=81"></script>
+<script src="data/data_postings.js?v=81"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=80"></script>
-<script src="js/guides.js?v=80"></script>
-<script src="js/pond.js?v=80"></script>
+<script src="js/roster.js?v=81"></script>
+<script src="js/guides.js?v=81"></script>
+<script src="js/pond.js?v=81"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -840,7 +836,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-19-v84";
+  const APP_BUILD = "2026-12-19-v85";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {

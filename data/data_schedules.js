@@ -508,10 +508,16 @@ const deptSchedules = [
     ]
   },
   {
+    id: "clinic_pulm",
+    name: "Pulmonary Medicine Clinic (09:00 AM - 01:00 PM)",
+    units: [
+      { title: 'Pulmonary Clinic <span style="font-weight: normal;">(Dr. Naresh Kumar — HOD, Dr. Shipra, Dr. Amitesh)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Tue / Thu / Sat (Morning)</span></div>', location: "<b>OPD</b> (Rooms 111, 112, 113)<br><b>Ward:</b> Ward 26" }
+    ]
+  },
+  {
     id: "clinic_med",
     name: "Medicine Evening Special Clinics (02:00 PM - 04:00 PM)",
     units: [
-      { title: 'Pulmonary Clinic <span style="font-weight: normal;">(Dr. Naresh Kumar)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Tue / Thu / Sat (Morning)</span></div>', location: "<b>OPD</b> (Rooms 111, 113)<br><b>Ward:</b> Ward 26" },
       { title: 'Hepatology Clinic <span style="font-weight: normal;">(Dr. S. Anuradha)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Mon to Sat (Morning)</span></div>', location: "OPD Block 1st Floor (Room 139)" },
       { title: 'Diabetes Clinic <span style="font-weight: normal;">(Dr. Sanjay Pandit)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Monday</span></div>', location: "OPD Block 3rd Floor (Rooms 316, 322, 323, 324, 325)" },
       { title: 'Hematology Clinic <span style="font-weight: normal;">(Dr. Sunita Aggarwal)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Tuesday</span></div>', location: "OPD Block 3rd Floor (Rooms 310, 311, 312, 313, 315)" },

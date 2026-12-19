@@ -165,7 +165,11 @@ function getSpecialUnitInfo(sno, dateStr) {
   // person that day. Otherwise the row is the only information we hold and
   // hiding it would leave a blank where there is real data.
   if (want && picked.dept !== want && rows.some(r => r.dept === want)) return null;
-  return picked;
+  // Only ObsGynae's rows carry an incharge; fill the rest from the schedule so
+  // the badge can show the unit head for every department.
+  const out = Object.assign({}, picked);
+  if (!out.incharge) out.incharge = inchargeFromSchedule(out.dept, out.unit);
+  return out;
 }
 
 // ============================================================

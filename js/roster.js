@@ -641,12 +641,12 @@ function shiftDutyTimelineHtml(sno, dateStr) {
     return out;
   }
 
-  // The block covering the chosen date; otherwise the next to come, so an
-  // intern whose first shift is days away still sees the list.
+  // Only the block that actually covers the chosen date. The old code fell
+  // back to the next block, then to the last one, which is how a finished
+  // posting kept showing: on 19/12 the intern had moved to Psychiatry, so
+  // Pulm Med (ended 18/12) was the last block and got displayed as if current.
   const hisBlocks = blocksOf(all);
-  let win = hisBlocks.find(b => dateStr >= b.start && dateStr <= b.end);
-  if (!win) win = hisBlocks.filter(b => b.start > dateStr).sort((a, b) => a.start < b.start ? -1 : 1)[0];
-  if (!win) win = hisBlocks[hisBlocks.length - 1];
+  const win = hisBlocks.find(b => dateStr >= b.start && dateStr <= b.end);
   if (!win) return '';
 
   // Show the department's posting period, not his own sparse days: he is in
@@ -689,17 +689,11 @@ function shiftDutyTimelineHtml(sno, dateStr) {
     </div>`;
   }).join('');
 
-  const outside = (dateStr < start || dateStr > end);
-  const note = outside
-    ? `<div style="font-size:11px;color:var(--text-muted);font-weight:700;margin-top:4px">You are not on ${rosterEscapeHtml(win.dept)} on the chosen date — showing ${formatDateShort(start)} to ${formatDateShort(end)}.</div>`
-    : '';
-
   return `<div style="margin-top:12px">
     <div style="display:flex;justify-content:space-between;align-items:baseline">
       <div style="font-size:12.5px;font-weight:800;color:var(--text)">📅 ${rosterEscapeHtml(win.dept)} — your ${dayList.length} duty days</div>
       <div style="font-size:11px;color:var(--text-muted)">${formatDateShort(start)} – ${formatDateShort(end)}</div>
     </div>
-    ${note}
     <div class="timeline-burari-days" style="display:block;position:relative;max-height:230px;overflow-y:auto;overscroll-behavior:contain;padding:8px;margin-top:8px;border:1px solid var(--border);border-radius:12px;background:var(--box-bg)">${rows}</div>
   </div>`;
 }

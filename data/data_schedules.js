@@ -91,6 +91,7 @@ const deptSchedules = [
     id: "medicine",
     name: "Medicine Morning OPD (09:00 AM - 01:00 PM)",
     units: [
+      { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ward 25 (CCU)<br>Ward 27<br>Ward 28<br>Ward 29<br>Ward 30<br>Ward 31<br>Ward 32" },
       { 
         title: 'Unit 1 <span style="font-weight: normal;">(Dr. Anurag Rohatgi)</span>', 
         days: '<div class="opd-badges-container"><span class="opd-badge">🔹 <b>OPD:</b> Mon & Thu</span><span class="opd-badge emergency">🚨 <b>Em:</b> Monday</span></div>', 
@@ -163,6 +164,7 @@ const deptSchedules = [
     id: "ent",
     name: "ENT Morning OPD (09:00 AM - 01:00 PM)",
     units: [
+      { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ward 6A<br>Ward 6B<br>Ward 7B" },
       { 
         title: 'Unit 1 <span style="font-weight: normal;">(Dr. Ishwar Singh)</span>', 
         days: '<div class="opd-badges-container"><span class="opd-badge">🔹 <b>OPD:</b> Mon / Thu</span><span class="opd-badge">🔵 <b>OT:</b> Tue / Fri</span><span class="opd-badge">🔵 <b>Ward:</b> Wed / Sat</span></div>', 
@@ -184,6 +186,7 @@ const deptSchedules = [
     id: "ophtha",
     name: "Ophthalmology OPD, OT & Round Schedule (Guru Nanak Eye Centre)",
     units: [
+      { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ward 1 (GNEC — numbers overlap with the main hospital)" },
       { 
         title: 'Unit 1A <span style="font-weight: normal;">(Dr. Paromita Dutta)</span>', 
         days: '<div class="opd-badges-container"><span class="opd-badge">🔹 <b>OPD:</b> Mon & Thu</span><span class="opd-badge">🔵 <b>OT:</b> Wed & Sat</span><span class="opd-badge">🔵 <b>Round:</b> Tue & Fri</span></div>', 
@@ -220,6 +223,7 @@ const deptSchedules = [
     id: "ortho",
     name: "Orthopedics OPD, OT & Emergency Schedule",
     units: [
+      { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ortho Block, separate building — numbers overlap with the main hospital<br>Ward 3A · Ward 3B (♂) · Ward 3C (♀) · Ward 4A (♂) · Ward 4B (♀) · Ward 5A (♂) · Ward 5B (♀)" },
       { 
         title: 'Orthopedics Unit 1 <span style="font-weight: normal;">(Dr. Lalit Maini)</span>', 
         days: '<div class="opd-badges-container"><span class="opd-badge">🔹 <b>OPD:</b> Tue & Fri</span><span class="opd-badge">🔵 <b>OT:</b> Mon & Thu</span><span class="opd-badge">🔵 <b>Round:</b> Wed & Sat</span></div>', 
@@ -265,6 +269,7 @@ const deptSchedules = [
     id: "gynae",
     name: "Gynecology & Obstetrics OPD, OT & Round Schedule",
     units: [
+      { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ward 1A<br>Ward 1B" },
       { 
         title: 'Unit I <span style="font-weight: normal;">(Dr. Latika Sahu)</span>', 
         days: '<div class="opd-badges-container"><span class="opd-badge">🔹 <b>Monday:</b> Gynae OPD</span><span class="opd-badge">🔵 <b>Tuesday:</b> Teaching / Round</span><span class="opd-badge">🔵 <b>Wednesday:</b> Gynae OT</span><span class="opd-badge">🔹 <b>Thursday:</b> ANC OPD</span><span class="opd-badge">🔵 <b>Friday:</b> PP OT</span><span class="opd-badge">🔵 <b>Saturday:</b> Gynae OT</span></div>', 
@@ -394,6 +399,7 @@ const deptSchedules = [
     id: "peds_med",
     name: "Pediatric Medicine Morning OPD & Daily Clinics (09:00 AM - 01:00 PM)",
     units: [
+      { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ward 13A<br>Ward 13B<br>Ward 15<br>Ward 16<br>Ward 17<br>Ward 19A<br>Ward 19B<br>Ward 18 (Diarrhoea ward)<br>HDU<br>PICU<br>NSY (Ward 38)" },
       { title: 'Peds Medicine <span style="font-weight: normal;">(Dr. Mukta Mantan)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Mon(Em) / Thu</span></div>', location: "<b>OPD</b>(Rooms 517, 518, 519, 520A, 520B)<br><b>Ward:</b> Ward 13B" },
       { title: 'Peds Medicine <span style="font-weight: normal;">(Dr. Shetal Agarwal)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Wed / Sat(Em)</span></div>', location: "<b>OPD</b>(Rooms 512, 513, 514, 515, 516)<br><b>Ward:</b> Ward 13A" },
       { title: 'Peds Medicine <span style="font-weight: normal;">(Dr. Monica Juneja)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Tue(Em) / Fri</span></div>', location: "<b>OPD</b>(Rooms 512, 513, 514, 515, 516)<br><b>Ward:</b> Ward 15" },
@@ -411,6 +417,7 @@ const deptSchedules = [
     id: "peds_surg",
     name: "Pediatric Surgery Morning OPD (09:00 AM - 01:00 PM)",
     units: [
+      { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ward 5A<br>Ward 5B" },
       { title: 'Pediatric Surgery Unit 1 <span style="font-weight: normal;">(Dr. Sujoy Neogi)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Monday</span></div>', location: "OPD Block 5th Floor (Rooms 533, 534)" },
       { title: 'Pediatric Surgery Unit 2 <span style="font-weight: normal;">(Dr. Simmi K. Ratan)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Tue / Fri / Sat</span></div>', location: "OPD Block 5th Floor (Rooms 533, 534)" },
       { title: 'Pediatric Surgery Unit 3 <span style="font-weight: normal;">(Dr. Prafull Kumar)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Wednesday</span></div>', location: "OPD Block 5th Floor (Rooms 533, 534)" },
@@ -480,6 +487,7 @@ const deptSchedules = [
     id: "burns",
     name: "Burns & Plastic Surgery Morning OPD (09:00 AM - 01:00 PM)",
     units: [
+      { title: "Wards & Units", days: '<div class="opd-badges-container"><span class="opd-badge">🛏️ Where the wards are</span></div>', location: "Ward 20<br>Ward 21" },
       { title: 'Burn and Plastic Surgery <span style="font-weight: normal;">(Dr. Krittika Aggarwal)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Mon / Thu</span></div>', location: "<b>OPD</b> (Rooms 733, 734)<br><b>Ward:</b> Ward 20" },
       { title: 'Burn and Plastic Surgery <span style="font-weight: normal;">(Dr. Prabhat Shrivastava)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Tue / Fri</span></div>', location: "<b>OPD</b> (Rooms 733, 734)<br><b>Ward:</b> Ward 20" },
       { title: 'Burn and Plastic Surgery <span style="font-weight: normal;">(Dr. Varsha Gupta)</span>', days: '<div class="opd-badges-container"><span class="opd-badge">Wed / Sat</span></div>', location: "<b>OPD</b> (Rooms 733, 734)<br><b>Ward:</b> Ward 20" }

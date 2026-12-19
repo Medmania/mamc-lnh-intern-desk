@@ -950,3 +950,8 @@ mark.faq-highlight { background: rgba(56, 189, 248, 0.35); color: inherit; paddi
 /* Labs: pinned / hidden group headings */
 .lab-group-head { margin: 14px 2px 6px; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--text-muted); }
 .lab-group-head:first-child { margin-top: 2px; }
+
+/* ---------- guided tour ---------- */
+#tourRoot { position: fixed; inset: 0; z-index: 10060; }
+#tourHole { position: absolute; border-radius: 14px; outline: 3px solid #38bdf8; outline-offset: 2px; box-shadow: 0 0 0 9999px rgba(6,18,32,0.7), 0 0 22px 4px rgba(56,189,248,0.55); transition: top .22s ease, left .22s ease, width .22s ease, height .22s ease; pointer-events: none; }
+#tourCard { position: absolute; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: 0 14px 44px rgba(0,0,0,0.38); box-sizing: border-box; }

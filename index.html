@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=94">
+  <link rel="stylesheet" href="css/styles.css?v=95">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -358,6 +358,7 @@
         <button class="auth-btn hidden" id="logoutBtn" onclick="logoutUser()">Logout</button>
       </div>
       <div class="header-right-controls">
+        <button class="whats-new-btn" id="tourBtn" onclick="startTour(true)" title="Show me around">❓ Help</button>
         <button class="whats-new-btn" id="whatsNewBtn" onclick="showWhatsNew(true)" title="What's New">✨ What's New</button>
         <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
           <span id="themeIcon">🌙</span> <span>Theme</span>
@@ -385,10 +386,10 @@
 
   <div class="tabs">
     <button class="tab-btn" id="myDutyTabBtn" onclick="switchTab('myduty')" style="display:none">👤 My Duty</button>
-    <button class="tab-btn active" onclick="switchTab('roster')" title="Search Roster">🔍 Roster</button>
-    <button class="tab-btn" onclick="switchTab('schedule')" title="Department Schedule">📅 Schedule</button>
-    <button class="tab-btn" onclick="switchTab('lab')" title="Labs">🧪 Labs</button>
-    <button class="tab-btn" onclick="switchTab('guides')" title="Guides / Documents">📁 Guides</button>
+    <button class="tab-btn active" id="rosterTabBtn" onclick="switchTab('roster')" title="Search Roster">🔍 Roster</button>
+    <button class="tab-btn" id="scheduleTabBtn" onclick="switchTab('schedule')" title="Department Schedule">📅 Schedule</button>
+    <button class="tab-btn" id="labTabBtn" onclick="switchTab('lab')" title="Labs">🧪 Labs</button>
+    <button class="tab-btn" id="guidesTabBtn" onclick="switchTab('guides')" title="Guides / Documents">📁 Guides</button>
   </div>
 
   <!-- ADMIN PANEL -->
@@ -818,18 +819,18 @@
      this file, which anyone could open. The array stays as the slot the
      loader fills once there is a session. -->
 <script>var interns = [];</script>
-<script src="data/data_burari.js?v=94"></script>
-<script src="data/data_burari_c.js?v=94"></script>
-<script src="data/data_periphery.js?v=94"></script>
-<script src="data/data_labs.js?v=94"></script>
-<script src="data/data_schedules.js?v=94"></script>
-<script src="data/data_units.js?v=94"></script>
-<script src="data/data_postings.js?v=94"></script>
+<script src="data/data_burari.js?v=95"></script>
+<script src="data/data_burari_c.js?v=95"></script>
+<script src="data/data_periphery.js?v=95"></script>
+<script src="data/data_labs.js?v=95"></script>
+<script src="data/data_schedules.js?v=95"></script>
+<script src="data/data_units.js?v=95"></script>
+<script src="data/data_postings.js?v=95"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=94"></script>
-<script src="js/guides.js?v=94"></script>
-<script src="js/pond.js?v=94"></script>
+<script src="js/roster.js?v=95"></script>
+<script src="js/guides.js?v=95"></script>
+<script src="js/pond.js?v=95"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -839,7 +840,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-21-v98";
+  const APP_BUILD = "2026-12-21-v99";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -1626,6 +1627,165 @@ function closeLightbox() {
       }
     } catch (e) {}
   }
+
+  // ---------- GUIDED TOUR ----------
+  // Opens the relevant panel and points at it, rather than only describing it.
+  const TOUR_KEY = 'mamc_tour_v1';
+  let tourSteps = [], tourIdx = 0, tourReturnTab = 'roster';
+
+  function tourStepList() {
+    const all = [
+      { title: '👋 Welcome to the Intern Portal',
+        body: 'A 30-second look at what each button does. The page will open and highlight each part as we go.',
+        sel: null },
+
+      { tab: 'roster', sel: '.tabs', title: '🗂️ The five tabs',
+        body: 'Roster for people, Schedule for departments, Labs for tests, Guides for forms. My Duty appears on its own once your account is linked to your S.No.' },
+
+      { sel: '#universalPersonInput', title: '🔍 Search a person',
+        body: 'Type a name, roll number or S.No. You get their unit, the unit head, and who they are on duty with that day.' },
+
+      { sel: '#universalDeptSelect', title: '🏥 Filter by department',
+        body: 'Pick a department to see everyone posted there — and which unit each of them is in.' },
+
+      { sel: '#dateCardWrap', title: '📅 Change the date',
+        body: 'Everything on the page follows this date. Tap Today to jump back to today.' },
+
+      { tab: 'schedule', sel: '#schedule-tab', title: '📅 Schedule',
+        body: 'OPD days, timings and rooms for every department, plus where each department\u2019s wards are.' },
+
+      { tab: 'lab', sel: '#lab-tab', title: '🧪 Labs',
+        body: 'Search a test to see the tube colour, where to drop the sample and where the report comes. Tests you pin appear at the top.' },
+
+      { tab: 'guides', sel: '#guides-tab', title: '📁 Guides',
+        body: 'Consent forms, formats and SOPs. Tap a photo to open it full size and zoom in.' },
+
+      { sel: '#foodToggleBtn', title: '🍔 Canteen & Mess',
+        body: 'Duty food, canteen and drinking water contacts for the ward.' },
+
+      { sel: '#waBtn', title: '💬 Need your S.No linked?',
+        body: 'Message the admin from here and they will connect your login to your intern record.' },
+
+      { sel: '#adminBtn', title: '⚙️ Admin',
+        body: 'Upload rosters, correct labs, link accounts. Only admins see this.',
+        adminOnly: true }
+    ];
+
+    return all.filter(st => {
+      if (st.adminOnly && !isAdmin) return false;
+      if (!st.sel) return true;
+      const el = document.querySelector(st.sel);
+      if (!el) return false;
+      // A step that switches tabs makes its own target visible, so judging it
+      // now would drop every panel that is not on screen yet.
+      if (st.tab) return true;
+      const cs = getComputedStyle(el);
+      // offsetParent is null for position:fixed, which the floating buttons are
+      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+      return true;
+    });
+  }
+
+  function startTour(force) {
+    if (!force && localStorage.getItem(TOUR_KEY)) return;
+    if (document.getElementById('tourRoot') && force) endTour(false);
+    tourSteps = tourStepList();
+    if (!tourSteps.length) return;
+    tourIdx = 0;
+    const active = document.querySelector('.tab-btn.active');
+    tourReturnTab = active && /switchTab\('(\w+)'\)/.test(active.getAttribute('onclick') || '')
+      ? active.getAttribute('onclick').match(/switchTab\('(\w+)'\)/)[1] : 'roster';
+    document.body.style.overflow = 'hidden';
+    tourGoto(0);
+  }
+
+  function tourGoto(i) {
+    if (i < 0) i = 0;
+    if (i >= tourSteps.length) return endTour(false);
+    tourIdx = i;
+    const step = tourSteps[i];
+
+    if (step.tab && typeof switchTab === 'function') switchTab(step.tab);
+
+    // let the tab switch settle before measuring
+    setTimeout(() => {
+      const target = step.sel ? document.querySelector(step.sel) : null;
+      if (target) target.scrollIntoView({ block: 'center', behavior: 'instant' });
+      setTimeout(() => paintTour(step, target), 60);
+    }, 60);
+  }
+
+  function paintTour(step, target) {
+    let root = document.getElementById('tourRoot');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'tourRoot';
+      root.innerHTML = '<div id="tourHole"></div><div id="tourCard"></div>';
+      document.body.appendChild(root);
+    }
+    root.style.display = 'block';
+
+    const hole = document.getElementById('tourHole');
+    const card = document.getElementById('tourCard');
+    const vw = window.innerWidth, vh = window.innerHeight;
+
+    let r = null;
+    if (target) {
+      const b = target.getBoundingClientRect();
+      r = { top: b.top - 6, left: b.left - 6, width: b.width + 12, height: b.height + 12 };
+      hole.style.display = 'block';
+      hole.style.top = r.top + 'px';
+      hole.style.left = r.left + 'px';
+      hole.style.width = r.width + 'px';
+      hole.style.height = r.height + 'px';
+    } else {
+      hole.style.display = 'none';
+      // full dim for a step with nothing to point at
+      hole.style.top = '50%'; hole.style.left = '50%';
+      hole.style.width = '0px'; hole.style.height = '0px';
+      hole.style.display = 'block';
+    }
+
+    const isLast = tourIdx === tourSteps.length - 1;
+    card.innerHTML = `
+      <div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:6px">${step.title}</div>
+      <div style="font-size:13px;line-height:1.5;color:var(--text-muted)">${step.body}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px">
+        <button onclick="endTour(true)" style="background:none;border:none;color:var(--text-muted);font-weight:800;font-size:12px;cursor:pointer;padding:4px">Skip all</button>
+        <div style="display:flex;gap:6px">
+          ${tourIdx > 0 ? '<button onclick="tourGoto(' + (tourIdx - 1) + ')" style="padding:7px 12px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:9px;font-weight:800;font-size:12px;cursor:pointer">Back</button>' : ''}
+          <button onclick="tourGoto(${tourIdx + 1})" style="padding:7px 14px;border:none;background:var(--primary-gradient);color:#fff;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer">${isLast ? 'Done' : 'Next'}</button>
+        </div>
+      </div>
+      <div style="font-size:10.5px;color:var(--text-muted);margin-top:8px">${tourIdx + 1} of ${tourSteps.length}</div>`;
+
+    // place the card above or below the target, whichever fits
+    const cw = Math.min(340, vw - 24);
+    card.style.width = cw + 'px';
+    card.style.left = Math.max(12, Math.min(vw - cw - 12, r ? r.left + r.width / 2 - cw / 2 : vw / 2 - cw / 2)) + 'px';
+
+    const cardH = card.offsetHeight || 180;
+    if (!r) {
+      card.style.top = Math.max(12, vh / 2 - cardH / 2) + 'px';
+    } else if (r.top + r.height + cardH + 16 < vh) {
+      card.style.top = (r.top + r.height + 10) + 'px';
+    } else if (r.top - cardH - 10 > 0) {
+      card.style.top = (r.top - cardH - 10) + 'px';
+    } else {
+      card.style.top = Math.max(12, vh - cardH - 12) + 'px';
+    }
+  }
+
+  function endTour(skipped) {
+    const root = document.getElementById('tourRoot');
+    if (root) root.remove();
+    document.body.style.overflow = '';
+    localStorage.setItem(TOUR_KEY, '1');
+    if (typeof switchTab === 'function' && tourReturnTab) switchTab(tourReturnTab);
+  }
+
+  // first visit only
+  setTimeout(() => { if (!localStorage.getItem(TOUR_KEY)) startTour(false); }, 1400);
 
   function showWhatsNew(force) {
     const lastSeen = localStorage.getItem("mamc_last_seen_version");

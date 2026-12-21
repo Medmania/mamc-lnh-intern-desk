@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=104">
+  <link rel="stylesheet" href="css/styles.css?v=105">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -729,15 +729,23 @@
       <input type="hidden" id="labEditId" value="">
       <div class="input-group"><label>Test name</label><input type="text" id="labEditTest" placeholder="e.g. CBC (Complete Blood Count)"></div>
       <div class="input-group"><label>Category</label><select id="labEditCategory"></select></div>
-      <div class="input-group"><label>Tube / container</label><input type="text" id="labEditTube" placeholder="e.g. EDTA (Purple)"></div>
-      <div class="input-group"><label>Sample drop location</label><input type="text" id="labEditWindow" placeholder="e.g. Window 1 (Pathology)"></div>
-      <div class="input-group"><label>Report collection location</label><input type="text" id="labEditReport" placeholder="e.g. Window 1 / Online Portal"></div>
+      <div class="input-group">
+        <label>Type</label>
+        <select id="labEditKind" onchange="onLabKindChange()">
+          <option value="sample">Sample test — has a vial and a drop counter</option>
+          <option value="investigation">Investigation / procedure — you go to a place</option>
+        </select>
+      </div>
+      <div class="input-group" id="labEditTubeGroup"><label>Tube / container <span style="font-weight:600;opacity:.65">(optional)</span></label><input type="text" id="labEditTube" placeholder="e.g. EDTA (Purple)"></div>
+      <div class="input-group"><label><span id="labEditWindowLabel">Sample drop location</span> <span style="font-weight:600;opacity:.65">(optional)</span></label><input type="text" id="labEditWindow" placeholder="e.g. Window 1 (Pathology)"></div>
+      <div class="input-group"><label>Report collection location <span style="font-weight:600;opacity:.65">(optional)</span></label><input type="text" id="labEditReport" placeholder="e.g. Window 1 / Online Portal"></div>
       <div class="input-group"><label>Days / schedule</label><input type="text" id="labEditDays" placeholder="e.g. Daily (Routine)"></div>
       <div class="input-group"><label>Notes / parameters</label><textarea id="labEditNotes" rows="4" placeholder="Fasting, handling, parameters…"></textarea></div>
       <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text);margin-top:4px">
         <input type="checkbox" id="labEditVerify"> Mark as verified today
       </label>
       <p style="font-size:11.5px;color:var(--text-muted);margin:8px 0 0;line-height:1.5">
+        Leave a field blank when it does not apply — a blank is hidden from the list, not shown as a dash.
         Saved to Firestore as an override. data_labs.js is not modified; “Restore original” removes the override.
       </p>
     </div>
@@ -821,18 +829,18 @@
      this file, which anyone could open. The array stays as the slot the
      loader fills once there is a session. -->
 <script>var interns = [];</script>
-<script src="data/data_burari.js?v=104"></script>
-<script src="data/data_burari_c.js?v=104"></script>
-<script src="data/data_periphery.js?v=104"></script>
-<script src="data/data_labs.js?v=104"></script>
-<script src="data/data_schedules.js?v=104"></script>
-<script src="data/data_units.js?v=104"></script>
-<script src="data/data_postings.js?v=104"></script>
+<script src="data/data_burari.js?v=105"></script>
+<script src="data/data_burari_c.js?v=105"></script>
+<script src="data/data_periphery.js?v=105"></script>
+<script src="data/data_labs.js?v=105"></script>
+<script src="data/data_schedules.js?v=105"></script>
+<script src="data/data_units.js?v=105"></script>
+<script src="data/data_postings.js?v=105"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=104"></script>
-<script src="js/guides.js?v=104"></script>
-<script src="js/pond.js?v=104"></script>
+<script src="js/roster.js?v=105"></script>
+<script src="js/guides.js?v=105"></script>
+<script src="js/pond.js?v=105"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -842,7 +850,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2026-12-21-v108";
+  const APP_BUILD = "2026-12-21-v109";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -3333,7 +3341,20 @@ function closeLightbox() {
       row._retired = !!o.retired;
     });
 
-    labEffective = Object.keys(map).map(k => map[k])
+    labEffective = Object.keys(map).map(k => {
+      const r = map[k];
+      // "N/A", "—" and friends are placeholders that got stored as values. An
+      // investigation has no vial and no report counter, and saying so with a
+      // dash reads as missing data, so they become empty here.
+      r.tube = labCleanField(r.tube);
+      r.window = labCleanField(r.window);
+      r.report = labCleanField(r.report);
+      // Sample tests have a vial; investigations are places you go to.
+      r.kind = (r.kind === 'investigation' || r.kind === 'sample')
+        ? r.kind
+        : (r.tube ? 'sample' : 'investigation');
+      return r;
+    })
       .filter(r => !r._retired)
       .sort((a, b) => a.test.localeCompare(b.test));
 
@@ -3596,6 +3617,12 @@ function closeLightbox() {
     searchLabTests();
   }
 
+  // Placeholder text people type when a field does not apply.
+  function labCleanField(v) {
+    const t = String(v == null ? '' : v).trim();
+    return /^(n\/?a|na|none|nil|—|–|-|\.)$/i.test(t) ? '' : t;
+  }
+
   function labRowHtml(row) {
     const id = row._id;
     const tube = row.tube || '';
@@ -3605,12 +3632,29 @@ function closeLightbox() {
     const photo = (labPhotosData || []).find(p => p.testId === id);
     const badges = [];
     if (tube) badges.push(`<span class="vial ${vialClass}">💉 ${labEscapeHtml(tube)}</span>`);
+    if (row.kind === 'investigation') badges.push('<span class="vial vial-plain">🔎 Investigation</span>');
     if (special) badges.push(`<span class="vial vial-urgent">📅 ${labEscapeHtml(row.days)}</span>`);
     if (row.hospital && row.hospital.toLowerCase().indexOf('lnjp') === -1) {
       badges.push(`<span class="vial vial-hosp">${labEscapeHtml(row.hospital)}</span>`);
     }
     if (row._verifiedAt) badges.push(`<span class="vial vial-verified">✔ ${labFormatDate(row._verifiedAt)}</span>`);
     if (photo) badges.push(`<span class="vial vial-plain">📸 photo</span>`);
+
+    // A sample test has a drop and a report. An investigation is a place you go
+    // to, so it gets one location line. Whichever halves exist, the missing ones
+    // are simply not printed.
+    const isInvestigation = row.kind === 'investigation';
+    const routeParts = [];
+    if (row.window) {
+      routeParts.push(`<span><span class="lab-route-k">${isInvestigation ? 'Go to' : 'Drop'}</span><span class="lab-route-val">${labEscapeHtml(row.window)}</span></span>`);
+    }
+    if (row.report) {
+      if (routeParts.length) routeParts.push('<span class="lab-route-arrow">→</span>');
+      routeParts.push(`<span><span class="lab-route-k">Report</span><span class="lab-route-val report">${labEscapeHtml(row.report)}</span></span>`);
+    }
+    const routeHtml = routeParts.length
+      ? routeParts.join('')
+      : `<span><span class="lab-route-val" style="color:var(--text-muted)">See notes below</span></span>`;
 
     const prov = row._edited
       ? `<div class="lab-prov" style="margin-top:6px">✏️ Corrected by admin${row._editedAt ? ' · ' + labFormatDate(row._editedAt) : ''}${row._isNew ? ' · added by admin' : ''}</div>`
@@ -3624,9 +3668,7 @@ function closeLightbox() {
           <div class="lab-row-badges">${badges.join('')}</div>
         </div>
         <div class="lab-row-route">
-          <span><span class="lab-route-k">Drop</span><span class="lab-route-val">${labEscapeHtml(row.window || '—')}</span></span>
-          <span class="lab-route-arrow">→</span>
-          <span><span class="lab-route-k">Report</span><span class="lab-route-val report">${labEscapeHtml(row.report || '—')}</span></span>
+          ${routeHtml}
           <span class="lab-chev">▼</span>
         </div>
       </div>
@@ -3733,13 +3775,29 @@ function closeLightbox() {
     document.getElementById('labEditTitle').textContent = isNew ? '➕ Add a lab test' : '✏️ Correct lab test';
     document.getElementById('labEditTest').value = row.test || '';
     document.getElementById('labEditCategory').innerHTML = labCategoryOptions(row.category);
+    document.getElementById('labEditKind').value = (row.kind === 'investigation') ? 'investigation' : 'sample';
     document.getElementById('labEditTube').value = row.tube || '';
     document.getElementById('labEditWindow').value = row.window || '';
     document.getElementById('labEditReport').value = row.report || '';
     document.getElementById('labEditDays').value = row.days || '';
     document.getElementById('labEditNotes').value = row.notes || '';
     document.getElementById('labEditVerify').checked = false;
+    onLabKindChange();
     modal.classList.remove('hidden');
+  }
+
+  // A sample test is a vial and a counter; an investigation is a place you go.
+  // The form asks for what the chosen type actually has.
+  function onLabKindChange() {
+    const kindEl = document.getElementById('labEditKind');
+    if (!kindEl) return;
+    const isInv = kindEl.value === 'investigation';
+    const tubeGroup = document.getElementById('labEditTubeGroup');
+    const winLabel = document.getElementById('labEditWindowLabel');
+    const winInput = document.getElementById('labEditWindow');
+    if (tubeGroup) tubeGroup.style.display = isInv ? 'none' : '';
+    if (winLabel) winLabel.textContent = isInv ? 'Where to go' : 'Sample drop location';
+    if (winInput) winInput.placeholder = isInv ? 'e.g. Cardiology Dept (Block C, Room 326)' : 'e.g. Window 1 (Pathology)';
   }
 
   function closeLabEditor() {
@@ -3754,9 +3812,10 @@ function closeLightbox() {
     const patch = {
       test: document.getElementById('labEditTest').value.trim(),
       category: document.getElementById('labEditCategory').value,
-      tube: document.getElementById('labEditTube').value.trim(),
-      window: document.getElementById('labEditWindow').value.trim(),
-      report: document.getElementById('labEditReport').value.trim(),
+      kind: document.getElementById('labEditKind').value,
+      tube: labCleanField(document.getElementById('labEditTube').value),
+      window: labCleanField(document.getElementById('labEditWindow').value),
+      report: labCleanField(document.getElementById('labEditReport').value),
       days: document.getElementById('labEditDays').value.trim(),
       notes: document.getElementById('labEditNotes').value.trim()
     };

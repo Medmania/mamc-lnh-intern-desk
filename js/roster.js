@@ -1003,6 +1003,11 @@ function executeSmartSearch() {
       } 
     });
 
+    // Without the intern list this branch would draw a "0 Interns" header and
+    // then claim nobody is posted in the department. Say why instead.
+    const deptLocked = internsUnavailableNotice();
+    if (deptLocked) { resDiv.innerHTML = deptLocked; return; }
+
     const activeInterns = interns.filter(i => activeSubdivisions.includes(i.batch)).sort((a, b) => a.sno - b.sno);
 
     let html = `
@@ -1062,7 +1067,8 @@ function executeSmartSearch() {
     );
 
     if (matches.length === 0) {
-      resDiv.innerHTML = '<p style="padding:16px;color:var(--text-muted);text-align:center">No interns found matching your search.</p>';
+      resDiv.innerHTML = internsUnavailableNotice()
+        || '<p style="padding:16px;color:var(--text-muted);text-align:center">No interns found matching your search.</p>';
       return;
     }
 

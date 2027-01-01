@@ -106,6 +106,11 @@
   { sno: 241, start: "2026-11-21", end: "2027-01-08", dept: "ObsGynae", unit: "Unit 1", incharge: "Dr. Latika Sahu" },
 
   // --- A7 to A12 (02/01/2027 to 19/02/2027 | Wks 33–39) ---
+  // Checked against the department order, ref F.3(16)/Gynae/MAMC/Intern Posting
+  // /2027/1761 dated 01/01/2027: 29 of the 30 slots match exactly. The order
+  // prints Aakash Choudhary (210, A6) as Unit IV's fifth; that is a typo - A6
+  // finishes ObsGynae on 08/01 and A10 runs the whole seven weeks, so the
+  // correct name is Azad Singh Yadav (214, A10), which is what is below.
   { sno: 27, start: "2027-01-02", end: "2027-02-19", dept: "ObsGynae", unit: "Unit 1", incharge: "Dr. Latika Sahu" },
   { sno: 28, start: "2027-01-02", end: "2027-02-19", dept: "ObsGynae", unit: "Unit 2", incharge: "Dr. Sangeeta Gupta" },
   { sno: 29, start: "2027-01-02", end: "2027-02-19", dept: "ObsGynae", unit: "Unit 3", incharge: "Dr. Y.M. Mala" },

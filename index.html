@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="Intern Portal">
   <link rel="apple-touch-icon" href="./logo-192.png">
 
-  <link rel="stylesheet" href="css/styles.css?v=108">
+  <link rel="stylesheet" href="css/styles.css?v=109">
   <title>MAMC-LNH Intern Portal — Roster, Labs & Hospital Directory</title>
 
   <style>
@@ -374,6 +374,18 @@
     <h1>MAMC-LNH Intern Portal</h1>
     <p class="subtitle">Roster • Labs • Hospital Directory</p>
     <p class="header-hint">Type your name or S.No to see today's posting.</p>
+  </div>
+
+  <!-- Install bar: Chrome only offers its own prompt through this event, and
+       most people never find the menu item. -->
+  <div id="installBar" class="install-bar hidden">
+    <div class="install-bar-icon" aria-hidden="true">📲</div>
+    <div class="install-bar-text">
+      <strong>Install the portal</strong>
+      <span id="installBarSub">Add it to your home screen — it opens like an app.</span>
+    </div>
+    <button id="installBarBtn" class="install-bar-btn" onclick="promptInstall()">Install</button>
+    <button class="install-bar-close" onclick="dismissInstallBar()" title="Dismiss" aria-label="Dismiss">×</button>
   </div>
 
   <div id="linkPrompt" class="link-prompt hidden">
@@ -829,18 +841,18 @@
      this file, which anyone could open. The array stays as the slot the
      loader fills once there is a session. -->
 <script>var interns = [];</script>
-<script src="data/data_burari.js?v=108"></script>
-<script src="data/data_burari_c.js?v=108"></script>
-<script src="data/data_periphery.js?v=108"></script>
-<script src="data/data_labs.js?v=108"></script>
-<script src="data/data_schedules.js?v=108"></script>
-<script src="data/data_units.js?v=108"></script>
-<script src="data/data_postings.js?v=108"></script>
+<script src="data/data_burari.js?v=109"></script>
+<script src="data/data_burari_c.js?v=109"></script>
+<script src="data/data_periphery.js?v=109"></script>
+<script src="data/data_labs.js?v=109"></script>
+<script src="data/data_schedules.js?v=109"></script>
+<script src="data/data_units.js?v=109"></script>
+<script src="data/data_postings.js?v=109"></script>
 
 <!-- APPLICATION MODULES -->
-<script src="js/roster.js?v=108"></script>
-<script src="js/guides.js?v=108"></script>
-<script src="js/pond.js?v=108"></script>
+<script src="js/roster.js?v=109"></script>
+<script src="js/guides.js?v=109"></script>
+<script src="js/pond.js?v=109"></script>
 
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -850,7 +862,7 @@
 
 <script>
   // ========== VERSION ==========
-  const APP_BUILD = "2027-01-01-v112";
+  const APP_BUILD = "2027-01-02-v113";
 
   // ========== FIREBASE ==========
   const firebaseConfig = {
@@ -1653,6 +1665,74 @@ function closeLightbox() {
       setTimeout(paintBuildStamp, 1600);
     }
   }
+
+  // ---------- INSTALL ----------
+  // Chrome only shows its own install prompt through beforeinstallprompt, and
+  // almost nobody finds "Install app" in the menu. Hold the event and put a
+  // button in front of them.
+  let deferredInstallPrompt = null;
+
+  function isStandaloneApp() {
+    return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  }
+
+  function installBarDismissed() {
+    return localStorage.getItem('mamc_install_dismissed') === '1';
+  }
+
+  function showInstallBar() {
+    if (isStandaloneApp() || installBarDismissed()) return;
+    const bar = document.getElementById('installBar');
+    if (bar) bar.classList.remove('hidden');
+  }
+
+  function hideInstallBar() {
+    const bar = document.getElementById('installBar');
+    if (bar) bar.classList.add('hidden');
+  }
+
+  function promptInstall() {
+    if (!deferredInstallPrompt) {
+      // iOS has no prompt event — the bar carries the instruction instead.
+      const sub = document.getElementById('installBarSub');
+      if (sub) sub.textContent = 'Tap Share, then “Add to Home Screen”.';
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then((choice) => {
+      if (choice && choice.outcome === 'accepted') hideInstallBar();
+      deferredInstallPrompt = null;
+    }).catch(() => {});
+  }
+
+  function dismissInstallBar() {
+    localStorage.setItem('mamc_install_dismissed', '1');
+    hideInstallBar();
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    showInstallBar();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    hideInstallBar();
+    localStorage.setItem('mamc_install_dismissed', '1');
+  });
+
+  // iOS never fires beforeinstallprompt, so offer the instruction instead.
+  (function offerIosInstall() {
+    const ua = navigator.userAgent || '';
+    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!isIos || isStandaloneApp() || installBarDismissed()) return;
+    const btn = document.getElementById('installBarBtn');
+    const sub = document.getElementById('installBarSub');
+    if (btn) btn.style.display = 'none';
+    if (sub) sub.textContent = 'Tap Share, then “Add to Home Screen”.';
+    showInstallBar();
+  })();
 
   // ---------- DEPARTMENT PICKER SHEET ----------
   // Android draws <select> + <optgroup> as a full-screen radio list with system

@@ -1334,3 +1334,28 @@ button[onclick*="searchLabTests"], .lab-admin-btn, .btn-got-it {
   color: var(--text-muted);
 }
 .unit-item.is-directory > summary .unit-head::before { color: var(--text-muted); opacity: .7; }
+
+/* ---------- install bar ---------- */
+.install-bar {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px; padding: 10px 12px;
+  background: linear-gradient(135deg, rgba(14,165,233,0.10), rgba(99,102,241,0.10));
+  border: 1px solid rgba(14,165,233,0.28);
+  border-radius: 14px;
+}
+.install-bar.hidden { display: none; }
+.install-bar-icon { font-size: 18px; line-height: 1; flex-shrink: 0; }
+.install-bar-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.install-bar-text strong { font-size: 12.5px; font-weight: 800; color: var(--text); }
+.install-bar-text span { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 1px; }
+.install-bar-btn {
+  flex-shrink: 0; padding: 7px 14px; border: none; border-radius: 10px;
+  background: var(--primary-gradient); color: #fff;
+  font-size: 12px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 4px 12px -4px rgba(2,132,199,0.5);
+}
+.install-bar-close {
+  flex-shrink: 0; width: 26px; height: 26px; border: none; border-radius: 50%;
+  background: transparent; color: var(--text-muted); font-size: 18px; font-weight: 800;
+  line-height: 1; cursor: pointer;
+}
